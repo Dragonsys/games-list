@@ -4,6 +4,17 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
 
 ## [Unreleased]
 
+### Added
+
+- A privacy policy page, `/privacy`, linked from the footer: what the list collects from visitors and from games,
+  and how long it keeps it. `privacy` is now a reserved engine key ([#35](https://github.com/Dragonsys/games-list/issues/35)).
+
+### Changed
+
+- The footer's line about cookies is gone. "Dragonsys.org" in the copyright line links to https://dragonsys.org, and
+  the version, the source link and the privacy policy link follow the copyright
+  ([#35](https://github.com/Dragonsys/games-list/issues/35)).
+
 ### Fixed
 
 - The site icon (the favicon, `favicon.ico`, the apple-touch icon and the 512 px icon) no longer has white corners:

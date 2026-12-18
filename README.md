@@ -21,6 +21,8 @@ now (`POST /register`) when its admin turns the listing on, and to drop it (`POS
   `POST /unregister` is its counterpart: it removes the game only when its listing file answers 404, so nobody can take
   a live game off. Both answer JSON, set no cookie and need no token, and share the join page's rate limit. See
   [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#registering-and-unregistering-by-a-game).
+- **Privacy:** `/privacy`, linked from every page's footer, says what the list collects from visitors and from games
+  and how long it keeps it.
 - **Checking:** an hourly job reads every game. A game that answers 404 is removed; any other failure marks it as not
   answering, and 3 days of failures remove it.
 - **Icons:** a game's icon is downloaded once (when it joins, when its address changes, and a conditional recheck about
