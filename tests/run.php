@@ -11,16 +11,11 @@ declare(strict_types=1);
  *   php tests/run.php VersionTest one class
  */
 
+require dirname(__DIR__) . '/src/autoload.php';
 require __DIR__ . '/TestCase.php';
-spl_autoload_register(static function (string $class): void {
-    $prefix = 'GamesList\\';
-    if (str_starts_with($class, $prefix)) {
-        $file = dirname(__DIR__) . '/src/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
-        if (is_file($file)) {
-            require $file;
-        }
-    }
-});
+foreach (glob(__DIR__ . '/support/*.php') ?: [] as $support) {
+    require $support;
+}
 
 $only = $argv[1] ?? null;
 $passed = $failed = $skipped = 0;

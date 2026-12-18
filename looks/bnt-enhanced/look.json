@@ -1,0 +1,13 @@
+{
+  "title": "bnt-enhanced games",
+  "intro": "Space trading games running bnt-enhanced. Each one is a galaxy of sectors, ports and ships.",
+  "columns": [
+    { "key": "name", "label": "Galaxy" },
+    { "key": "description", "label": "About" },
+    { "key": "signup", "label": "Sign-up" },
+    { "key": "players", "label": "Pilots" },
+    { "key": "extra", "label": "Rules" },
+    { "key": "language", "label": "Language" },
+    { "key": "checked", "label": "Last checked" }
+  ]
+}
