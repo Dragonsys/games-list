@@ -100,8 +100,8 @@ jobs:
           set -o pipefail   # a failed rsync must fail the step, even through tee
           rsync --recursive --links --times --checksum --delete --delete-delay --itemize-changes \
             --chmod=D755,F644 \
-            --filter='P /config/local.php' --filter='P /storage/' --filter='P /.well-known/' \
-            --filter='P /cgi-bin/' --filter='P error_log' --filter='P /.user.ini' --filter='P /php.ini' \
+            --filter='P /config/local.php' --filter='P /storage/' --filter='P .well-known/' \
+            --filter='P cgi-bin/' --filter='P error_log' --filter='P /.user.ini' --filter='P /php.ini' \
             --exclude='/.git*' --exclude='.git/' --exclude='/.github/' --exclude='/tests/' --exclude='/docs/' \
             --exclude='/config/local.php' --exclude='/storage/' \
             --exclude='/sonar-project.properties' --exclude='/phpstan.neon.dist' --exclude='/scripts/seed_demo.php' --exclude='/art/' \

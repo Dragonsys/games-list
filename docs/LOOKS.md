@@ -51,6 +51,7 @@ Nothing else in the folder is served, and a look holds no script. The files are 
   A look's `description` entry only says whether it shows (its label is not used). A look that lists `description` but
   not `name` still gets a name column, with the description in it; a look that lists `name` but not `description`
   shows the name alone.
+
 A `look.json` that is not valid, is over 16 KB, or has a part of the wrong type is ignored (that part falls back); a column
 with an unknown key is left out.
 
@@ -99,9 +100,15 @@ The page and the table take the full width of the window (with 1.5rem at the sid
 and a faint shade on every other row, without cell borders. On a narrow screen the rows stay rows, and the table
 scrolls sideways inside its frame.
 
-The markup has the classes `site`, `look-header`, `look-icon`, `table-wrap`, `games` (the table), `col-<column key>` on
-each header and cell, `game-icon` (the game's icon, 24x24, before its name), `game-link`, `description`, `engine`, `variant`, `version`, `pill` (`pill-open` or
-`pill-closed`), `badge`, `not-answering` (a row), `round-name`, `round-starts`, `round-ends`, `extra` and `filters`.
+The header is centred: the site's logo (`site-logo`, which has the same navy as the page), the menu (its links have a
+dash between them, drawn by the stylesheet) and the page name (the `h1`). A look's `header.*` picture goes above them.
+
+The markup has the classes `site` (the header and the footer), `site-name`, `site-logo`, `look-header`, `look-icon`,
+`intro`, `count`, `admins`, `table-wrap`, `games` (the table), `col-<column key>` on each header and cell, `game-icon`
+(the game's icon, 24x24, before its name), `game-link`, `description`, `engine`, `variant`, `version`, `pill`
+(`pill-open` or `pill-closed`), `badge`, `not-answering` (a row), `round-name`, `round-starts`, `round-ends`, `extra`,
+`hidden-counts`, `none` and `filters`.
+
 See `looks/realmforge/` and `looks/bnt-enhanced/` for examples. A look sets the same `--bg` and its own accent: `looks/realmforge/` uses
 `#e0a526` (7.98 on the page, 6.56 on its panel) and `looks/bnt-enhanced/` uses `#3fc1ff` (8.56 and 7.87); both keep
 the logo's text, so the beige is 13.71 on the page and 11.27 or 12.60 on their panels.

@@ -7,11 +7,12 @@ run the checks.
 ## What it does
 
 1. Checks out the release's tag, and stops if the tag is not `v` plus the version in `src/Version.php`.
-2. Copies the release's files over SSH with `rsync` into the site's folder. Tests, docs and CI files are left out.
+2. Copies the release's files over SSH with `rsync` into the site's folder. These are left out: `.git*` files, `.github/`,
+   `tests/`, `docs/`, `art/`, `sonar-project.properties`, `phpstan.neon.dist` and `scripts/seed_demo.php`.
 3. Makes the folder match the release: a file that the release no longer has is removed. The files the server keeps
    for itself are never sent, changed or removed: `config/local.php` (the database settings), `storage/`,
-   cPanel's `.well-known/` (certificate renewals) and `cgi-bin/`, `error_log` files, `.user.ini` and `php.ini`.
-
+   cPanel's `.well-known/` (certificate renewals) and `cgi-bin/` at any depth (so also in `public/` when that is the
+   document root), `error_log` files, `.user.ini` and `php.ini`.
 4. Asks the site for its home page afterwards and reports the answer. It only warns: a new install answers 503 until
    its database is set up ([INSTALL.md](INSTALL.md)).
 
@@ -45,3 +46,5 @@ The job runs in the `production` environment (created by its first run), so the 
 require an approval before a release is uploaded. While a needed secret is missing, the deploy is skipped with a
 notice. The key's passphrase reaches `ssh-add` through a helper file that is deleted at once, and the key is never
 written anywhere but the job's own folder, which is removed with it.
+
+After the first release has been uploaded, finish the server setup with [INSTALL.md](INSTALL.md).
