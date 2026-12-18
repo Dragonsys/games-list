@@ -1,0 +1,104 @@
+# Uploads a release to the list's site on the cPanel server, over SSH with rsync, when the release is published on
+# GitHub. A manual run deploys the tag it is given (to redeploy a release). See docs/DEPLOY.md for the secrets it needs.
+#
+# Only files from the release are sent. Files the server keeps for itself (config/local.php, storage/, cPanel's own
+# .well-known/ and cgi-bin/, logs and PHP settings) are never sent, changed or removed; any other file in the folder that
+# the release does not have is removed, so the site always matches the release.
+name: Deploy
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The release tag to deploy, such as v0.1.0'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false   # never stop an upload halfway
+
+jobs:
+  deploy:
+    name: Upload to cPanel
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      SSH_HOST: ${{ secrets.CPANEL_HOST }}
+      SSH_PORT: ${{ secrets.CPANEL_PORT }}
+      SSH_USER: ${{ secrets.CPANEL_USER }}
+      SSH_KEY: ${{ secrets.CPANEL_SSH_KEY }}
+      SSH_PASSPHRASE: ${{ secrets.CPANEL_SSH_PASSPHRASE }}
+      SSH_KNOWN_HOSTS: ${{ secrets.CPANEL_KNOWN_HOSTS }}
+      TARGET: ${{ secrets.CPANEL_PATH }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Settings present
+        id: ready
+        run: |
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_KEY" ] || [ -z "$TARGET" ]; then
+            echo '::notice::CPANEL_HOST, CPANEL_USER, CPANEL_SSH_KEY and CPANEL_PATH are not all set, so the deploy was skipped (docs/DEPLOY.md)'
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.ready.outputs.go == 'true'
+        with:
+          ref: refs/tags/${{ env.TAG }}
+      - name: Only a release version
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          # A release tag is vMAJOR.MINOR.PATCH, and the version file must say the same without the v.
+          version=$(sed -n "s/.*VALUE = '\(.*\)';/\1/p" src/Version.php)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::The tag $TAG does not match src/Version.php ($version)"
+            exit 1
+          fi
+      - name: SSH key and host
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # The key's passphrase is given to ssh-add through a helper, never on a command line.
+          if [ -n "$SSH_PASSPHRASE" ]; then
+            printf '#!/bin/sh\nprintf "%%s\\n" "$SSH_PASSPHRASE"\n' > ~/.ssh/askpass
+            chmod 700 ~/.ssh/askpass
+          fi
+          eval "$(ssh-agent -s)" > /dev/null
+          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          echo "SSH_AGENT_PID=$SSH_AGENT_PID" >> "$GITHUB_ENV"
+          if [ -n "$SSH_PASSPHRASE" ]; then
+            SSH_ASKPASS="$HOME/.ssh/askpass" SSH_ASKPASS_REQUIRE=force DISPLAY=none ssh-add ~/.ssh/deploy_key < /dev/null
+          else
+            ssh-add ~/.ssh/deploy_key
+          fi
+          rm -f ~/.ssh/deploy_key ~/.ssh/askpass
+          # The server's host key: from CPANEL_KNOWN_HOSTS when set, else read from the server now.
+          if [ -n "$SSH_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            echo '::warning::CPANEL_KNOWN_HOSTS is not set, so the server host key was read from the server on this run (docs/DEPLOY.md)'
+            ssh-keyscan -p "${SSH_PORT:-22}" -H "$SSH_HOST" > ~/.ssh/known_hosts 2> /dev/null
+          fi
+          chmod 600 ~/.ssh/known_hosts
+      - name: Upload
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          rsync --recursive --links --times --checksum --delete --delete-delay --itemize-changes \
+            --chmod=D755,F644 \
+            --filter='P /config/local.php' --filter='P /storage/' --filter='P /.well-known/' \
+            --filter='P /cgi-bin/' --filter='P error_log' --filter='P /.user.ini' --filter='P /php.ini' \
+            --exclude='/.git*' --exclude='.git/' --exclude='/.github/' --exclude='/tests/' --exclude='/docs/' \
+            --exclude='/config/local.php' --exclude='/storage/' \
+            --exclude='/sonar-project.properties' --exclude='/phpstan.neon.dist' \
+            -e "ssh -p ${SSH_PORT:-22} -o BatchMode=yes -o StrictHostKeyChecking=yes" \
+            ./ "$SSH_USER@$SSH_HOST:${TARGET%/}/"
+      - name: Forget the key
+        if: always() && steps.ready.outputs.go == 'true'
+        run: ssh-agent -k > /dev/null 2>&1 || true

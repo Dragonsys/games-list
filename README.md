@@ -9,7 +9,7 @@ The list reads each game instead of games sending to it: a game whose admin opts
 
 ## State
 
-Being set up: CI and the release deploy come first, then the list itself.
+Being set up: CI and the release deploy come first, then the list itself. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## License
 
