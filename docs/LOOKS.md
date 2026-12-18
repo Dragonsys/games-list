@@ -69,17 +69,17 @@ look can recolour everything by setting a few of them. These are the plain look'
 
 ```css
 :root {
-    --bg: #001645;           /* the logo's navy: page background */
-    --panel: #0a2462;        /* a lighter navy: the filter bar */
-    --line: #23407e;         /* a lighter navy again: lines between rows */
-    --row-alt: #041c52;      /* every other row */
+    --bg: #000a1e;           /* the logo's navy: page background */
+    --panel: #071a48;        /* a lighter navy: the filter bar */
+    --line: #1a3268;         /* a lighter navy again: lines between rows */
+    --row-alt: #02102c;      /* every other row */
     --text: #fce0b4;         /* the beige of "Games" */
     --muted: #a9c1ee;        /* light blue, secondary text */
     --star: #f6f4ec;         /* the logo's star white: headings */
     --accent: #08e81c;       /* the green of "Dragonsys": links, the button, focus */
     --accent-hover: #7dfa88;
     --accent-dark: #0c8933;  /* the dragon's green: borders only, never text */
-    --accent-text: #001645;  /* text on the button */
+    --accent-text: #000a1e;  /* text on the button */
     --open: #08e81c;         /* the "Open" pill */
     --control-line: #6f8fd0; /* the border of form controls */
     --closed-bg: #1c3a78;    /* the "Closed" pill */
@@ -89,7 +89,7 @@ look can recolour everything by setting a few of them. These are the plain look'
 }
 ```
 
-Keep the page background at `#001645` so every view sits with the logo, and keep every text and background pair at a
+Keep the page background at `#000a1e` so every view sits with the logo, and keep every text and background pair at a
 contrast ratio of 4.5:1 or more (3:1 for large text). The plain look's ratios: beige text 13.71 on the page, 12.73 on
 an alternate row and 11.42 on a panel; headings 15.88; secondary text 9.62 on the page and 8.01 on a panel; links
 10.47 on the page, 9.72 on an alternate row and 8.72 on a panel (hover 13.24); button text and "Open" pill text 10.47;
