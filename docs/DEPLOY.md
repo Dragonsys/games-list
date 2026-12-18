@@ -16,6 +16,12 @@ run the checks.
 4. Asks the site for its home page afterwards and reports the answer. It only warns: a new install answers 503 until
    its database is set up ([INSTALL.md](INSTALL.md)).
 
+Before the upload it keeps cPanel's own lines in the `.htaccess` files. cPanel writes some settings into the
+`.htaccess` of the document root as blocks that start with a `# ... BEGIN cPanel-generated ...` line and end with its
+`END cPanel-generated` line; the site's PHP version from **MultiPHP Manager** is one. The deploy reads each live
+`.htaccess` that the release has, and adds every such block to the end of the release's copy before sending it, so a
+release never sets the site back to the server's default PHP. The run's summary says in how many files it kept them.
+
 Each run is recorded as a GitHub deployment to the `production` environment, with a link to the site, so the
 repository's **Deployments** list shows which release is live and when it went up. The run's summary gives the
 release, its commit, who started it (a published release or a manual run), how many files were sent and removed, and
