@@ -23,6 +23,15 @@ CREATE TABLE IF NOT EXISTS games (
     -- When the current run of failed reads began; null while the game answers.
     first_failed_at BIGINT UNSIGNED NULL,
     last_error VARCHAR(255) NULL,
+    -- The address the stored icon came from (the listing's `icon`); the icon is fetched once and kept in storage/icons.
+    icon_src VARCHAR(255) NULL,
+    icon_etag VARCHAR(255) NULL,
+    icon_modified VARCHAR(64) NULL,
+    -- SHA-256 of the stored PNG; null when no icon is stored (the fetch failed, see icon_error).
+    icon_hash CHAR(64) CHARACTER SET ascii NULL,
+    -- When the icon was last fetched or checked.
+    icon_checked_at BIGINT UNSIGNED NULL,
+    icon_error VARCHAR(255) NULL,
     PRIMARY KEY (id),
     UNIQUE KEY games_url (url),
     KEY games_engine (engine_key, game_key),

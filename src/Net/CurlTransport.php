@@ -4,24 +4,25 @@ declare(strict_types=1);
 
 namespace GamesList\Net;
 
-/** Reads an address with curl: https only, no redirect, a time limit, a size limit, and the pinned address. */
+/** Reads an address with curl: https only, no redirect, a time limit, a size limit for each read, and the pinned address. */
 final class CurlTransport implements Transport
 {
     public function __construct(
         private readonly int $timeout,
-        private readonly int $maxBytes,
         private readonly string $userAgent,
     ) {
     }
 
-    public function get(string $url, string $host, array $addresses): HttpResponse
+    public function get(string $url, string $host, array $addresses, int $maxBytes, array $headers = []): HttpResponse
     {
         $curl = curl_init($url);
         if ($curl === false) {
             return new HttpResponse(0, '', '', 'curl could not start');
         }
-        $body = new BodyBuffer($this->maxBytes);
+        $body = new BodyBuffer($maxBytes);
         $contentType = '';
+        $etag = null;
+        $lastModified = null;
         // host:443:address,address pins the connection to the addresses the list has checked (DNS rebinding).
         $pinned = array_map(static fn(string $ip): string => str_contains($ip, ':') ? '[' . $ip . ']' : $ip, $addresses);
         curl_setopt_array($curl, [
@@ -35,16 +36,21 @@ final class CurlTransport implements Transport
             CURLOPT_TIMEOUT => $this->timeout,
             CURLOPT_CONNECTTIMEOUT => $this->timeout,
             CURLOPT_NOSIGNAL => true,
-            CURLOPT_MAXFILESIZE => $this->maxBytes,
+            CURLOPT_MAXFILESIZE => $maxBytes,
             CURLOPT_USERAGENT => $this->userAgent,
-            CURLOPT_HTTPHEADER => ['Accept: application/json'],
+            CURLOPT_HTTPHEADER => $headers,
             CURLOPT_RESOLVE => [$host . ':443:' . implode(',', $pinned)],
             CURLOPT_WRITEFUNCTION => static fn(\CurlHandle $c, string $chunk): int => $body->append($chunk),
-            CURLOPT_HEADERFUNCTION => static function (\CurlHandle $c, string $line) use (&$contentType): int {
+            CURLOPT_HEADERFUNCTION => static function (\CurlHandle $c, string $line) use (&$contentType, &$etag, &$lastModified): int {
                 if (stripos($line, 'HTTP/') === 0) {
                     $contentType = '';   // a new response (after an interim one): start again
+                    $etag = $lastModified = null;
                 } elseif (stripos($line, 'content-type:') === 0) {
                     $contentType = trim(substr($line, 13));
+                } elseif (stripos($line, 'etag:') === 0) {
+                    $etag = mb_substr(trim(substr($line, 5)), 0, 255, 'UTF-8');
+                } elseif (stripos($line, 'last-modified:') === 0) {
+                    $lastModified = mb_substr(trim(substr($line, 14)), 0, 64, 'UTF-8');
                 }
                 return strlen($line);
             },
@@ -63,6 +69,6 @@ final class CurlTransport implements Transport
         } elseif ($errno !== 0) {
             $error = $message !== '' ? $message : 'curl error ' . $errno;
         }
-        return new HttpResponse($status, $contentType, $body->contents(), $error);
+        return new HttpResponse($status, $contentType, $body->contents(), $error, $etag, $lastModified);
     }
 }

@@ -7,6 +7,10 @@ declare(strict_types=1);
  * reader refuses anything but real https hosts). Safe to run again: it replaces its own games. The hourly check removes
  * them, since nothing answers at their addresses, so do not run it on a live list.
  *
+ * Four of the games get a stored icon without any network access: one is the site's own icon file, the others are
+ * plain coloured squares with a letter, generated here as placeholders for reviewing the layout (not artwork). They go
+ * to storage/icons like real ones.
+ *
  *   php scripts/seed_demo.php
  */
 
@@ -18,16 +22,49 @@ if (PHP_SAPI !== 'cli') {
 use GamesList\Config;
 use GamesList\Data\GameStore;
 use GamesList\Db;
+use GamesList\Icon\IconImage;
+use GamesList\Icon\IconState;
+use GamesList\Icon\IconStore;
 use GamesList\Listing\ListingValidator;
 
 $root = dirname(__DIR__);
 require $root . '/src/autoload.php';
 
 $store = new GameStore(Db::connect(Config::load($root)));
+$iconStore = new IconStore($root . '/storage/icons');
 $validator = new ListingValidator();
 $now = time();
 $iso = static fn(int $offset): string => gmdate('Y-m-d\TH:i:s\Z', $now + $offset);
 $day = 86400;
+
+/**
+ * A placeholder icon: a coloured square with a letter, drawn small and scaled up, as a 64x64 PNG.
+ */
+$placeholder = static function (string $letter, int $red, int $green, int $blue): string {
+    $small = imagecreatetruecolor(16, 16);
+    if ($small === false) {
+        throw new RuntimeException('GD cannot make an image.');
+    }
+    imagefill($small, 0, 0, (int) imagecolorallocate($small, $red & 255, $green & 255, $blue & 255));
+    imagerectangle($small, 0, 0, 15, 15, (int) imagecolorallocate($small, 255, 255, 255));
+    imagechar($small, 3, 4, 1, $letter, (int) imagecolorallocate($small, 255, 255, 255));
+    $big = imagecreatetruecolor(64, 64);
+    if ($big === false) {
+        throw new RuntimeException('GD cannot make an image.');
+    }
+    imagecopyresized($big, $small, 0, 0, 0, 0, 64, 64, 16, 16);
+    ob_start();
+    imagepng($big);
+    return (string) ob_get_clean();
+};
+
+/** @var array<string, string> $icons The icon of each demo game by its address (PNG bytes). */
+$icons = [
+    'https://baronies.demo.example' => IconImage::toPng((string) file_get_contents($root . '/public/assets/icon-32.png')),
+    'https://stars.demo.example/play' => $placeholder('S', 30, 60, 140),
+    'https://shires.demo.example' => $placeholder('G', 30, 110, 50),
+    'https://glass.demo.example' => $placeholder('F', 110, 40, 130),
+];
 
 /** @var list<array{listing: array<string, mixed>, failedFor: int|null}> $demo */
 $demo = [
@@ -105,8 +142,16 @@ foreach ($demo as $entry) {
     $url = $entry['listing']['url'];
     assert(is_string($url));
     $store->delete($url);
+    $iconStore->delete($url);
+    if (isset($icons[$url])) {
+        $entry['listing']['icon'] = $url . '/icon.png';
+    }
     $listing = $validator->validate(['format' => 1] + $entry['listing'], $url);
     $store->save($listing, $now - 3600);
+    if (isset($icons[$url])) {
+        $iconStore->write($url, $icons[$url]);
+        $store->setIcon($url, new IconState($url . '/icon.png', null, null, hash('sha256', $icons[$url]), $now - 3600, null));
+    }
     if ($entry['failedFor'] !== null) {
         $store->markFailure($url, 'The game did not answer within 10 seconds.', $now - $entry['failedFor']);
     }

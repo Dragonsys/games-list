@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use GamesList\Data\StoredGame;
+use GamesList\Icon\IconState;
+use GamesList\Icon\IconStore;
 use GamesList\Listing\ListingValidator;
 use GamesList\Web\GameTable;
 
@@ -91,5 +93,37 @@ final class GameTableTest extends TestCase
             $this->assertNotContains($tag, $html, $tag . ' is escaped');
         }
         $this->assertContains('&lt;i&gt;k&lt;/i&gt;', $html, 'as text');
+    }
+
+    /**
+     * @param list<array{key: string, label: string}>|null $columns
+     */
+    private function withIcon(?IconState $icon, ?array $columns = null): string
+    {
+        $listing = (new ListingValidator())->validate(Fixtures::listing(), 'https://game.example.org');
+        return GameTable::render([new StoredGame(1, 'https://game.example.org', $listing, 1000, 2000, 2000, null, null, $icon)], $columns);
+    }
+
+    public function testAStoredIconComesBeforeTheNameWithItsSizeAndNoAlt(): void
+    {
+        $hash = str_repeat('ab12', 16);
+        $name = IconStore::name('https://game.example.org');
+        $html = $this->withIcon(new IconState('https://game.example.org/favicon.ico', null, null, $hash, 2000, null));
+        $this->assertContains('<td class="col-name"><img class="game-icon" src="/icon/' . $name . '.png?v=ab12ab12" width="24" height="24" alt=""> <a class="game-link"', $html, 'icon, then the name');
+        $this->assertNotContains('game.example.org/favicon.ico', $html, 'the game\'s own address is not on the page');
+        $this->assertSame(1, substr_count($html, '<img'), 'one image');
+    }
+
+    public function testNoImageWithoutAStoredIcon(): void
+    {
+        $this->assertNotContains('<img', $this->withIcon(null), 'no icon state');
+        $this->assertNotContains('<img', $this->withIcon(new IconState('https://game.example.org/favicon.ico', null, null, null, 2000, 'status 404')), 'a failed icon');
+        $this->assertNotContains('<img', $this->html(), 'a game made with no icon');
+    }
+
+    public function testALookWithoutTheNameColumnShowsNoIcon(): void
+    {
+        $icon = new IconState('https://game.example.org/favicon.ico', null, null, str_repeat('cd', 32), 2000, null);
+        $this->assertNotContains('<img', $this->withIcon($icon, [['key' => 'players', 'label' => 'Players']]), 'the icon belongs with the name');
     }
 }

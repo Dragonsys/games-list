@@ -93,7 +93,8 @@ final class JoinTest extends TestCase
         $this->assertTrue($game !== null, 'stored');
         $this->assertSame('Ashen Baronies at Dragonroost', $game->listing['name'], 'its listing');
         $this->assertSame($this->site->now, $game->checkedAt, 'checked now');
-        $this->assertSame(2, count($this->site->transport->calls), 'the post read the listing again');
+        $this->assertSame(2, count($this->site->transport->callsTo('/.well-known/game-listing.json')), 'the post read the listing again');
+        $this->assertSame(1, count($this->site->transport->callsTo('/favicon.ico')), 'and tried the icon once (the fake has none, which does not stop the join)');
     }
 
     public function testAPostWithoutTheTokenAddsNothing(): void

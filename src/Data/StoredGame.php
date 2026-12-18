@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace GamesList\Data;
 
+use GamesList\Icon\IconState;
+use GamesList\Icon\IconStore;
 use GamesList\Listing\ListingValidator;
 
 /**
@@ -23,6 +25,7 @@ final class StoredGame
         public readonly int $attemptedAt,
         public readonly ?int $firstFailedAt,
         public readonly ?string $lastError,
+        public readonly ?IconState $icon = null,
     ) {
     }
 
@@ -40,7 +43,32 @@ final class StoredGame
             Row::int($row, 'attempted_at'),
             Row::intOrNull($row, 'first_failed_at'),
             Row::stringOrNull($row, 'last_error'),
+            self::icon($row),
         );
+    }
+
+    /**
+     * @param array<array-key, mixed> $row
+     */
+    private static function icon(array $row): ?IconState
+    {
+        $src = Row::stringOrNull($row, 'icon_src');
+        return $src === null ? null : new IconState(
+            $src,
+            Row::stringOrNull($row, 'icon_etag'),
+            Row::stringOrNull($row, 'icon_modified'),
+            Row::stringOrNull($row, 'icon_hash'),
+            Row::intOrNull($row, 'icon_checked_at') ?? 0,
+            Row::stringOrNull($row, 'icon_error'),
+        );
+    }
+
+    /** The address of the stored icon on this list (`/icon/<name>.png?v=<8 hex>`), or null when the game has none. */
+    public function iconPath(): ?string
+    {
+        return $this->icon === null || $this->icon->hash === null
+            ? null
+            : '/icon/' . IconStore::name($this->url) . '.png?v=' . substr($this->icon->hash, 0, 8);
     }
 
     /** False while the last reads have failed. */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace GamesList\Data;
 
 use Closure;
+use GamesList\Icon\IconState;
 use GamesList\Listing\ListingValidator;
 use GamesList\Time;
 use PDO;
@@ -77,6 +78,24 @@ final class GameStore
             'now' => $now,
             'now2' => $now,
             'now3' => $now,
+        ]);
+    }
+
+    /** Records what the list knows about the game's icon (null when the listing has none). */
+    public function setIcon(string $url, ?IconState $icon): void
+    {
+        $statement = $this->pdo->prepare(
+            'UPDATE games SET icon_src = :src, icon_etag = :etag, icon_modified = :modified, icon_hash = :hash,
+                icon_checked_at = :checked, icon_error = :error WHERE url = :url',
+        );
+        $statement->execute([
+            'src' => $icon?->src,
+            'etag' => $icon?->etag,
+            'modified' => $icon?->modified,
+            'hash' => $icon?->hash,
+            'checked' => $icon?->checkedAt,
+            'error' => $icon?->error,
+            'url' => $url,
         ]);
     }
 

@@ -12,6 +12,15 @@ run the checks.
    for itself are never sent, changed or removed: `config/local.php` (the database settings), `storage/`,
    cPanel's `.well-known/` (certificate renewals) and `cgi-bin/`, `error_log` files, `.user.ini` and `php.ini`.
 
+4. Asks the site for its home page afterwards and reports the answer. It only warns: a new install answers 503 until
+   its database is set up ([INSTALL.md](INSTALL.md)).
+
+Each run is recorded as a GitHub deployment to the `production` environment, with a link to the site, so the
+repository's **Deployments** list shows which release is live and when it went up. The run's summary gives the
+release, its commit, who started it (a published release or a manual run), how many files were sent and removed, and
+how the site answered. The link is the `SITE_URL` repository variable (**Settings → Secrets and variables → Actions →
+Variables**), or `https://games.dragonsys.org` when it is not set.
+
 To redeploy a release, run the Deploy workflow from the Actions tab and give it the tag, such as `v0.1.0`.
 
 ## Setting it up

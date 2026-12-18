@@ -54,7 +54,12 @@ final class ListController
         $entries = [];
         foreach ($this->store->search(Filter::fromQuery($request->query)) as $game) {
             // Each entry is one JSON object; the list around them is the only JSON array.
-            $entries[] = json_encode($game->listing + ['checked_at' => Time::iso($game->checkedAt), 'answering' => $game->answering()], GameStore::JSON);
+            $extra = ['checked_at' => Time::iso($game->checkedAt), 'answering' => $game->answering()];
+            $local = $game->iconPath();
+            if ($local !== null) {
+                $extra['icon_local'] = $local;   // the list's own copy of the icon; `icon` stays the game's address
+            }
+            $entries[] = json_encode($game->listing + $extra, GameStore::JSON);
         }
         $json = '{"format":1,"games":[' . implode(',', $entries) . ']}';
         return (new Response(200, $json . "\n", [

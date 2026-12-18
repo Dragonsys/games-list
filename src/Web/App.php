@@ -11,6 +11,8 @@ use GamesList\Data\GameStore;
 use GamesList\Data\RateLimiter;
 use GamesList\Http\Request;
 use GamesList\Http\Response;
+use GamesList\Icon\IconStore;
+use GamesList\Icon\Icons;
 use GamesList\Listing\ListingReader;
 use GamesList\Listing\ListingValidator;
 use GamesList\Look\Look;
@@ -23,11 +25,12 @@ use GamesList\Look\Looks;
  *   /                        the whole list              /games.json         the list as JSON
  *   /<engine>                one engine's view           /join, /leave       the admin's pages
  *   /<engine>/<game>         one game's view             /look/...          files of looks
+ *   /icon/<32 hex>.png       a game's stored icon        /games.json         the list as JSON
  *   POST /cron/check         the hourly check, by curl   /assets/...         the plain look (public/assets)
  */
 final class App
 {
-    /** No script and no inline style anywhere; pictures come from the list itself (a game's icon is not shown). */
+    /** No script and no inline style anywhere; pictures come from the list itself (a game's icon is kept on the list). */
     public const string CSP = "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 
     /** The shortest cron key that switches the trigger on. */
@@ -43,11 +46,12 @@ final class App
         private readonly Looks $looks,
         private readonly RateLimiter $limiter,
         private readonly Checker $checker,
+        private readonly Icons $icons,
         private readonly Closure $clock,
         private readonly Config $config,
     ) {
         $this->lists = new ListController($store, $looks);
-        $this->joins = new JoinController($store, $reader, $looks, $limiter, $clock, $config->int('max_games'));
+        $this->joins = new JoinController($store, $reader, $icons, $looks, $limiter, $clock, $config->int('max_games'));
     }
 
     public function handle(Request $request): Response
@@ -80,6 +84,9 @@ final class App
         }
         if ($first === 'look') {
             return $this->look($segments);
+        }
+        if ($first === 'icon') {
+            return $count === 2 ? $this->icon($segments[1]) : $this->notFound();
         }
         if ($first === 'games.json') {
             return $count === 1 ? $this->lists->feed($request) : $this->notFound();
@@ -121,6 +128,16 @@ final class App
             return $this->notFound();
         }
         return new Response(200, $body, ['Content-Type' => $file['type'], 'Cache-Control' => 'public, max-age=3600']);
+    }
+
+    /** `/icon/<32 hex>.png`: a stored icon. The name is checked strictly; the `v` in the query only busts the cache. */
+    private function icon(string $file): Response
+    {
+        $png = IconStore::isFileName($file) ? $this->icons->png($file) : null;
+        if ($png === null) {
+            return $this->notFound();
+        }
+        return new Response(200, $png, ['Content-Type' => 'image/png', 'Cache-Control' => 'public, max-age=31536000, immutable']);
     }
 
     /** `POST /cron/check`: the hourly check, for a cron job that uses curl. Off (404) until `cron.key` is set. */

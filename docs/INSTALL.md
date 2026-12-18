@@ -6,8 +6,9 @@ The list runs on Apache with PHP 8.4 or newer (the server's `ea-php85` works). I
 ## 1. PHP
 
 In cPanel, **MultiPHP Manager**: give the subdomain (`games.dragonsys.org`) PHP 8.5 (`ea-php85`) or another version that
-is still maintained, 8.4 or newer. The extensions `pdo_mysql`, `mbstring` and `curl` must be on (**MultiPHP INI Editor**
-or **Select PHP Version**, depending on the host). A page that says which extension is missing shows if one is not.
+is still maintained, 8.4 or newer. The extensions `pdo_mysql`, `mbstring`, `curl` and `gd` must be on (**MultiPHP INI Editor**
+or **Select PHP Version**, depending on the host; `gd` cleans the games' icons and must read PNG, and should read JPEG, GIF and
+WebP too). A page that says which extension is missing shows if one is not.
 
 The subdomain's document root is the folder the deploy fills (`CPANEL_PATH`). The `.htaccess` in it sends every request to
 `public/` and keeps `src/`, `config/`, `scripts/`, `database/`, `looks/` and `storage/` from being read directly. It
@@ -32,7 +33,7 @@ return [
 ```
 
 Other settings, all optional (their defaults are in `config/config.php`): `rate_limit` (`window` in seconds, `max`),
-`max_games`, `remove_after_days`, `cron.budget` and `client_ip_header` (only behind a proxy that you trust: the server
+`max_games`, `remove_after_days`, `icon_recheck_days` (how often a stored icon is asked about again, 7), `cron.budget` and `client_ip_header` (only behind a proxy that you trust: the server
 variable that holds the client's address).
 
 ## 4. The tables
@@ -43,7 +44,12 @@ From **Terminal** (or SSH) in the site's folder:
 /usr/local/bin/ea-php85 scripts/install.php
 ```
 
-It creates the tables and is safe to run again, so run it after an update that adds a table (the changelog says so).
+It creates the tables, and adds any column an update brought to a table that exists (the icon columns, for one). It is safe to
+run again, so run it after every update that the changelog says changes the database.
+
+Games' icons are kept in `storage/icons/`, which the list creates on the first icon. The folder must be writable by the
+site's PHP; the deploy leaves `storage/` alone, so the icons survive an update. If it cannot be written, games simply have no
+icon and the reason is kept in the game's row (`icon_error`).
 
 ## 5. The hourly check
 

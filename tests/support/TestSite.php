@@ -8,6 +8,8 @@ use GamesList\Data\GameStore;
 use GamesList\Data\RateLimiter;
 use GamesList\Http\Request;
 use GamesList\Http\Response;
+use GamesList\Icon\IconStore;
+use GamesList\Icon\Icons;
 use GamesList\Listing\ListingReader;
 use GamesList\Listing\ListingValidator;
 use GamesList\Look\Looks;
@@ -21,6 +23,8 @@ final class TestSite
     public readonly GameStore $store;
     public readonly Checker $checker;
     public readonly ListingReader $reader;
+    public readonly Icons $icons;
+    public readonly string $iconDir;
     public readonly App $app;
 
     /** @param array<string, mixed> $settings Replaces parts of the default settings. */
@@ -34,10 +38,13 @@ final class TestSite
         $this->transport = new FakeTransport();
         $this->store = new GameStore($pdo);
         $clock = fn(): int => $this->now;
-        $this->reader = new ListingReader($this->transport, $guard ?? Fixtures::guard(), new ListingValidator());
-        $this->checker = new Checker($this->store, $this->reader, $clock, 3 * 86400);
+        $guard ??= Fixtures::guard();
         /** @var array<string, mixed> $merged */
-        $merged = array_replace_recursive(['max_games' => 100, 'cron' => ['key' => '', 'budget' => 25]], $settings);
+        $merged = array_replace_recursive(['max_games' => 100, 'cron' => ['key' => '', 'budget' => 25], 'icon_recheck_days' => 7], $settings);
+        $this->iconDir = sys_get_temp_dir() . '/gl_icons_' . bin2hex(random_bytes(6));
+        $this->icons = new Icons($this->transport, $guard, new IconStore($this->iconDir), is_int($merged['icon_recheck_days'] ?? null) ? $merged['icon_recheck_days'] : 7);
+        $this->reader = new ListingReader($this->transport, $guard, new ListingValidator());
+        $this->checker = new Checker($this->store, $this->reader, $this->icons, $clock, 3 * 86400);
         $config = Config::fromArray($merged);
         $this->app = new App(
             $this->store,
@@ -45,9 +52,18 @@ final class TestSite
             new Looks($looksRoot ?? dirname(__DIR__, 2) . '/looks'),
             new RateLimiter($pdo, 600, $rateMax),
             $this->checker,
+            $this->icons,
             $clock,
             $config,
         );
+    }
+
+    public function __destruct()
+    {
+        foreach (glob($this->iconDir . '/*') ?: [] as $file) {
+            @unlink($file);
+        }
+        @rmdir($this->iconDir);
     }
 
     /**

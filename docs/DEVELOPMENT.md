@@ -1,7 +1,7 @@
 # Development
 
 - **Stack:** PHP 8.4+ with `declare(strict_types=1)`, MariaDB 10.11+ or MySQL 8.4+, no framework and no third-party
-  runtime dependencies. Needs the PHP extensions `pdo_mysql`, `mbstring` and `curl`. Only versions still maintained
+  runtime dependencies. Needs the PHP extensions `pdo_mysql`, `mbstring`, `curl` and `gd`. Only versions still maintained
   upstream are supported (https://endoflife.date).
 - **Branches:** work on `dev`; branch from it, one commit per task, and open a pull request back into `dev`. Only
   releases go to `main`. Versions follow Semantic Versioning 2.0.0 (`src/Version.php`).
@@ -12,12 +12,13 @@
 |--------|---------------|
 | `public/` | The web root: `index.php` (the front controller), `assets/default.css` (the plain look), `router.php` (for `php -S`). |
 | `src/` | The code, namespace `GamesList\` (PSR-4, loaded by `src/autoload.php`; no Composer). |
-| `src/Net/` | Reading a game: `AddressGuard` (which addresses are allowed, DNS check), `Transport` and `CurlTransport` (the request, pinned to the checked address), `BodyBuffer` (the 16 KB limit). |
+| `src/Net/` | Reading a game: `AddressGuard` (which addresses are allowed, DNS check), `Transport` and `CurlTransport` (the request, pinned to the checked address; a size limit and request headers for each read, and the ETag and Last-Modified that come back), `BodyBuffer` (the size limit). |
+| `src/Icon/` | A game's icon: `Icons` (when to fetch, the conditional weekly recheck, failures kept in the row), `IconImage` (GD: any PNG, JPEG, GIF, WebP, BMP or ICO becomes a fresh 64x64 PNG), `IconStore` (`storage/icons/<32 hex>.png`, written atomically), `IconState` (the row's icon columns). |
 | `src/Listing/` | `ListingReader` (fetch, status, type, size, JSON) and `ListingValidator` (every field and limit of format 1). |
 | `src/Data/` | `GameStore` (the `games` table), `Filter`, `RateLimiter`. |
 | `src/Checker.php` | The hourly check: oldest read first, a time budget, one transaction per game, one run at a time. |
 | `src/Look/` | `Looks`: finds a view's look and its files, with fallback and safe paths. |
-| `src/Web/` | `App` (routes, security headers, the cron trigger), `ListController`, `JoinController`, `Layout`, `GameTable`, `FilterBar`, `Csrf`, `Html`. |
+| `src/Web/` | `App` (routes, security headers, the cron trigger), `ListController`, `JoinController`, `Layout`, `GameTable`, `FilterBar`, `Csrf`, `Html`. `App` also serves `/icon/<32 hex>.png`. |
 | `looks/` | The looks, see [LOOKS.md](LOOKS.md). Served only through `/look/...`. |
 | `config/` | `config.php` (defaults, committed) and `local.php` (this site's settings, never committed). |
 | `database/schema.sql` | The tables. `scripts/install.php` runs it. |
@@ -25,7 +26,7 @@
 
 ## Running it locally
 
-You need PHP 8.4+ with `pdo_mysql`, `mbstring` and `curl`, and a MariaDB or MySQL server. For example, with the test
+You need PHP 8.4+ with `pdo_mysql`, `mbstring`, `curl` and `gd`, and a MariaDB or MySQL server. For example, with the test
 server that listens on 127.0.0.1:3320 (user `root`, no password), put this in `config/local.php`:
 
 ```php
@@ -75,9 +76,25 @@ Releases deploy themselves to the cPanel server: see [DEPLOY.md](DEPLOY.md).
 
 ## Decisions worth knowing
 
-- **Icons are not shown.** A game's `icon` is kept and given in the feed, but the pages do not load it: showing it would
-  tell every visitor's address to every listed game's host, and would need a content security policy that names them
-  all. The pages load pictures from the list only (`img-src 'self'`), so a look's pictures work and nothing else does.
+- **Icons are fetched once and shown from the list's own copy.** Loading a game's icon in a visitor's browser would tell
+  every visitor's address to every listed game's host, so the list downloads it itself: when a game joins, when the
+  `icon` address in its listing changes (or the stored file is missing), and about once a week (`icon_recheck_days`) as a
+  conditional request with the stored `ETag` and `Last-Modified` (304 keeps the file, 200 replaces it). A failed fetch
+  retries a day later and never blocks a join or a check; the reason is in the game's row (`icon_error`).
+  - **The fetch** is guarded like a listing read (https, port 443, the game's own host, a public address that is checked
+    and pinned, no redirect, 10 seconds) but allows 64 KB.
+  - **The picture** is opened with GD and written again as a fresh 64x64 PNG with its transparency (a picture that is not
+    square is centred); nothing of the original is kept. The header is read first, and anything over 1024x1024 pixels is
+    refused before it is decoded, so a small file cannot expand into a huge picture. PNG, JPEG, GIF, WebP and BMP are read
+    (whatever the server's GD reads). An ICO is read too: GD cannot, so the list reads the directory itself and takes the
+    largest entry that is PNG-encoded or an uncompressed 1, 4, 8, 24 or 32-bit bitmap; a compressed bitmap is refused.
+    SVG and anything that is not a picture are refused.
+  - **The file** is `storage/icons/<first 32 hex of the SHA-256 of the game's address>.png`, written to a temporary file and
+    renamed, and deleted when the game is removed (404, the failure period, or `/leave`).
+  - **Showing it:** `/icon/<32 hex>.png?v=<first 8 of the file's hash>` serves it (a strict name check, `image/png`, cached
+    for a year as immutable since the address changes with the picture). The table puts it, 24x24 with no alt text,
+    before the game's name. The pages still load pictures from the list only (`img-src 'self'`). The feed keeps the game's
+    `icon` address and adds `icon_local`, the list's own path.
 - **No script anywhere**, and no inline style: the content security policy allows only the list's own stylesheets.
 - **No cookie** except the join form's token (`gl_csrf`, set only on the page that shows the form, `HttpOnly`,
   `SameSite=Strict`, path `/join`). No session is started.
@@ -85,7 +102,7 @@ Releases deploy themselves to the cPanel server: see [DEPLOY.md](DEPLOY.md).
   pages, and a wrong cron key counts too. A client past its limit gets 429 and no outgoing request is made. The settings
   are `rate_limit.window` and `rate_limit.max`.
 - **Engine keys** that match a top-level path of the list or a folder of the app (`join`, `leave`, `look`, `looks`,
-  `assets`, `cron`, `public`, `src`, `config`, `scripts`, `database`, `storage`, `tests`, `docs`) are refused, since the
+  `assets`, `cron`, `icon`, `public`, `src`, `config`, `scripts`, `database`, `storage`, `tests`, `docs`) are refused, since the
   engine could not have a page.
 - **Limits the protocol does not state:** an address of at most 255 characters; counts up to 1,000,000,000; a language
   tag of at most 35 characters; control characters and text-direction overrides are refused in every text field (the
