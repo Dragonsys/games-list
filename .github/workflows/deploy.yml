@@ -3,7 +3,8 @@
 #
 # Only files from the release are sent. Files the server keeps for itself (config/local.php, storage/, cPanel's own
 # .well-known/ and cgi-bin/, logs and PHP settings) are never sent, changed or removed; any other file in the folder that
-# the release does not have is removed, so the site always matches the release.
+# the release does not have is removed, so the site always matches the release. The lines cPanel writes into the
+# .htaccess files (such as the site's PHP version) are kept: they are copied from the live files into the release's.
 #
 # Each run is recorded as a GitHub deployment to the production environment, with the site's address, and writes a
 # summary: the release, its commit, who started it, what changed on the server and how the site answered afterwards.
@@ -94,6 +95,28 @@ jobs:
             ssh-keyscan -p "${SSH_PORT:-22}" -H "$SSH_HOST" > ~/.ssh/known_hosts 2> /dev/null
           fi
           chmod 600 ~/.ssh/known_hosts
+      - name: Keep cPanel's .htaccess lines
+        if: steps.ready.outputs.go == 'true'
+        id: cpanel
+        run: |
+          # cPanel keeps some settings, such as the site's PHP version (MultiPHP Manager), as blocks in the .htaccess
+          # files on the server, from a "# ... BEGIN cPanel-generated ..." line to its "END cPanel-generated" line.
+          # The upload replaces those files with the release's, so first copy every such block from each live
+          # .htaccess onto the end of the release's copy. A file the server does not have yet is left as it is.
+          kept=0
+          while IFS= read -r file; do
+            file=${file#./}
+            # -n: ssh must not read the list of files this loop is reading.
+            live=$(ssh -n -p "${SSH_PORT:-22}" -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" \
+              "cat -- $(printf '%q' "${TARGET%/}/$file") 2> /dev/null" || true)
+            blocks=$(printf '%s\n' "$live" | awk '/^#.*BEGIN cPanel-generated/ {keep = 1} keep {print} /^#.*END cPanel-generated/ {keep = 0}')
+            if [ -n "$blocks" ]; then
+              printf '\n%s\n' "$blocks" >> "$file"
+              kept=$((kept + 1))
+              echo "Kept cPanel's lines in $file"
+            fi
+          done < <(find . -name .htaccess -not -path './.git/*' | sort)
+          echo "kept=$kept" >> "$GITHUB_OUTPUT"
       - name: Upload
         if: steps.ready.outputs.go == 'true'
         run: |
@@ -122,6 +145,7 @@ jobs:
         env:
           OUTCOME: ${{ job.status }}
           SITE_CODE: ${{ steps.site.outputs.code }}
+          CPANEL_KEPT: ${{ steps.cpanel.outputs.kept }}
           ACTOR: ${{ github.actor }}
           TRIGGER: ${{ github.event_name == 'release' && 'release published' || 'manual run' }}
         run: |
@@ -144,6 +168,7 @@ jobs:
             echo "| Site answered | ${SITE_CODE:-not checked} |"
             echo "| Files sent | $sent |"
             echo "| Files removed | $deleted |"
+            echo "| .htaccess files with cPanel's lines kept | ${CPANEL_KEPT:-0} |"
             echo "| Finished | $(date -u '+%Y-%m-%d %H:%M UTC') |"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Forget the key

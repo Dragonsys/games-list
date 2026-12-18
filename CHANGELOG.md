@@ -2,6 +2,14 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- A release no longer sets the site back to the server's default PHP: the deploy keeps the blocks cPanel writes into
+  the live `.htaccess` files (such as the PHP version from MultiPHP Manager)
+  ([#18](https://github.com/Dragonsys/games-list/issues/18)).
+
 ## [0.1.1] - 2026-12-18
 
 ### Fixed
