@@ -96,7 +96,8 @@ final class RegisterTest extends TestCase
         $this->assertTrue($game !== null && $game->icon !== null && $game->icon->stored(), 'the row records it');
         $this->site->transport->answer(Fixtures::fileUrl(), Fixtures::status(404));
         $this->assertSame('removed', $this->data($this->unregister())['status'] ?? null, 'unregistered');
-        $this->assertTrue(!is_file($file), 'the icon file is deleted with the game');
+        clearstatcache();
+        $this->assertSame(false, is_file($file), 'the icon file is deleted with the game');
     }
 
     public function testRegisteringAgainRefreshesTheEntryAndResetsFailures(): void
