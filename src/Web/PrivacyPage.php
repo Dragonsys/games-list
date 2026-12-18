@@ -28,7 +28,9 @@ final class PrivacyPage
             . "<h2>Visiting the list</h2>\n"
             . '<p>Reading the list needs no account and sets no cookie. The pages load nothing from other sites: no '
             . 'analytics, no advertising, no tracking, no fonts or scripts from elsewhere. Every picture, including '
-            . 'each game\'s icon, is served by the list itself, so a game never learns that you looked at it here.</p>' . "\n"
+            . 'each game\'s icon, is served by the list itself, so a game never learns that you looked at it here. A '
+            . 'game\'s name is a plain link: if you follow it, that game\'s server sees your visit and learns that you '
+            . 'came from games.dragonsys.org.</p>' . "\n"
 
             . "<h2>Adding or removing a game</h2>\n"
             . '<p>The form for adding a game sets one cookie, <code>gl_csrf</code>. It holds a random token that '
@@ -40,13 +42,14 @@ final class PrivacyPage
             . "<h2>Limiting requests</h2>\n"
             . '<p>Adding, removing, registering or unregistering a game makes the list read that game\'s server. So that '
             . 'nobody can use the list to send many requests, it counts these actions per visitor in windows of '
-            . $window . ' minutes. For this it stores a SHA-256 hash of your IP address (for IPv6, of its first half), '
-            . 'never the address itself, with a count. Each count is deleted within about ' . $kept . ' minutes.</p>' . "\n"
+            . $window . ' minutes. For this it stores a SHA-256 hash of your IP address (for IPv6, of its first half) '
+            . 'instead of the address itself, with a count. The hourly check deletes each count once it is more than '
+            . $kept . ' minutes old.</p>' . "\n"
 
             . "<h2>What the list stores about games</h2>\n"
             . '<p>The list stores what each game publishes in its public listing file '
-            . '(<code>/.well-known/game-listing.json</code>): its address, names, description, language, round dates and, '
-            . 'if the game shares them, player counts. It also stores a copy of the game\'s icon and the result of each '
+            . '(<code>/.well-known/game-listing.json</code>): its address, names, description, language, round dates, '
+            . 'sign-up status, any facts the listing adds and, if the game shares them, player counts. It also stores a copy of the game\'s icon and the result of each '
             . 'hourly read. A listing never names players or admins. A game leaves the list when its admin removes it, '
             . 'or after ' . $days . ' ' . $dayWord . ' of failed reads; its entry and icon are then deleted.</p>' . "\n"
 
