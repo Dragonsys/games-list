@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS games (
     KEY games_attempted (attempted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Reads started from the join and leave pages, counted per client (a hash of the address) in fixed windows.
+-- Reads started from the join, leave, register and unregister calls, counted per client (a hash of the address) in fixed windows.
 CREATE TABLE IF NOT EXISTS rate_limits (
     ip_hash CHAR(64) CHARACTER SET ascii NOT NULL,
     window_start BIGINT UNSIGNED NOT NULL,
