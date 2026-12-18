@@ -4,6 +4,12 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
 
 ## Unreleased (0.2.0-dev)
 
+### Fixed
+
+- Reading a game failed with "Undefined constant CURLOPT_PROTOCOLS_STR" on servers whose libcurl is older than 7.85
+  (the live server): the list now uses the older protocol options when the new ones are missing
+  ([#13](https://github.com/Dragonsys/games-list/issues/13)).
+
 ### Changed
 
 - CI tests only what the site's server runs: PHP 8.5 with MariaDB 10.11 (no more PHP 8.6, newer MariaDB or MySQL);
