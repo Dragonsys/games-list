@@ -85,8 +85,22 @@ final class PagesTest extends TestCase
     {
         $this->site = new TestSite($this->listDatabase());
         $body = $this->site->get('/')->body;
-        $this->assertContains('stores only what the listing gives.</p><p>It sets no cookie', $body, 'the first sentence ends its own line');
-        $this->assertContains('<p class="copyright">&copy; ' . gmdate('Y') . ' Dragonsys.org</p>', $body, 'the copyright has the current year');
+        $this->assertContains('stores only what the listing gives.</p><p class="copyright">', $body, 'the first sentence ends its own line, then the copyright');
+        $this->assertContains('<p class="copyright">&copy; ' . gmdate('Y') . ' <a href="https://dragonsys.org">Dragonsys.org</a>. Version ' . \GamesList\Version::VALUE . '. <a href="https://github.com/Dragonsys/games-list">Source</a>. <a href="/privacy">Privacy policy</a>.</p>', $body, 'the copyright has the current year, a link, then the version, the source and the privacy policy');
+        $this->assertNotContains('It sets no cookie', $body, 'the cookie line is gone');
+    }
+
+    public function testThePrivacyPageSaysWhatIsKeptAndSetsNoCookie(): void
+    {
+        $this->site = new TestSite($this->listDatabase());
+        $response = $this->site->get('/privacy');
+        $this->assertSame(200, $response->status, 'the page');
+        $this->assertContains('<h1>Privacy policy</h1>', $response->body, 'its heading');
+        $this->assertContains('<code>gl_csrf</code>', $response->body, 'the one cookie');
+        $this->assertContains('windows of 10 minutes', $response->body, 'the rate-limit window, from the configuration');
+        $this->assertContains('after 3 days of failed reads', $response->body, 'the removal, from the configuration');
+        $this->assertSame([], $response->cookies, 'no cookie');
+        $this->assertSame(404, $this->site->get('/privacy/more')->status, 'nothing below it');
     }
 
     public function testAnEmptyListSaysSo(): void

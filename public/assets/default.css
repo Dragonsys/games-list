@@ -334,3 +334,9 @@ footer.site p {
     height: auto;
     border-radius: 0.5rem;
 }
+
+/* The privacy policy: text in a readable column. */
+.privacy {
+    max-width: 48rem;
+    margin: 0 auto;
+}

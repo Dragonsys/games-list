@@ -107,7 +107,8 @@ The markup has the classes `site` (the header and the footer), `site-name`, `sit
 `intro`, `count`, `admins`, `table-wrap`, `games` (the table), `col-<column key>` on each header and cell, `game-icon`
 (the game's icon, 24x24, before its name), `game-link`, `description`, `engine`, `variant`, `version`, `pill`
 (`pill-open` or `pill-closed`), `badge`, `not-answering` (a row), `round-name`, `round-starts`, `round-ends`, `extra`,
-`hidden-counts`, `none`, `filters` and `copyright` (the footer's last line).
+`hidden-counts`, `none`, `filters`, `copyright` (the footer's last line: the copyright, the version, the source link and the privacy policy link)
+and `privacy` (the privacy policy's text).
 
 See `looks/realmforge/` and `looks/bnt-enhanced/` for examples. A look sets the same `--bg` and its own accent: `looks/realmforge/` uses
 `#e0a526` (9.02 on the page, 7.42 on its panel) and `looks/bnt-enhanced/` uses `#3fc1ff` (9.68 and 7.87); both keep

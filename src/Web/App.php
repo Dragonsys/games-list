@@ -28,6 +28,7 @@ use GamesList\Look\Looks;
  *   /icon/<32 hex>.png       a game's stored icon        /games.json         the list as JSON
  *   POST /cron/check         the hourly check, by curl   /assets/...         the plain look (public/assets)
  *   POST /register           a game puts itself on the list; POST /unregister takes it off (JSON, no cookie, no token)
+ *   /privacy                 the privacy policy
  */
 final class App
 {
@@ -94,6 +95,9 @@ final class App
         }
         if ($first === 'icon') {
             return $count === 2 ? $this->icon($segments[1]) : $this->notFound();
+        }
+        if ($first === 'privacy') {
+            return $count === 1 ? Response::html(Layout::page('Privacy policy', PrivacyPage::body($this->config), new Look())) : $this->notFound();
         }
         if ($first === 'games.json') {
             return $count === 1 ? $this->lists->feed($request) : $this->notFound();
@@ -177,6 +181,10 @@ final class App
         }
         ignore_user_abort(true);
         $summary = $this->checker->run($this->config->int('cron.budget'));
+        if ($summary !== null) {
+            // The rate limit's old counts go with the hourly check, as in scripts/check_games.php.
+            $this->limiter->purge(($this->clock)());
+        }
         return $summary === null ? Response::text("A check is already running\n", 409) : Response::text($summary->line() . "\n");
     }
 

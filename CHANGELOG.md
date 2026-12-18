@@ -2,6 +2,28 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [0.3.0] - 2026-12-18
+
+### Added
+
+- A privacy policy page, `/privacy`, linked from the footer: what the list collects from visitors and from games,
+  and how long it keeps it. `privacy` is now a reserved engine key ([#35](https://github.com/Dragonsys/games-list/issues/35)).
+
+### Changed
+
+- The footer's line about cookies is gone. "Dragonsys.org" in the copyright line links to https://dragonsys.org, and
+  the version, the source link and the privacy policy link follow the copyright
+  ([#35](https://github.com/Dragonsys/games-list/issues/35)).
+
+### Fixed
+
+- The site icon (the favicon, `favicon.ico`, the apple-touch icon and the 512, 32 and 16 px icons) no longer has white corners:
+  `scripts/make_site_art.php` makes the picture's background outside the rounded square transparent
+  ([#33](https://github.com/Dragonsys/games-list/issues/33)).
+- The rate limit's hashed-address counts are deleted by the hourly check started over HTTP (`POST /cron/check`) too,
+  not only by the command-line job, so on a site that uses the curl cron they no longer pile up
+  ([#38](https://github.com/Dragonsys/games-list/issues/38)).
+
 ## [0.2.0] - 2026-12-18
 
 ### Added
@@ -97,6 +119,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
   - the PHP extension `gd` is required; `scripts/install.php` adds the new columns to an existing `games` table (run it
     after updating); `scripts/seed_demo.php` gives four demo games placeholder icons.
 
+[0.3.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.2.0
 [0.1.2]: https://github.com/Dragonsys/games-list/releases/tag/v0.1.2
 [0.1.1]: https://github.com/Dragonsys/games-list/releases/tag/v0.1.1
