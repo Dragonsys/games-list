@@ -1,4 +1,5 @@
-# The site's document root is this folder. Every request goes to public/; the app's own folders are never served.
+# The site's document root is this folder. Every request goes to public/; the app's own folders are never served,
+# and the site answers only to its own host name.
 # Apache with mod_rewrite (cPanel has both).
 
 Options -Indexes
@@ -8,6 +9,11 @@ RewriteEngine On
 
 # cPanel renews the site's certificate through these folders: leave them to the server.
 RewriteRule ^\.well-known/(acme-challenge|pki-validation)/ - [L]
+
+# Only games.dragonsys.org: the folder sits inside the main domain's folder, so it must not answer to any other host
+# name. To run the list under another name, change it here and in public/.htaccess.
+RewriteCond %{HTTP_HOST} !^games\.dragonsys\.org(:[0-9]+)?$ [NC]
+RewriteRule ^ - [F]
 
 # No other dot files or folders (.git, .htaccess, .env ...).
 RewriteRule (^|/)\. - [F]
