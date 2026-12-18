@@ -12,7 +12,8 @@ is still maintained, 8.5 or newer. The extensions `pdo_mysql`, `mbstring`, `curl
 or **Select PHP Version**, depending on the host; `gd` cleans the games' icons and must read PNG, and should read JPEG, GIF and
 WebP too). A page that says which extension is missing shows if one is not.
 
-The subdomain's document root is the folder the deploy fills (`CPANEL_PATH`). The `.htaccess` in it sends every request to
+The subdomain's document root is the folder the deploy fills (`CPANEL_PATH`), which on the live server is
+`/home/<account>/public_html/domains/games`. The `.htaccess` in it sends every request to
 `public/` and keeps the app's own folders (`src/`, `config/`, `scripts/`, `database/`, `looks/`, `storage/`, `tests/`,
 `docs/`, `art/`), dot files and the top-level notes (`README.md`, `CHANGELOG.md`, `LICENSE`) from being read directly.
 It leaves `/.well-known/acme-challenge/` (and `pki-validation/`) alone, so certificate renewals keep working. It answers
@@ -20,11 +21,14 @@ only to `games.dragonsys.org`: a request with any other host name gets 403, beca
 `public_html/domains/games`) also sits inside the main domain's folder. `public/.htaccess` checks the same, since a
 folder's own rewrite rules replace its parent's. To run the list under another name, change the name in both files.
 
-Nothing has to be outside `public_html`, but the safer choice is to let the web server see only `public/`: keep the
-deploy folder outside `public_html` (such as `/home/<user>/games.dragonsys.org`), and in cPanel → **Domains** set the
-subdomain's **Document Root** to that folder plus `/public`. Then the code and `config/local.php` stay out of reach even if
-an `.htaccess` file is ever skipped. `public/.htaccess` sends every request to the app, so nothing else changes, and the
-deploy leaves cPanel's `.well-known/` and `cgi-bin/` alone in `public/` too.
+The deploy folder does not have to be outside `public_html` (the live site's is inside it), but the safer choice is to
+let the web server see only `public/`: keep the deploy folder outside `public_html` (such as
+`/home/<user>/games.dragonsys.org`, which is then the `CPANEL_PATH`), and in cPanel → **Domains** set the subdomain's
+**Document Root** to that folder plus `/public`. Then the code and `config/local.php` stay out of reach even if an
+`.htaccess` file is ever skipped. In that setup the top `.htaccess` is never read, so only `public/.htaccess` applies:
+it has the host check and sends every request that is not a file to the app, so nothing else changes. The deploy keeps
+cPanel's own lines in `public/.htaccess` (the PHP version is then written there), and leaves cPanel's `.well-known/` and
+`cgi-bin/` alone in `public/` too.
 
 ## 2. The database
 
@@ -70,7 +74,7 @@ In **Terminal** (or SSH), in the site's folder:
 It prints "The tables are in place." and adds any column an update brought to a table that exists (the icon columns, for
 one). It is safe to run again, so run it after an update that the changelog says changes the database. The script only
 runs from the command line. If the host has no Terminal and no SSH, either add a cron job that runs it once and delete the
-job after it has run (`/usr/local/bin/ea-php85 /home/<account>/games.dragonsys.org/scripts/install.php`), or import
+job after it has run (`/usr/local/bin/ea-php85 /home/<account>/public_html/domains/games/scripts/install.php`), or import
 `database/schema.sql` in phpMyAdmin (**Import**, with the database selected): it holds the same statements for a new
 database (an existing one needs the script).
 
@@ -103,7 +107,7 @@ often than hourly. Only one run works at a time: a second caller gets 409 "A che
 **By the PHP command line (the alternative).** No key is needed.
 
 ```
-17 * * * * /usr/local/bin/ea-php85 /home/<account>/games.dragonsys.org/scripts/check_games.php > /dev/null
+17 * * * * /usr/local/bin/ea-php85 /home/<account>/public_html/domains/games/scripts/check_games.php > /dev/null
 ```
 
 With no budget it reads every game, however long that takes. `--budget=25` gives it one. It prints a line for each game
