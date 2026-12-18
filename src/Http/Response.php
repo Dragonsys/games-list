@@ -29,6 +29,19 @@ final class Response
         return new self($status, $body, ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'no-store']);
     }
 
+    /**
+     * A JSON answer for a program: never cached, no cookie.
+     *
+     * @param array<string, mixed> $data
+     */
+    public static function json(array $data, int $status = 200): self
+    {
+        return new self($status, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n", [
+            'Content-Type' => 'application/json; charset=utf-8',
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
     public function withHeader(string $name, string $value): self
     {
         return new self($this->status, $this->body, [$name => $value] + $this->headers, $this->cookies);
