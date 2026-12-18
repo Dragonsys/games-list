@@ -1,8 +1,8 @@
-# Checks every push to main and dev, and every pull request: syntax, static analysis, the test suite against MariaDB
-# and MySQL, and a SonarQube Cloud scan.
+# Checks every push to main and dev, and every pull request: syntax, static analysis, the test suite against MariaDB,
+# and a SonarQube Cloud scan.
 #
-# Supported versions are the ones still maintained upstream: PHP 8.4+, MariaDB 10.11+ and MySQL 8.4+ (LTS lines).
-# The tests run on the oldest and the newest of each, so a version that reaches end of life is dropped here first.
+# Only what the site's server runs is tested: PHP 8.5 and MariaDB 10.11. Both are still maintained upstream; when one
+# reaches end of life, raise the version here and in docs/DEVELOPMENT.md.
 name: Check
 
 on:
