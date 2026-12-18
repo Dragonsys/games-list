@@ -20,6 +20,9 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
 - The site icon (the favicon, `favicon.ico`, the apple-touch icon and the 512 px icon) no longer has white corners:
   `scripts/make_site_art.php` makes the picture's background outside the rounded square transparent
   ([#33](https://github.com/Dragonsys/games-list/issues/33)).
+- The rate limit's hashed-address counts are deleted by the hourly check started over HTTP (`POST /cron/check`) too,
+  not only by the command-line job, so on a site that uses the curl cron they no longer pile up
+  ([#38](https://github.com/Dragonsys/games-list/issues/38)).
 
 ## [0.2.0] - 2026-12-18
 

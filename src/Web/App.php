@@ -181,6 +181,10 @@ final class App
         }
         ignore_user_abort(true);
         $summary = $this->checker->run($this->config->int('cron.budget'));
+        if ($summary !== null) {
+            // The rate limit's old counts go with the hourly check, as in scripts/check_games.php.
+            $this->limiter->purge(($this->clock)());
+        }
         return $summary === null ? Response::text("A check is already running\n", 409) : Response::text($summary->line() . "\n");
     }
 

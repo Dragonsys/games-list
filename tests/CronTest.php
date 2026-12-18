@@ -129,6 +129,23 @@ final class CronTest extends TestCase
         $this->assertSame(200, $this->trigger()->status, 'it runs once the other is done');
     }
 
+    public function testTheCheckDeletesOldRateLimitCounts(): void
+    {
+        $pdo = $this->listDatabase();
+        $this->site = new TestSite($pdo, ['cron' => ['key' => self::KEY]]);
+        $this->assertSame(403, $this->trigger('wrong', 'POST', '203.0.113.50')->status, 'a wrong key counts against its client');
+        $this->assertSame(1, $this->rateLimitRows($pdo), 'one count is stored');
+        $this->site->now += 3600;
+        $this->assertSame(200, $this->trigger()->status, 'the check runs an hour later');
+        $this->assertSame(0, $this->rateLimitRows($pdo), 'and deletes the count from an hour ago');
+    }
+
+    private function rateLimitRows(PDO $pdo): int
+    {
+        $count = $pdo->query('SELECT COUNT(*) FROM rate_limits');
+        return $count === false ? -1 : (int) $count->fetchColumn();
+    }
+
     public function testTheTriggerCarriesTheSecurityHeaders(): void
     {
         $this->setUpSite();
