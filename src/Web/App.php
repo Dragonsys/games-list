@@ -27,6 +27,7 @@ use GamesList\Look\Looks;
  *   /<engine>/<game>         one game's view             /look/...          files of looks
  *   /icon/<32 hex>.png       a game's stored icon        /games.json         the list as JSON
  *   POST /cron/check         the hourly check, by curl   /assets/...         the plain look (public/assets)
+ *   POST /register           a game puts itself on the list; POST /unregister takes it off (JSON, no cookie, no token)
  */
 final class App
 {
@@ -38,6 +39,7 @@ final class App
 
     private readonly ListController $lists;
     private readonly JoinController $joins;
+    private readonly RegisterController $registrations;
 
     /** @param Closure(): int $clock */
     public function __construct(
@@ -51,7 +53,9 @@ final class App
         private readonly Config $config,
     ) {
         $this->lists = new ListController($store, $looks);
-        $this->joins = new JoinController($store, $reader, $icons, $looks, $limiter, $clock, $config->int('max_games'));
+        $intake = new Intake($store, $reader, $icons, $limiter, $clock, $config->int('max_games'));
+        $this->joins = new JoinController($intake, $looks, $clock);
+        $this->registrations = new RegisterController($intake);
     }
 
     public function handle(Request $request): Response
@@ -78,6 +82,9 @@ final class App
         }
         if ($first === 'join' || $first === 'leave') {
             return $this->admin($request, $first, $count);
+        }
+        if ($first === 'register' || $first === 'unregister') {
+            return $this->registration($request, $first, $count);
         }
         if (!$request->isRead()) {
             return $this->methodNotAllowed('GET, HEAD');
@@ -113,6 +120,18 @@ final class App
             return $this->methodNotAllowed($page === 'join' ? 'GET, HEAD, POST' : 'GET, HEAD');
         }
         return $page === 'join' ? $this->joins->join($request) : $this->joins->leave($request);
+    }
+
+    /** `POST /register` and `POST /unregister`: a game's own calls. Only POST; a read gets 405. */
+    private function registration(Request $request, string $call, int $count): Response
+    {
+        if ($count !== 1) {
+            return $this->notFound();
+        }
+        if ($request->method !== 'POST') {
+            return $this->methodNotAllowed('POST');
+        }
+        return $call === 'register' ? $this->registrations->register($request) : $this->registrations->unregister($request);
     }
 
     /** @param list<string> $segments `look/<engine>/<file>` or `look/<engine>/<game>/<file>` */

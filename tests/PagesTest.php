@@ -81,6 +81,14 @@ final class PagesTest extends TestCase
         $this->assertNotContains('onclick', $body, 'no handlers');
     }
 
+    public function testTheFooterHasOneLinePerPartAndThisYearsCopyright(): void
+    {
+        $this->site = new TestSite($this->listDatabase());
+        $body = $this->site->get('/')->body;
+        $this->assertContains('stores only what the listing gives.</p><p>It sets no cookie', $body, 'the first sentence ends its own line');
+        $this->assertContains('<p class="copyright">&copy; ' . gmdate('Y') . ' Dragonsys.org</p>', $body, 'the copyright has the current year');
+    }
+
     public function testAnEmptyListSaysSo(): void
     {
         $this->site = new TestSite($this->listDatabase());

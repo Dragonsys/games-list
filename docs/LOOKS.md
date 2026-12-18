@@ -69,17 +69,17 @@ look can recolour everything by setting a few of them. These are the plain look'
 
 ```css
 :root {
-    --bg: #001645;           /* the logo's navy: page background */
-    --panel: #0a2462;        /* a lighter navy: the filter bar */
-    --line: #23407e;         /* a lighter navy again: lines between rows */
-    --row-alt: #041c52;      /* every other row */
+    --bg: #000a1e;           /* the logo's navy: page background */
+    --panel: #071a48;        /* a lighter navy: the filter bar */
+    --line: #1a3268;         /* a lighter navy again: lines between rows */
+    --row-alt: #02102c;      /* every other row */
     --text: #fce0b4;         /* the beige of "Games" */
     --muted: #a9c1ee;        /* light blue, secondary text */
     --star: #f6f4ec;         /* the logo's star white: headings */
     --accent: #08e81c;       /* the green of "Dragonsys": links, the button, focus */
     --accent-hover: #7dfa88;
     --accent-dark: #0c8933;  /* the dragon's green: borders only, never text */
-    --accent-text: #001645;  /* text on the button */
+    --accent-text: #000a1e;  /* text on the button */
     --open: #08e81c;         /* the "Open" pill */
     --control-line: #6f8fd0; /* the border of form controls */
     --closed-bg: #1c3a78;    /* the "Closed" pill */
@@ -89,12 +89,12 @@ look can recolour everything by setting a few of them. These are the plain look'
 }
 ```
 
-Keep the page background at `#001645` so every view sits with the logo, and keep every text and background pair at a
-contrast ratio of 4.5:1 or more (3:1 for large text). The plain look's ratios: beige text 13.71 on the page, 12.73 on
-an alternate row and 11.42 on a panel; headings 15.88; secondary text 9.62 on the page and 8.01 on a panel; links
-10.47 on the page, 9.72 on an alternate row and 8.72 on a panel (hover 13.24); button text and "Open" pill text 10.47;
-"Closed" 8.37; "not answering" 7.42; the border of a form control 4.52 on a panel and 5.43 on the page. The dark green
-(3.87 on the page) is used for a border only.
+Keep the page background at `#000a1e` so every view sits with the logo, and keep every text and background pair at a
+contrast ratio of 4.5:1 or more (3:1 for large text). The plain look's ratios: beige text 15.50 on the page, 14.79 on
+an alternate row and 13.16 on a panel; headings 17.95; secondary text 10.87 on the page and 9.24 on a panel; links
+11.83 on the page, 11.29 on an alternate row and 10.05 on a panel (hover 14.97); button text and "Open" pill text 11.83;
+"Closed" 8.37; "not answering" 7.42; the border of a form control 5.21 on a panel and 6.13 on the page. The dark green
+(4.37 on the page) is used for a border only.
 
 The page and the table take the full width of the window (with 1.5rem at the sides). Rows are told apart by a thin line
 and a faint shade on every other row, without cell borders. On a narrow screen the rows stay rows, and the table
@@ -107,11 +107,11 @@ The markup has the classes `site` (the header and the footer), `site-name`, `sit
 `intro`, `count`, `admins`, `table-wrap`, `games` (the table), `col-<column key>` on each header and cell, `game-icon`
 (the game's icon, 24x24, before its name), `game-link`, `description`, `engine`, `variant`, `version`, `pill`
 (`pill-open` or `pill-closed`), `badge`, `not-answering` (a row), `round-name`, `round-starts`, `round-ends`, `extra`,
-`hidden-counts`, `none` and `filters`.
+`hidden-counts`, `none`, `filters` and `copyright` (the footer's last line).
 
 See `looks/realmforge/` and `looks/bnt-enhanced/` for examples. A look sets the same `--bg` and its own accent: `looks/realmforge/` uses
-`#e0a526` (7.98 on the page, 6.56 on its panel) and `looks/bnt-enhanced/` uses `#3fc1ff` (8.56 and 7.87); both keep
-the logo's text, so the beige is 13.71 on the page and 11.27 or 12.60 on their panels.
+`#e0a526` (9.02 on the page, 7.42 on its panel) and `looks/bnt-enhanced/` uses `#3fc1ff` (9.68 and 7.87); both keep
+the logo's text, so the beige is 15.50 on the page and 12.74 or 12.60 on their panels.
 
 To use a picture, name it from `style.css` with a relative address, which resolves inside the folder that holds the
 stylesheet:

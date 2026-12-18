@@ -135,6 +135,11 @@ The game's admin turns its listing on first, so the game answers at `/.well-know
 reads the listing, shows the entry, and adds it when the admin presses **Add this game**. The game then shows on the home
 page and in its engine's view, and is read again every hour.
 
+A game whose engine can register by itself needs none of this: when its admin turns the listing on, the game's server
+calls `POST https://games.dragonsys.org/register` with its address and appears on the list at once (and
+`POST /unregister` after the admin turns it off). There is nothing to install or configure on the list for that; the
+calls share the join page's rate limit (`rate_limit`) and the `max_games` limit.
+
 ## Updating
 
 Publishing a release uploads the files. `config/local.php` and `storage/` stay. Run `scripts/install.php` again when the

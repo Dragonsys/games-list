@@ -16,7 +16,7 @@ return [
         'user' => 'gameslist',
         'pass' => '',
     ],
-    // How many reads (join and leave pages) one client address may cause in one window, so the list cannot be used to
+    // How many reads (the join, leave, register and unregister calls) one client address may cause in one window, so the list cannot be used to
     // make many outgoing requests. A window is a fixed number of seconds.
     'rate_limit' => [
         'window' => 600,

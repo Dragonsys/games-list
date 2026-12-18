@@ -21,7 +21,7 @@
 | `src/Data/` | `GameStore` (the `games` table), `StoredGame` (a stored game) and `Row` (typed values out of a database row), `Filter`, `RateLimiter` (the `rate_limits` table). |
 | `src/Checker.php` | The hourly check: oldest read first, a time budget, one transaction per game, one run at a time. |
 | `src/Look/` | `Looks` finds a view's look and its files, with fallback and safe paths; `Look` is the result. |
-| `src/Web/` | `App` (routes, security headers, the cron trigger, and `/icon/<32 hex>.png`), `ListController`, `JoinController`, `Layout`, `GameTable`, `FilterBar`, `Csrf`, `Html`. |
+| `src/Web/` | `App` (routes, security headers, the cron trigger, and `/icon/<32 hex>.png`), `ListController`, `JoinController` and `RegisterController` (both put what they share in `Intake`: the rate limit, reading a game, saving it with its icon, taking it off), `Layout`, `GameTable`, `FilterBar`, `Csrf`, `Html`, `Saved`, `RateLimited`. |
 | `looks/` | The looks, see [LOOKS.md](LOOKS.md). Served only through `/look/...`. |
 | `config/` | `config.php` (defaults, committed) and `local.php` (this site's settings, never committed). |
 | `database/schema.sql` | The tables. `scripts/install.php` runs it. |
@@ -103,11 +103,12 @@ Releases deploy themselves to the cPanel server: see [DEPLOY.md](DEPLOY.md).
     `icon` address and adds `icon_local`, the list's own path.
 - **No script anywhere**, and no inline style: the content security policy allows only the list's own stylesheets.
 - **No cookie** except the join form's token (`gl_csrf`, set only on the page that shows the form, `HttpOnly`,
-  `SameSite=Strict`, path `/join`). No session is started.
-- **Rate limit:** each client address (an IPv6 address counts by its /64) may start 20 reads in 10 minutes from the join and leave
-  pages, and a wrong cron key counts too. A client past its limit gets 429 and no outgoing request is made. The settings
+  `SameSite=Strict`, path `/join`). No session is started. `/register` and `/unregister` never set a cookie and need no
+  token: a server calls them, and everything they store comes from the listing the list reads itself.
+- **Rate limit:** each client address (an IPv6 address counts by its /64) may start 20 reads in 10 minutes from the join, leave,
+  register and unregister calls (one use for each call, whatever its answer), and a wrong cron key counts too. A client past its limit gets 429 and no outgoing request is made. The settings
   are `rate_limit.window` and `rate_limit.max`.
-- **Engine keys** that match a top-level path of the list or a folder of the app (`join`, `leave`, `look`, `looks`,
+- **Engine keys** that match a top-level path of the list or a folder of the app (`join`, `leave`, `register`, `unregister`, `look`, `looks`,
   `assets`, `cron`, `icon`, `public`, `src`, `config`, `scripts`, `database`, `storage`, `tests`, `docs`) are refused, since the
   engine could not have a page.
 - **Limits the protocol does not state:** an address of at most 255 characters; counts up to 1,000,000,000; a language
@@ -115,6 +116,44 @@ Releases deploy themselves to the cPanel server: see [DEPLOY.md](DEPLOY.md).
   description may keep its line breaks and tabs); at most `max_games` (2000) listed games.
 - **The feed** (`/games.json`) is `{"format": 1, "games": [...]}`; each entry is the stored listing plus `checked_at` and
   `answering`.
+
+## Registering and unregistering by a game
+
+A game's server tells the list when its admin turns the listing on or off. Only the game's own listing is trusted: the call
+carries just the address, and the list reads the listing at once, with the same checks as a join (`https`, port 443, a
+public host, no redirect, 10 seconds, 16 KB) and the same icon fetch. Both calls are `POST` with a form body
+(`Content-Type: application/x-www-form-urlencoded`), `url=<the game's address>`; any other method gets 405 with
+`Allow: POST`. Neither needs a token or a cookie, and neither sets one. Each call counts one use against the join page's
+rate limit before anything is read. Every answer is JSON with `Content-Type: application/json; charset=utf-8` and
+`Cache-Control: no-store`.
+
+**`POST /register`** reads the listing and, if it is valid and its `url` matches the address, adds the game, or, if it is
+listed already, stores the new listing and resets its failures (a refresh). The icon is fetched as a join does.
+
+| Status | Body | When |
+|--------|------|------|
+| 201 | `{"ok":true,"status":"added","name":"<the listing's name>"}` | A new game was added. |
+| 200 | `{"ok":true,"status":"updated","name":"..."}` | The game was listed; its entry is refreshed now. |
+| 400 | `{"ok":false,"error":"..."}` | The address is missing or not one the list reads (not `https`, a port, a query, user details, a bad name). |
+| 404 | `{"ok":false,"error":"..."}` | The game answers 404 for its listing file: its listing is off. |
+| 422 | `{"ok":false,"error":"..."}` | The listing came but is not valid: wrong type, over 16 KB, not JSON, or a field that fails (the reason names the field, as `/join` does; a `url` that is not the game's address too). |
+| 429 | `{"ok":false,"error":"..."}` | The client is over the rate limit; nothing was read. |
+| 502 | `{"ok":false,"error":"..."}` | The game could not be read: a timeout, a refused or failed connection, a redirect or any status other than 200 and 404, or a host that does not resolve to a public address. |
+| 503 | `{"ok":false,"error":"..."}` | The list holds `max_games` games and this one is new (a game already listed can still be refreshed). |
+
+**`POST /unregister`** removes a game only when the game agrees. If the address is not listed, it answers at once and
+reads nothing. Otherwise it reads the listing: a 404 removes the game and its stored icon; a valid listing keeps the game
+and refreshes it (nobody can take a live game off); any other failure keeps it.
+
+| Status | Body | When |
+|--------|------|------|
+| 200 | `{"ok":true,"status":"not-listed"}` | The game is not on the list. |
+| 200 | `{"ok":true,"status":"removed"}` | Its listing file answers 404: the game and its icon are gone. |
+| 200 | `{"ok":true,"status":"still-listed"}` | It still publishes a valid listing: it stays and its entry is refreshed. |
+| 400, 429 | `{"ok":false,"error":"..."}` | As for `/register`. |
+| 502 | `{"ok":false,"error":"..."}` | The listing could not be read or is invalid: the game stays on the list, and the hourly check decides later. |
+
+`/join` and `/leave` are unchanged: they share the reading, saving and removing code in `Intake`, with their own pages.
 
 ## The site's pictures
 
