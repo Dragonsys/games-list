@@ -2,14 +2,14 @@
    the plain look. */
 
 :root {
-    --bg: #001645;
-    --panel: #0c2563;
-    --line: #2b447f;
-    --row-alt: #041c52;
+    --bg: #000a1e;
+    --panel: #091d4c;
+    --line: #21386c;
+    --row-alt: #02102c;
     --accent: #e0a526;
     --accent-hover: #f3c964;
     --accent-dark: #a87c14;
-    --accent-text: #001645;
+    --accent-text: #000a1e;
 }
 
 h1,
