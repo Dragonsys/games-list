@@ -2,6 +2,13 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The footer is smaller, its first sentence has a line of its own, and it ends with a copyright line,
+  "© <current year> Dragonsys.org" ([#25](https://github.com/Dragonsys/games-list/issues/25)).
+
 ## [0.1.2] - 2026-12-18
 
 ### Fixed
