@@ -6,7 +6,7 @@ namespace GamesList\Data;
 
 use PDO;
 
-/** Counts reads per client in fixed windows, so the join and leave pages cannot be used to make many outgoing requests. */
+/** Counts reads per client in fixed windows, so the join, leave, register and unregister calls cannot be used to make many outgoing requests. */
 final class RateLimiter
 {
     public function __construct(

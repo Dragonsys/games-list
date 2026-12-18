@@ -5,7 +5,7 @@ Every Dragonsys game engine can list its games here: RealmForge, bnt-enhanced, a
 
 The list reads each game instead of trusting what games send: a game whose admin opts in publishes
 `/.well-known/game-listing.json`, and the list reads it about once an hour. A game can also tell the list to read it
-now (`POST /register`) when its admin turns the listing on, and again when the admin turns it off. The protocol is in RealmForge's
+now (`POST /register`) when its admin turns the listing on, and to drop it (`POST /unregister`) when the admin turns it off. The protocol is in RealmForge's
 [docs/GAME_LIST.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/GAME_LIST.md) until it moves here.
 
 ## What it does
@@ -32,8 +32,8 @@ now (`POST /register`) when its admin turns the listing on, and again when the a
 
 ## State
 
-Version 0.1.2 is the current release (0.1.0 was the first). It builds the whole of format 1 of the protocol, with tests: reading and checking
-a game's listing, joining and leaving, the hourly check, the pages and the feed, and looks for RealmForge and
+Version 0.2.0 is the current release (0.1.0 was the first). It builds the whole of format 1 of the protocol, with tests: reading and checking
+a game's listing, joining and leaving, games registering and unregistering themselves, the hourly check, the pages and the feed, and looks for RealmForge and
 bnt-enhanced. The site answers only to games.dragonsys.org: any other host name gets 403. Installing it on the cPanel
 server is in [docs/INSTALL.md](docs/INSTALL.md); working on it is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md); making a look is in [docs/LOOKS.md](docs/LOOKS.md); releases deploy
 themselves, see [docs/DEPLOY.md](docs/DEPLOY.md); what changed is in [CHANGELOG.md](CHANGELOG.md).
