@@ -25,7 +25,9 @@ deploy leaves cPanel's `.well-known/` and `cgi-bin/` alone in `public/` too.
 
 ## 2. The database
 
-In **MySQL Databases**: create a database and a user, and add the user to the database with all privileges. cPanel
+In **MySQL Databases**: create a database and a user, and add the user to the database with these privileges:
+`SELECT`, `INSERT`, `UPDATE` and `DELETE` (the list's daily work), and `CREATE` and `ALTER` (for `scripts/install.php`,
+which makes the tables and adds new columns on an upgrade). It needs no others. cPanel
 prefixes both names with the account name, so write down the full names and the password.
 
 ## 3. config/local.php
