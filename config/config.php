@@ -31,6 +31,9 @@ return [
         'key' => '',
         'budget' => 25,
     ],
+    // A game's icon is fetched once and kept in storage/icons. About this often it is requested again with the stored
+    // ETag and Last-Modified (a 304 keeps it, a 200 replaces it), since the same address can hold a new picture.
+    'icon_recheck_days' => 7,
     // A game that does not answer is removed after this many days of failures.
     'remove_after_days' => 3,
     // Where the client's address is read from. Empty means the connection's address (REMOTE_ADDR). Behind a proxy that

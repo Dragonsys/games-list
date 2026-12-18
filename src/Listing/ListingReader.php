@@ -28,7 +28,7 @@ final class ListingReader
     public static function standard(): self
     {
         return new self(
-            new CurlTransport(self::TIMEOUT, self::MAX_BYTES, self::USER_AGENT),
+            new CurlTransport(self::TIMEOUT, self::USER_AGENT),
             new AddressGuard(),
             new ListingValidator(),
         );
@@ -56,7 +56,7 @@ final class ListingReader
         $host = $this->guard->hostOf($address);
         $addresses = $this->guard->resolve($host);
 
-        $response = $this->transport->get($address . self::PATH, $host, $addresses);
+        $response = $this->transport->get($address . self::PATH, $host, $addresses, self::MAX_BYTES, ['Accept: application/json']);
         if ($response->error === HttpResponse::TIMEOUT) {
             return ReadResult::failed('The game did not answer within ' . self::TIMEOUT . ' seconds.');
         }

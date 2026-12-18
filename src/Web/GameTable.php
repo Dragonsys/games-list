@@ -11,7 +11,8 @@ use GamesList\Time;
 /**
  * The games as a table, one row for each game, with the fields side by side. A look's `columns` choose and name the
  * columns. The description is not a column of its own: it sits under the game's name, in the name column, and the
- * look's `description` only says whether it shows. A game that does not answer has a marked row and a badge.
+ * look's `description` only says whether it shows. A game's icon, when the list holds one, comes before its name. A
+ * game that does not answer has a marked row and a badge.
  */
 final class GameTable
 {
@@ -75,6 +76,10 @@ final class GameTable
     private static function name(StoredGame $game, bool $showName, bool $showDescription): string
     {
         $html = '';
+        $icon = $game->iconPath();
+        if ($showName && $icon !== null) {
+            $html .= '<img class="game-icon" src="' . Html::e($icon) . '" width="24" height="24" alt=""> ';
+        }
         if ($showName) {
             $html .= '<a class="game-link" href="' . Html::e($game->listing['url']) . '" rel="noopener nofollow ugc">' . Html::e($game->listing['name']) . '</a>';
         }

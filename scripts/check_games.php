@@ -22,6 +22,7 @@ use GamesList\Config;
 use GamesList\Data\GameStore;
 use GamesList\Data\RateLimiter;
 use GamesList\Db;
+use GamesList\Icon\Icons;
 use GamesList\Listing\ListingReader;
 
 $root = dirname(__DIR__);
@@ -40,7 +41,7 @@ foreach (array_slice($arguments, 1) as $argument) {
 
 $config = Config::load($root);
 $pdo = Db::connect($config);
-$checker = new Checker(new GameStore($pdo), ListingReader::standard(), static fn(): int => time(), $config->int('remove_after_days') * 86400);
+$checker = new Checker(new GameStore($pdo), ListingReader::standard(), Icons::standard($root, $config->int('icon_recheck_days')), static fn(): int => time(), $config->int('remove_after_days') * 86400);
 $summary = $checker->run($budget);
 if ($summary === null) {
     echo "A check is already running.\n";

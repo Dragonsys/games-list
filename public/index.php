@@ -8,6 +8,7 @@ use GamesList\Data\GameStore;
 use GamesList\Data\RateLimiter;
 use GamesList\Db;
 use GamesList\Http\Request;
+use GamesList\Icon\Icons;
 use GamesList\Listing\ListingReader;
 use GamesList\Look\Looks;
 use GamesList\Web\App;
@@ -29,12 +30,14 @@ try {
 $clock = static fn(): int => time();
 $store = new GameStore($pdo);
 $reader = ListingReader::standard();
+$icons = Icons::standard($root, $config->int('icon_recheck_days'));
 $app = new App(
     $store,
     $reader,
     new Looks($root . '/looks'),
     new RateLimiter($pdo, $config->int('rate_limit.window'), $config->int('rate_limit.max')),
-    new Checker($store, $reader, $clock, $config->int('remove_after_days') * 86400),
+    new Checker($store, $reader, $icons, $clock, $config->int('remove_after_days') * 86400),
+    $icons,
     $clock,
     $config,
 );

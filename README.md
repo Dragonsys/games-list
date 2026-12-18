@@ -16,6 +16,9 @@ The list reads each game instead of games sending to it: a game whose admin opts
   `/leave?url=<game address>` checks at once and removes the game if its listing file is gone.
 - **Checking:** an hourly job reads every game. A game that answers 404 is removed; any other failure marks it as not
   answering, and 3 days of failures remove it.
+- **Icons:** a game's icon is downloaded once (when it joins, when its address changes, and a conditional recheck about
+  weekly), cleaned into a fresh 64x64 PNG and served from the list, so visitors' browsers never load anything from a
+  game's server.
 - **Safe reading:** the list reads `https` addresses only, on the standard port, never follows a redirect, refuses any
   host that points to a private, local or reserved address (and connects to the address it checked), gives up after 10
   seconds and ignores anything over 16 KB.

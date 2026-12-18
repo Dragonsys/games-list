@@ -10,6 +10,7 @@ use GamesList\Data\RateLimiter;
 use GamesList\Data\StoredGame;
 use GamesList\Http\Request;
 use GamesList\Http\Response;
+use GamesList\Icon\Icons;
 use GamesList\Listing\ListingProblem;
 use GamesList\Listing\ListingReader;
 use GamesList\Listing\Outcome;
@@ -25,6 +26,7 @@ final class JoinController
     public function __construct(
         private readonly GameStore $store,
         private readonly ListingReader $reader,
+        private readonly Icons $icons,
         private readonly Looks $looks,
         private readonly RateLimiter $limiter,
         private readonly Closure $clock,
@@ -79,6 +81,7 @@ final class JoinController
         $listed = $this->store->find($address) !== null;
         if ($result->outcome === Outcome::Gone) {
             $this->store->delete($address);
+            $this->icons->remove($address);
             $message = $listed ? 'The game is no longer opted in, so it has been removed from the list.' : 'The game is not opted in, and it is not on the list.';
             return $this->message('Removed', '<p>' . Html::e($message) . '</p>', 200);
         }
@@ -102,10 +105,15 @@ final class JoinController
         if ($result->outcome !== Outcome::Listed || $result->listing === null) {
             return $this->problem($address, $result->outcome, $result->reason, 'add');
         }
-        if ($this->store->find($address) === null && $this->store->count() >= $this->maxGames) {
+        $existing = $this->store->find($address);
+        if ($existing === null && $this->store->count() >= $this->maxGames) {
             return $this->message('The list is full', '<p>The list holds as many games as it is set to take. Try again later.</p>', 503);
         }
-        $this->store->save($result->listing, ($this->clock)());
+        // The icon is fetched here, once, and never holds the join up: a failed icon only leaves the game without one.
+        $now = ($this->clock)();
+        $icon = $this->icons->sync($result->listing['url'], $result->listing['icon'] ?? null, $existing?->icon, $now);
+        $this->store->save($result->listing, $now);
+        $this->store->setIcon($result->listing['url'], $icon);
         $engine = $result->listing['engine']['key'];
         return $this->message('Game added', '<p>' . Html::e($result->listing['name']) . ' is on the list. Its listing is read again about once an hour; to take the game off, turn the listing off in the game and use <a href="/leave">Remove a game</a>.</p>'
             . '<p><a href="/' . Html::e($engine) . '">See it in the ' . Html::e($result->listing['engine']['name']) . ' view</a>.</p>', 200);

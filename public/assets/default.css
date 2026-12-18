@@ -226,6 +226,14 @@ tr.not-answering td:first-child {
     overflow-wrap: anywhere;
 }
 
+.game-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-right: 0.35rem;
+    vertical-align: middle;
+    object-fit: contain;
+}
+
 .description {
     margin: 0.25rem 0 0;
     max-width: 30rem;

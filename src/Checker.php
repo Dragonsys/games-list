@@ -6,6 +6,7 @@ namespace GamesList;
 
 use Closure;
 use GamesList\Data\GameStore;
+use GamesList\Icon\Icons;
 use GamesList\Listing\ListingReader;
 use GamesList\Listing\Outcome;
 
@@ -14,7 +15,9 @@ use GamesList\Listing\Outcome;
  *
  * - A game that answers 404 is removed: its admin has opted out.
  * - Any other failure leaves it listed but marked not answering; after the removal period (3 days) of failures it goes.
- * - A good read replaces the stored listing and the time of the last check.
+ * - A good read replaces the stored listing and the time of the last check, and sees to the game's icon (fetched once
+ *   and kept; fetched again when its address changes, and rechecked about weekly). A bad icon never fails the check.
+ * - A game that goes takes its icon file with it.
  *
  * Each game is settled in its own transaction. Only one run works at a time (a database lock).
  */
@@ -24,6 +27,7 @@ final class Checker
     public function __construct(
         private readonly GameStore $store,
         private readonly ListingReader $reader,
+        private readonly Icons $icons,
         private readonly Closure $clock,
         private readonly int $removeAfter,
     ) {
@@ -57,22 +61,27 @@ final class Checker
             }
             $summary->checked++;
             $result = $this->reader->read($game->url);
-            $this->store->transaction(function () use ($game, $result, $summary): void {
+            $icon = $result->outcome === Outcome::Listed && $result->listing !== null
+                ? $this->icons->sync($game->url, $result->listing['icon'] ?? null, $game->icon, ($this->clock)())
+                : null;
+            $this->store->transaction(function () use ($game, $result, $summary, $icon): void {
                 // The game may have been removed (its admin left) while it was being read.
                 $current = $this->store->find($game->url, true);
                 if ($current === null) {
+                    $this->icons->remove($game->url);
                     return;
                 }
                 $now = ($this->clock)();
                 if ($result->outcome === Outcome::Listed && $result->listing !== null) {
                     $this->store->save($result->listing, $now);
+                    $this->store->setIcon($game->url, $icon);
                     $summary->updated++;
                 } elseif ($result->outcome === Outcome::Gone) {
-                    $this->store->delete($game->url);
+                    $this->remove($game->url);
                     $summary->removed++;
                     $summary->notes[] = "{$game->url}: removed (opted out, the listing file answers 404)";
                 } elseif ($current->firstFailedAt !== null && $now - $current->firstFailedAt >= $this->removeAfter) {
-                    $this->store->delete($game->url);
+                    $this->remove($game->url);
                     $summary->removed++;
                     $summary->notes[] = "{$game->url}: removed (failing since " . Time::iso($current->firstFailedAt) . "): {$result->reason}";
                 } else {
@@ -83,5 +92,11 @@ final class Checker
             });
         }
         return $summary;
+    }
+
+    private function remove(string $url): void
+    {
+        $this->store->delete($url);
+        $this->icons->remove($url);
     }
 }

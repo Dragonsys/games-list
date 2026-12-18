@@ -4,6 +4,10 @@
 # Only files from the release are sent. Files the server keeps for itself (config/local.php, storage/, cPanel's own
 # .well-known/ and cgi-bin/, logs and PHP settings) are never sent, changed or removed; any other file in the folder that
 # the release does not have is removed, so the site always matches the release.
+#
+# Each run is recorded as a GitHub deployment to the production environment, with the site's address, and writes a
+# summary: the release, its commit, who started it, what changed on the server and how the site answered afterwards.
+# The address comes from the SITE_URL repository variable, else https://games.dragonsys.org.
 name: Deploy
 
 on:
@@ -26,7 +30,9 @@ jobs:
   deploy:
     name: Upload to cPanel
     runs-on: ubuntu-latest
-    environment: production
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL || 'https://games.dragonsys.org' }}
     env:
       SSH_HOST: ${{ secrets.CPANEL_HOST }}
       SSH_PORT: ${{ secrets.CPANEL_PORT }}
@@ -36,6 +42,7 @@ jobs:
       SSH_KNOWN_HOSTS: ${{ secrets.CPANEL_KNOWN_HOSTS }}
       TARGET: ${{ secrets.CPANEL_PATH }}
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://games.dragonsys.org' }}
     steps:
       - name: Settings present
         id: ready
@@ -90,6 +97,7 @@ jobs:
       - name: Upload
         if: steps.ready.outputs.go == 'true'
         run: |
+          set -o pipefail   # a failed rsync must fail the step, even through tee
           rsync --recursive --links --times --checksum --delete --delete-delay --itemize-changes \
             --chmod=D755,F644 \
             --filter='P /config/local.php' --filter='P /storage/' --filter='P /.well-known/' \
@@ -98,7 +106,46 @@ jobs:
             --exclude='/config/local.php' --exclude='/storage/' \
             --exclude='/sonar-project.properties' --exclude='/phpstan.neon.dist' --exclude='/scripts/seed_demo.php' --exclude='/art/' \
             -e "ssh -p ${SSH_PORT:-22} -o BatchMode=yes -o StrictHostKeyChecking=yes" \
-            ./ "$SSH_USER@$SSH_HOST:${TARGET%/}/"
+            ./ "$SSH_USER@$SSH_HOST:${TARGET%/}/" | tee "$RUNNER_TEMP/changes.txt"
+      - name: Check the site
+        if: steps.ready.outputs.go == 'true'
+        id: site
+        run: |
+          # Only a report: a new install answers 503 until its database is set up (docs/INSTALL.md).
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/" || echo 'no answer')
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" != 200 ]; then
+            echo "::warning::The site answered $code after the upload ($SITE_URL)"
+          fi
+      - name: Deployment summary
+        if: always() && steps.ready.outputs.go == 'true'
+        env:
+          OUTCOME: ${{ job.status }}
+          SITE_CODE: ${{ steps.site.outputs.code }}
+          ACTOR: ${{ github.actor }}
+          TRIGGER: ${{ github.event_name == 'release' && 'release published' || 'manual run' }}
+        run: |
+          changes="$RUNNER_TEMP/changes.txt"
+          sent=0; deleted=0
+          if [ -f "$changes" ]; then
+            sent=$(grep -c '^<f' "$changes" || true)
+            deleted=$(grep -c '^\*deleting' "$changes" || true)
+          fi
+          {
+            echo "## Deployed $TAG"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Result | $OUTCOME |"
+            echo "| Release | [$TAG]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG) |"
+            echo "| Commit | $(git rev-parse --short HEAD 2>/dev/null || echo unknown) |"
+            echo "| Started by | $ACTOR ($TRIGGER) |"
+            echo "| Site | $SITE_URL |"
+            echo "| Site answered | ${SITE_CODE:-not checked} |"
+            echo "| Files sent | $sent |"
+            echo "| Files removed | $deleted |"
+            echo "| Finished | $(date -u '+%Y-%m-%d %H:%M UTC') |"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Forget the key
         if: always() && steps.ready.outputs.go == 'true'
         run: ssh-agent -k > /dev/null 2>&1 || true
