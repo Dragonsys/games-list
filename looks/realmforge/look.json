@@ -1,0 +1,15 @@
+{
+  "title": "RealmForge games",
+  "intro": "Browser empire games built on the RealmForge engine: baronies, star empires, counties and more. Pick a round and join in.",
+  "columns": [
+    { "key": "name", "label": "Game" },
+    { "key": "game", "label": "Ruleset" },
+    { "key": "description", "label": "About" },
+    { "key": "signup", "label": "Sign-up" },
+    { "key": "players", "label": "Empires" },
+    { "key": "round", "label": "Round" },
+    { "key": "language", "label": "Language" },
+    { "key": "extra", "label": "Details" },
+    { "key": "checked", "label": "Last checked" }
+  ]
+}
