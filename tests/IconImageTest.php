@@ -82,7 +82,7 @@ final class IconImageTest extends TestCase
     {
         $this->refuses('', 'not an image', 'empty');
         $this->refuses('just some text', 'not an image', 'text');
-        $this->refuses('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle r="30"/></svg>', 'the list does not read', 'svg');
+        $this->refuses('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle r="30"/></svg>', '(PNG, JPEG, GIF, WebP', 'svg (PHP 8.5 reads its size, 8.4 does not: refused either way)');
         $this->refuses('<html><body>Not found</body></html>', 'not an image', 'an error page');
         $this->refuses(random_bytes(500), 'not an image', 'random bytes');
         $png = Images::png(32, 32);

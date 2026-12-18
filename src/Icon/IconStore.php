@@ -30,7 +30,7 @@ final class IconStore
     /** @throws IconProblem when the folder or file cannot be written */
     public function write(string $gameUrl, string $png): void
     {
-        if (!is_dir($this->dir) && !@mkdir($this->dir, 0775, true) && !is_dir($this->dir)) {
+        if (!is_dir($this->dir) && !@mkdir($this->dir, 0750, true) && !is_dir($this->dir)) {
             throw new IconProblem('The icon folder cannot be created.');
         }
         $temporary = @tempnam($this->dir, 'tmp');
@@ -41,7 +41,7 @@ final class IconStore
             @unlink($temporary);
             throw new IconProblem('The icon file cannot be written.');
         }
-        @chmod($temporary, 0644);
+        @chmod($temporary, 0640); // only the site's own user reads it (the app serves icons)
         if (!@rename($temporary, $this->path($gameUrl))) {
             @unlink($temporary);
             throw new IconProblem('The icon file cannot be put in place.');
