@@ -2,6 +2,20 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [0.1.1] - 2026-12-18
+
+### Fixed
+
+- Reading a game failed with "Undefined constant CURLOPT_PROTOCOLS_STR" on servers whose libcurl is older than 7.85
+  (the live server): the list now uses the older protocol options when the new ones are missing
+  ([#13](https://github.com/Dragonsys/games-list/issues/13)).
+
+### Changed
+
+- CI tests only what the site's server runs: PHP 8.5 with MariaDB 10.11 (no more PHP 8.6, newer MariaDB or MySQL);
+  docs/INSTALL.md lists the six database privileges the list needs
+  ([#10](https://github.com/Dragonsys/games-list/issues/10)).
+
 ## [0.1.0] - 2026-12-17
 
 ### Added
@@ -45,4 +59,5 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
   - the PHP extension `gd` is required; `scripts/install.php` adds the new columns to an existing `games` table (run it
     after updating); `scripts/seed_demo.php` gives four demo games placeholder icons.
 
+[0.1.1]: https://github.com/Dragonsys/games-list/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.1.0
