@@ -19,7 +19,7 @@ run the checks.
 Before the upload it keeps cPanel's own lines in the `.htaccess` files. cPanel writes some settings into the
 `.htaccess` of the document root as blocks that start with a `# ... BEGIN cPanel-generated ...` line and end with its
 `END cPanel-generated` line; the site's PHP version from **MultiPHP Manager** is one. The deploy reads each live
-`.htaccess` that the release has, and adds every such block to the end of the release's copy before sending it, so a
+`.htaccess` that the release has (the top one, and `public/.htaccess`), and adds every such block to the end of the release's copy before sending it, so a
 release never sets the site back to the server's default PHP. The run's summary says in how many files it kept them.
 
 Each run is recorded as a GitHub deployment to the `production` environment, with a link to the site, so the
@@ -32,7 +32,7 @@ To redeploy a release, run the Deploy workflow from the Actions tab and give it 
 
 ## Setting it up
 
-In cPanel, the subdomain `games.dragonsys.org` has its own folder, and SSH access is on for the account, with a key
+In cPanel, the subdomain `games.dragonsys.org` has its own folder (its document root, `public_html/domains/games`), and SSH access is on for the account, with a key
 pair made for the deploy only (cPanel → **SSH Access → Manage SSH Keys**: generate or import it, then **Authorize** the
 public key). The server needs `rsync`, which cPanel servers have.
 
@@ -45,7 +45,7 @@ In the repository's **Settings → Secrets and variables → Actions**, as secre
 | `CPANEL_USER` | yes | The cPanel account's user name. |
 | `CPANEL_SSH_KEY` | yes | The deploy key's private key, the whole file. |
 | `CPANEL_SSH_PASSPHRASE` | no | The private key's passphrase, if it has one. |
-| `CPANEL_PATH` | yes | The site's folder on the server, such as `/home/<user>/games.dragonsys.org`. |
+| `CPANEL_PATH` | yes | The site's folder on the server, such as `/home/<user>/public_html/domains/games`, the folder that is the subdomain's document root ([INSTALL.md](INSTALL.md)). |
 | `CPANEL_KNOWN_HOSTS` | no | The server's host key line, as `ssh-keyscan -p <port> <host>` prints it, so the deploy refuses a server that answers with a different key. Without it the deploy reads the key from the server on each run and warns. |
 
 The job runs in the `production` environment (created by its first run), so the environment's protection rules can

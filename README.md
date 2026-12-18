@@ -26,10 +26,10 @@ The list reads each game instead of games sending to it: a game whose admin opts
 
 ## State
 
-Version 0.1.1 is the current release (0.1.0 was the first). It builds the whole of format 1 of the protocol, with tests: reading and checking
+Version 0.1.2 is the current release (0.1.0 was the first). It builds the whole of format 1 of the protocol, with tests: reading and checking
 a game's listing, joining and leaving, the hourly check, the pages and the feed, and looks for RealmForge and
-bnt-enhanced. Installing it on the cPanel server is in [docs/INSTALL.md](docs/INSTALL.md); working on it is in
-[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md); making a look is in [docs/LOOKS.md](docs/LOOKS.md); releases deploy
+bnt-enhanced. The site answers only to games.dragonsys.org: any other host name gets 403. Installing it on the cPanel
+server is in [docs/INSTALL.md](docs/INSTALL.md); working on it is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md); making a look is in [docs/LOOKS.md](docs/LOOKS.md); releases deploy
 themselves, see [docs/DEPLOY.md](docs/DEPLOY.md); what changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License

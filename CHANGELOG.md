@@ -2,13 +2,19 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0](https://semver.org/).
 
-## [Unreleased]
+## [0.1.2] - 2026-12-18
 
 ### Fixed
 
 - A release no longer sets the site back to the server's default PHP: the deploy keeps the blocks cPanel writes into
   the live `.htaccess` files (such as the PHP version from MultiPHP Manager)
   ([#18](https://github.com/Dragonsys/games-list/issues/18)).
+
+### Changed
+
+- docs/INSTALL.md and docs/DEPLOY.md match the live setup: the subdomain's document root is the deploy folder itself
+  (`public_html/domains/games`), and a `public/` document root is the safer alternative, where only `public/.htaccess`
+  applies.
 
 ### Security
 
@@ -73,5 +79,6 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
   - the PHP extension `gd` is required; `scripts/install.php` adds the new columns to an existing `games` table (run it
     after updating); `scripts/seed_demo.php` gives four demo games placeholder icons.
 
+[0.1.2]: https://github.com/Dragonsys/games-list/releases/tag/v0.1.2
 [0.1.1]: https://github.com/Dragonsys/games-list/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.1.0
