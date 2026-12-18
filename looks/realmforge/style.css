@@ -1,0 +1,23 @@
+/* RealmForge's look: the navy background of the logo with an amber accent and serif headings. Only what differs from
+   the plain look. */
+
+:root {
+    --bg: #001645;
+    --panel: #0c2563;
+    --line: #2b447f;
+    --row-alt: #041c52;
+    --accent: #e0a526;
+    --accent-hover: #f3c964;
+    --accent-dark: #a87c14;
+    --accent-text: #001645;
+}
+
+h1,
+.site-name,
+.game-link {
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+h1 {
+    letter-spacing: 0.02em;
+}

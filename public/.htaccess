@@ -1,0 +1,15 @@
+# public/ is the web root. A request for a file gets the file; any other request goes to the app.
+
+Options -Indexes
+DirectoryIndex index.php
+
+# router.php is only for running the list locally with PHP's built-in server.
+<Files "router.php">
+    Require all denied
+</Files>
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L]
+</IfModule>

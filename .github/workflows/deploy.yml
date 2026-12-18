@@ -96,7 +96,7 @@ jobs:
             --filter='P /cgi-bin/' --filter='P error_log' --filter='P /.user.ini' --filter='P /php.ini' \
             --exclude='/.git*' --exclude='.git/' --exclude='/.github/' --exclude='/tests/' --exclude='/docs/' \
             --exclude='/config/local.php' --exclude='/storage/' \
-            --exclude='/sonar-project.properties' --exclude='/phpstan.neon.dist' \
+            --exclude='/sonar-project.properties' --exclude='/phpstan.neon.dist' --exclude='/scripts/seed_demo.php' --exclude='/art/' \
             -e "ssh -p ${SSH_PORT:-22} -o BatchMode=yes -o StrictHostKeyChecking=yes" \
             ./ "$SSH_USER@$SSH_HOST:${TARGET%/}/"
       - name: Forget the key

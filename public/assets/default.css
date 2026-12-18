@@ -1,0 +1,324 @@
+/* The plain look: every view starts from this, and a look's style.css only changes what differs.
+   The colours are the logo's, sampled from art/logo.webp: navy background, beige text, green letters, white stars.
+   Every text and background pair has a contrast ratio of at least 4.5:1 (see docs/LOOKS.md). */
+
+:root {
+    --bg: #001645;           /* the logo's navy */
+    --panel: #0a2462;        /* a lighter navy: the filter bar */
+    --line: #23407e;         /* a lighter navy again: the lines between rows */
+    --row-alt: #041c52;      /* every other row of the table */
+    --text: #fce0b4;         /* the beige of the logo's "Games" */
+    --muted: #a9c1ee;        /* a light blue for secondary text */
+    --star: #f6f4ec;         /* the logo's star white: headings */
+    --accent: #08e81c;       /* the bright green of the logo's "Dragonsys": links, the button, focus */
+    --accent-hover: #7dfa88; /* a lighter tint of it for hover */
+    --accent-dark: #0c8933;  /* the green of the dragon's body: borders only, never text */
+    --accent-text: #001645;  /* text on the button and the "Open" pill */
+    --open: #08e81c;         /* the "Open" pill: the logo's green in every look */
+    --control-line: #6f8fd0; /* the border of form controls */
+    --closed-bg: #1c3a78;
+    --closed-text: #d6e2fa;
+    --warn-bg: #5a4300;
+    --warn-text: #ffe29a;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+header.site,
+main,
+footer.site {
+    width: 100%;
+    margin: 0;
+    padding: 0 1.5rem;
+}
+
+header.site .look-header {
+    display: block;
+    width: 100%;
+    max-height: 14rem;
+    object-fit: cover;
+}
+
+.site-name {
+    margin: 1rem 0 0;
+    font-weight: 600;
+}
+
+a,
+a:visited {
+    color: var(--accent);
+}
+
+a:hover {
+    color: var(--accent-hover);
+}
+
+.site-name a,
+nav a {
+    text-decoration: none;
+}
+
+/* The header is centred: the logo, the menu and the page name. */
+header.site {
+    text-align: center;
+}
+
+/* A dash between the menu's links, drawn by CSS so screen readers hear only the links. */
+nav a + a::before {
+    content: "-" / "";
+    display: inline-block;
+    margin: 0 0.6rem;
+    color: var(--muted);
+    text-decoration: none;
+}
+
+nav a:hover,
+.site-name a:hover {
+    text-decoration: underline;
+}
+
+h1 {
+    margin: 0.5rem 0 1rem;
+    font-size: 1.8rem;
+    color: var(--star);
+}
+
+.look-icon {
+    vertical-align: middle;
+}
+
+form.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: end;
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent-dark);
+    border-radius: 6px;
+}
+
+form.filters label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+form.filters label.check {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+select,
+input[type="url"] {
+    font: inherit;
+    padding: 0.3rem 0.4rem;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--control-line);
+    border-radius: 4px;
+}
+
+input[type="url"]::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+input[type="checkbox"] {
+    accent-color: var(--accent);
+}
+
+button:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+}
+
+button {
+    font: inherit;
+    font-weight: 600;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    background: var(--accent);
+    color: var(--accent-text);
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.count,
+.intro,
+.admins {
+    color: var(--muted);
+}
+
+.intro,
+.admins {
+    max-width: 60rem;
+}
+
+/* The table: one row for each game, with the fields side by side. No cell borders: rows are told apart by a thin line
+   and a very faint shade on every other row. On a narrow screen the rows stay rows and the table scrolls sideways. */
+.table-wrap {
+    overflow-x: auto;
+}
+
+table.games {
+    width: 100%;
+    min-width: 46rem;
+    border-collapse: collapse;
+}
+
+table.games th,
+table.games td {
+    padding: 0.85rem 0.9rem;
+    text-align: left;
+    vertical-align: top;
+    border: 0;
+}
+
+table.games th {
+    padding-top: 0.4rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+table.games td {
+    border-bottom: 1px solid var(--line);
+}
+
+table.games tbody tr:nth-child(even) {
+    background: var(--row-alt);
+}
+
+table.games td.col-name {
+    min-width: 15rem;
+}
+
+tr.not-answering td:first-child {
+    box-shadow: inset 4px 0 0 var(--warn-text);
+}
+
+.game-link {
+    font-size: 1.05rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.description {
+    margin: 0.25rem 0 0;
+    max-width: 30rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.pill,
+.badge {
+    display: inline-block;
+    padding: 0 0.55rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.pill-open {
+    background: var(--open);
+    color: var(--accent-text);
+}
+
+.pill-closed {
+    background: var(--closed-bg);
+    color: var(--closed-text);
+}
+
+.badge {
+    margin-left: 0.4rem;
+    background: var(--warn-bg);
+    color: var(--warn-text);
+}
+
+.version,
+.hidden-counts,
+.none {
+    color: var(--muted);
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+.round-name,
+.round-starts,
+.round-ends {
+    display: block;
+}
+
+.round-name {
+    font-weight: 600;
+}
+
+.round-starts,
+.round-ends {
+    font-size: 0.9rem;
+}
+
+dl.extra {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+dl.extra dt,
+dl.extra dd {
+    display: inline;
+    margin: 0;
+}
+
+dl.extra dt {
+    color: var(--muted);
+}
+
+dl.extra dt::after {
+    content: ":";
+}
+
+footer.site {
+    margin-top: 2rem;
+    padding-bottom: 2rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+/* The site's logo (art/logo.webp, generated by Dragonsys): the same background colour as the page. */
+.site-name .site-logo {
+    display: block;
+    margin: 0 auto;
+    width: 24rem;
+    max-width: 75vw;
+    height: auto;
+    border-radius: 0.5rem;
+}
