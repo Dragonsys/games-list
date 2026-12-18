@@ -2,6 +2,14 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0](https://semver.org/).
 
+## Unreleased (0.2.0-dev)
+
+### Changed
+
+- CI tests only what the site's server runs: PHP 8.5 with MariaDB 10.11 (no more PHP 8.6, newer MariaDB or MySQL);
+  docs/INSTALL.md lists the six database privileges the list needs
+  ([#10](https://github.com/Dragonsys/games-list/issues/10)).
+
 ## [0.1.0] - 2026-12-17
 
 ### Added
