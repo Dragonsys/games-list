@@ -42,10 +42,14 @@ final class Layout
             . '<nav aria-label="Main"><a href="/">All games</a> <a href="/join">Add a game</a> <a href="/leave">Remove a game</a> <a href="/games.json">JSON feed</a></nav>' . "\n"
             . '<h1>' . $icon . Html::e($heading) . "</h1>\n</header>\n"
             . "<main>\n" . $body . "\n</main>\n"
-            . '<footer class="site"><p>The list reads each game\'s public listing file about once an hour and stores only what the listing gives. '
-            . 'It sets no cookie, except one that protects the form for adding a game. '
+            . '<footer class="site">'
+            . '<p>The list reads each game\'s public listing file about once an hour and stores only what the listing gives.</p>'
+            . '<p>It sets no cookie, except one that protects the form for adding a game. '
             . 'Version ' . Html::e(Version::VALUE) . '. '
-            . '<a href="https://github.com/Dragonsys/games-list">Source</a>.</p></footer>' . "\n"
+            . '<a href="https://github.com/Dragonsys/games-list">Source</a>.</p>'
+            // The year the page is made, so the line never goes out of date.
+            . '<p class="copyright">&copy; ' . gmdate('Y') . ' Dragonsys.org</p>'
+            . '</footer>' . "\n"
             . "</body>\n</html>\n";
     }
 }
