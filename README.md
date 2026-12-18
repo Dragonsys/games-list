@@ -34,8 +34,8 @@ now (`POST /register`) when its admin turns the listing on, and to drop it (`POS
 
 ## State
 
-Version 0.2.0 is the current release (0.1.0 was the first). It builds the whole of format 1 of the protocol, with tests: reading and checking
-a game's listing, joining and leaving, games registering and unregistering themselves, the hourly check, the pages and the feed, and looks for RealmForge and
+Version 0.3.0 is the current release (0.1.0 was the first). It builds the whole of format 1 of the protocol, with tests: reading and checking
+a game's listing, joining and leaving, games registering and unregistering themselves, the hourly check, the pages and the feed, the privacy policy page, and looks for RealmForge and
 bnt-enhanced. The site answers only to games.dragonsys.org: any other host name gets 403. Installing it on the cPanel
 server is in [docs/INSTALL.md](docs/INSTALL.md); working on it is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md); making a look is in [docs/LOOKS.md](docs/LOOKS.md); releases deploy
 themselves, see [docs/DEPLOY.md](docs/DEPLOY.md); what changed is in [CHANGELOG.md](CHANGELOG.md).
