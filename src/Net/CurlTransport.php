@@ -25,12 +25,11 @@ final class CurlTransport implements Transport
         $lastModified = null;
         // host:443:address,address pins the connection to the addresses the list has checked (DNS rebinding).
         $pinned = array_map(static fn(string $ip): string => str_contains($ip, ':') ? '[' . $ip . ']' : $ip, $addresses);
+        curl_setopt_array($curl, self::httpsOnly());
         curl_setopt_array($curl, [
             CURLOPT_HTTPGET => true,
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_MAXREDIRS => 0,
-            CURLOPT_PROTOCOLS_STR => 'https',
-            CURLOPT_REDIR_PROTOCOLS_STR => 'https',
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_TIMEOUT => $this->timeout,
@@ -70,5 +69,19 @@ final class CurlTransport implements Transport
             $error = $message !== '' ? $message : 'curl error ' . $errno;
         }
         return new HttpResponse($status, $contentType, $body->contents(), $error, $etag, $lastModified);
+    }
+
+    /**
+     * The options that limit curl to https. libcurl 7.85 replaced the bit-mask options with string ones; servers with an
+     * older libcurl (common on cPanel) only have the bit masks, so use whichever this curl has.
+     *
+     * @return array<int, int|string>
+     */
+    private static function httpsOnly(): array
+    {
+        if (\defined('CURLOPT_PROTOCOLS_STR') && \defined('CURLOPT_REDIR_PROTOCOLS_STR')) {
+            return [\constant('CURLOPT_PROTOCOLS_STR') => 'https', \constant('CURLOPT_REDIR_PROTOCOLS_STR') => 'https'];
+        }
+        return [\constant('CURLOPT_PROTOCOLS') => CURLPROTO_HTTPS, \constant('CURLOPT_REDIR_PROTOCOLS') => CURLPROTO_HTTPS];
     }
 }
