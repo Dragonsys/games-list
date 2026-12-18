@@ -9,9 +9,10 @@ The list reads each game instead of games sending to it: a game whose admin opts
 
 ## What it does
 
-- **Pages:** every listed game, newest round first, with filters by engine, game, language and open sign-up (plain GET
-  forms, no script); a view per engine (`/realmforge`) and per game (`/realmforge/baronies`), each in its own
-  [look](docs/LOOKS.md); and the whole list as JSON at `/games.json`.
+- **Pages:** the "Complete Games List" on the home page, one table row for each game, newest round first, with filters
+  by engine, game, language and open sign-up (plain GET forms, no script); a view per engine (`/realmforge`) and per
+  game (`/realmforge/baronies`), each in its own [look](docs/LOOKS.md); and the whole list as JSON at `/games.json`.
+  The pages use the colours of the site's logo and run the full width of the window.
 - **Joining and leaving:** `/join?url=<game address>` reads the game's listing and shows the entry before it adds it;
   `/leave?url=<game address>` checks at once and removes the game if its listing file is gone.
 - **Checking:** an hourly job reads every game. A game that answers 404 is removed; any other failure marks it as not
@@ -25,9 +26,11 @@ The list reads each game instead of games sending to it: a game whose admin opts
 
 ## State
 
-Version 0.1.0 is in development: the protocol (format 1) is built, with tests. Installing it on the cPanel server is in
-[docs/INSTALL.md](docs/INSTALL.md); working on it is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md); making a look is in
-[docs/LOOKS.md](docs/LOOKS.md); releases deploy themselves, see [docs/DEPLOY.md](docs/DEPLOY.md).
+Version 0.1.0 is the first release. It builds the whole of format 1 of the protocol, with tests: reading and checking
+a game's listing, joining and leaving, the hourly check, the pages and the feed, and looks for RealmForge and
+bnt-enhanced. Installing it on the cPanel server is in [docs/INSTALL.md](docs/INSTALL.md); working on it is in
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md); making a look is in [docs/LOOKS.md](docs/LOOKS.md); releases deploy
+themselves, see [docs/DEPLOY.md](docs/DEPLOY.md); what changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
