@@ -10,6 +10,13 @@ DirectoryIndex index.php
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
+
+# A folder's own rewrite rules replace its parent's, so the host check in the top .htaccess is repeated here.
+# Only games.dragonsys.org: the folder sits inside the main domain's folder, so it must not answer to any other host
+# name. To run the list under another name, change it here and in the top .htaccess.
+RewriteCond %{HTTP_HOST} !^games\.dragonsys\.org(:[0-9]+)?$ [NC]
+RewriteRule ^ - [F]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^ index.php [L]
 </IfModule>

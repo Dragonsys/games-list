@@ -71,7 +71,8 @@ GL_TEST_DB_HOST=127.0.0.1 GL_TEST_DB_PORT=3320 GL_TEST_DB_USER=root GL_TEST_DB_P
 
 [.github/workflows/check.yml](../.github/workflows/check.yml) runs on every push to `main` and `dev`, every pull
 request and manual runs: PHP and JSON syntax, PHPStan and the tests on what the site's server runs (PHP 8.5 and
-MariaDB 10.11), and a SonarQube Cloud scan (organization `dragonsys`, project
+MariaDB 10.11), the `.htaccess` rules on a real Apache
+(`tests/apache_rules.sh`, which needs `apache2` and `sudo`, so it runs only in CI), and a SonarQube Cloud scan (organization `dragonsys`, project
 `Dragonsys_games-list`, Automatic Analysis off). The scan is skipped with a notice while the `SONAR_TOKEN` secret is
 missing.
 

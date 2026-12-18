@@ -10,6 +10,12 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
   the live `.htaccess` files (such as the PHP version from MultiPHP Manager)
   ([#18](https://github.com/Dragonsys/games-list/issues/18)).
 
+### Security
+
+- The site answers only to games.dragonsys.org: both `.htaccess` files refuse any other host name with 403, so the
+  deploy folder can't be reached through the main domain; CI checks the `.htaccess` rules on a real Apache
+  ([#19](https://github.com/Dragonsys/games-list/issues/19)).
+
 ## [0.1.1] - 2026-12-18
 
 ### Fixed

@@ -1,5 +1,5 @@
 # Checks every push to main and dev, and every pull request: syntax, static analysis, the test suite against MariaDB,
-# and a SonarQube Cloud scan.
+# the .htaccess rules on a real Apache (tests/apache_rules.sh), and a SonarQube Cloud scan.
 #
 # Only what the site's server runs is tested: PHP 8.5 and MariaDB 10.11. Both are still maintained upstream; when one
 # reaches end of life, raise the version here and in docs/DEVELOPMENT.md.
@@ -93,6 +93,16 @@ jobs:
             echo '::error::Tests were skipped: the database server was not reachable'
             exit 1
           fi
+
+  apache:
+    name: Apache rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Apache with mod_rewrite
+        run: command -v apache2ctl > /dev/null || { sudo apt-get update -q && sudo apt-get install -y -q apache2; }
+      - name: The .htaccess rules
+        run: bash tests/apache_rules.sh
 
   sonar:
     name: SonarQube Cloud
