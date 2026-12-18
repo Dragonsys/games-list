@@ -47,6 +47,42 @@ function resized(GdImage $image, int $width, int $height): GdImage
     return $out;
 }
 
+/**
+ * Makes the light background outside the icon's rounded square transparent: a fill from the four corners that stops at
+ * the dark edge of the square. A pixel's transparency follows its lightness, so the anti-aliased edge stays smooth, and
+ * it takes the colour of the square's edge.
+ */
+function clear_corners(GdImage $image): GdImage
+{
+    $width = imagesx($image);
+    $height = imagesy($image);
+    $out = imagecreatetruecolor($width, $height);
+    imagealphablending($out, false);
+    imagesavealpha($out, true);
+    imagecopy($out, $image, 0, 0, 0, 0, $width, $height);
+    $edge = imagecolorat($image, intdiv($width, 2), 2) & 0xffffff;
+    $edgeLight = min(($edge >> 16) & 255, ($edge >> 8) & 255, $edge & 255);
+    $seen = [];
+    $queue = [[0, 0], [$width - 1, 0], [0, $height - 1], [$width - 1, $height - 1]];
+    while ($queue !== []) {
+        [$x, $y] = array_pop($queue);
+        if ($x < 0 || $y < 0 || $x >= $width || $y >= $height || isset($seen[$y * $width + $x])) {
+            continue;
+        }
+        $seen[$y * $width + $x] = true;
+        $rgb = imagecolorat($image, $x, $y);
+        $light = min(($rgb >> 16) & 255, ($rgb >> 8) & 255, $rgb & 255);
+        if ($light <= $edgeLight + 24) {
+            continue; // the square's edge: the fill stops here
+        }
+        // 0 (opaque) at the edge's lightness, 127 (clear) for white.
+        $alpha = max(0, min(127, (int) round(127 * ($light - $edgeLight) / max(1, 250 - $edgeLight))));
+        imagesetpixel($out, $x, $y, (int) imagecolorallocatealpha($out, ($edge >> 16) & 255, ($edge >> 8) & 255, $edge & 255, $alpha));
+        array_push($queue, [$x + 1, $y], [$x - 1, $y], [$x, $y + 1], [$x, $y - 1]);
+    }
+    return $out;
+}
+
 /** The PNG bytes of $image. */
 function png_bytes(GdImage $image): string
 {
@@ -55,7 +91,8 @@ function png_bytes(GdImage $image): string
     return (string) ob_get_clean();
 }
 
-$icon = load_art($root . '/art/icon.webp');
+// The picture's corners outside the rounded square are white: make them transparent.
+$icon = clear_corners(load_art($root . '/art/icon.webp'));
 $pngs = [];
 foreach ([512, 180, 48, 32, 16] as $size) {
     $pngs[$size] = png_bytes(resized($icon, $size, $size));
