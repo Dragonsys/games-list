@@ -6,8 +6,9 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
 
 ### Added
 
-- CI on every push and pull request (syntax, PHPStan, tests against MariaDB and MySQL, SonarQube Cloud), and a deploy
-  that uploads each published release to the cPanel server over SSH with rsync
+- Runs on PHP 8.5 or newer (the site runs 8.5).
+- CI on every push and pull request (syntax and tests on PHP 8.5 and 8.6, PHPStan, tests against MariaDB and MySQL,
+  SonarQube Cloud), and a deploy that uploads each published release to the cPanel server over SSH with rsync
   ([#1](https://github.com/Dragonsys/games-list/issues/1)).
 - Each deploy is recorded as a GitHub deployment to `production` with a link to the site, checks the site afterwards,
   and writes a summary of the release, commit, who started it and the files sent and removed

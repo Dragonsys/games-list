@@ -1,6 +1,6 @@
 # Installing on cPanel
 
-The list runs on Apache with PHP 8.4 or newer (the server's `ea-php85` works). It is deployed as the files of a release
+The list runs on Apache with PHP 8.5 or newer (the server's `ea-php85`). It is deployed as the files of a release
 ([DEPLOY.md](DEPLOY.md)); this page is what the server needs besides the files, once. Do the steps in this order, and
 start them after the first release has been published and its deploy has finished (the site's folder then holds the
 list's files).
@@ -8,7 +8,7 @@ list's files).
 ## 1. PHP
 
 In cPanel, **MultiPHP Manager**: give the subdomain (`games.dragonsys.org`) PHP 8.5 (`ea-php85`) or another version that
-is still maintained, 8.4 or newer. The extensions `pdo_mysql`, `mbstring`, `curl` and `gd` must be on (**MultiPHP INI Editor**
+is still maintained, 8.5 or newer. The extensions `pdo_mysql`, `mbstring`, `curl` and `gd` must be on (**MultiPHP INI Editor**
 or **Select PHP Version**, depending on the host; `gd` cleans the games' icons and must read PNG, and should read JPEG, GIF and
 WebP too). A page that says which extension is missing shows if one is not.
 

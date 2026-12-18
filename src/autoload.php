@@ -11,7 +11,7 @@ declare(strict_types=1);
 // extensions the list uses: curl (reading games, pinned to the checked address), gd (cleaning the games' icons), mbstring
 // (text lengths) and pdo_mysql (the database). A web request gets a plain page saying what is missing, instead of failing halfway through a page.
 (static function (): void {
-    $problems = PHP_VERSION_ID < 80400 ? ['The games list requires PHP 8.4 or newer; this is PHP ' . PHP_VERSION . '.'] : [];
+    $problems = PHP_VERSION_ID < 80500 ? ['The games list requires PHP 8.5 or newer; this is PHP ' . PHP_VERSION . '.'] : [];
     $missing = array_values(array_filter(['curl', 'gd', 'mbstring', 'pdo_mysql'], static fn(string $e): bool => !extension_loaded($e)));
     if ($missing !== []) {
         $problems[] = 'The games list needs these PHP extensions, which are not enabled: ' . implode(', ', $missing) . '.';

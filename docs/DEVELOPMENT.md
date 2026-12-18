@@ -28,7 +28,7 @@
 
 ## Running it locally
 
-You need PHP 8.4+ with `pdo_mysql`, `mbstring`, `curl` and `gd`, and a MariaDB or MySQL server. For example, with the test
+You need PHP 8.5+ with `pdo_mysql`, `mbstring`, `curl` and `gd`, and a MariaDB or MySQL server. For example, with the test
 server that listens on 127.0.0.1:3320 (user `root`, no password), put this in `config/local.php`:
 
 ```php
