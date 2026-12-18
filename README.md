@@ -3,8 +3,9 @@
 The shared list of running Dragonsys games, at **https://games.dragonsys.org**, so players can find a game to join.
 Every Dragonsys game engine can list its games here: RealmForge, bnt-enhanced, and any engine that adds it later.
 
-The list reads each game instead of games sending to it: a game whose admin opts in publishes
-`/.well-known/game-listing.json`, and the list reads it about once an hour. The protocol is in RealmForge's
+The list reads each game instead of trusting what games send: a game whose admin opts in publishes
+`/.well-known/game-listing.json`, and the list reads it about once an hour. A game can also tell the list to read it
+now (`POST /register`) when its admin turns the listing on, and again when the admin turns it off. The protocol is in RealmForge's
 [docs/GAME_LIST.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/GAME_LIST.md) until it moves here.
 
 ## What it does
@@ -15,6 +16,11 @@ The list reads each game instead of games sending to it: a game whose admin opts
   The pages use the colours of the site's logo and run the full width of the window.
 - **Joining and leaving:** `/join?url=<game address>` reads the game's listing and shows the entry before it adds it;
   `/leave?url=<game address>` checks at once and removes the game if its listing file is gone.
+- **Registering by itself:** a game's server calls `POST /register` (`url=<game address>`) when its admin turns the
+  listing on, and the list reads the listing at once and adds the game, or refreshes its entry if it is listed.
+  `POST /unregister` is its counterpart: it removes the game only when its listing file answers 404, so nobody can take
+  a live game off. Both answer JSON, set no cookie and need no token, and share the join page's rate limit. See
+  [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#registering-and-unregistering-by-a-game).
 - **Checking:** an hourly job reads every game. A game that answers 404 is removed; any other failure marks it as not
   answering, and 3 days of failures remove it.
 - **Icons:** a game's icon is downloaded once (when it joins, when its address changes, and a conditional recheck about

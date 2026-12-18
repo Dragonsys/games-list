@@ -28,7 +28,7 @@ final class ListingValidator
 
     /** Names the list itself answers at its top level, or the web server keeps back (folders of the app): an engine with one of these keys would have no page. */
     public const array RESERVED_KEYS = [
-        'join', 'leave', 'look', 'looks', 'assets', 'cron', 'icon', 'public', 'src', 'config', 'scripts', 'database', 'storage', 'tests', 'docs',
+        'join', 'leave', 'register', 'unregister', 'look', 'looks', 'assets', 'cron', 'icon', 'public', 'src', 'config', 'scripts', 'database', 'storage', 'tests', 'docs',
     ];
 
     public const string KEY_PATTERN = '/^[a-z0-9][a-z0-9-]{0,39}$/D';

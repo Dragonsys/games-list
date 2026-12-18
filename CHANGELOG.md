@@ -4,6 +4,15 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
 
 ## [Unreleased]
 
+### Added
+
+- A game's server can put itself on the list when its admin turns the listing on, and take itself off when the admin
+  turns it off: `POST /register` and `POST /unregister` with `url=<game address>`. The list reads the listing at once
+  (the same checks, rate limit and icon fetch as `/join`), adds the game or refreshes its entry, and answers JSON with a
+  status code for each outcome (201, 200, 400, 404, 422, 429, 502, 503). No cookie and no token. `/unregister` removes a
+  game only when its listing file answers 404. `register` and `unregister` are now reserved engine keys
+  ([#12](https://github.com/Dragonsys/games-list/issues/12)).
+
 ### Changed
 
 - The footer is smaller, its first sentence has a line of its own, and it ends with a copyright line,

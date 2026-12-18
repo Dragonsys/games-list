@@ -52,28 +52,32 @@ final class ListingReader
 
     private function fetch(string $input): ReadResult
     {
-        $address = $this->guard->normalize($input);
-        $host = $this->guard->hostOf($address);
-        $addresses = $this->guard->resolve($host);
+        try {
+            $address = $this->guard->normalize($input);
+            $host = $this->guard->hostOf($address);
+            $addresses = $this->guard->resolve($host);
+        } catch (ListingProblem $problem) {
+            return ReadResult::unreachable($problem->getMessage());   // the address is refused, or its host does not resolve to a public address
+        }
 
         $response = $this->transport->get($address . self::PATH, $host, $addresses, self::MAX_BYTES, ['Accept: application/json']);
         if ($response->error === HttpResponse::TIMEOUT) {
-            return ReadResult::failed('The game did not answer within ' . self::TIMEOUT . ' seconds.');
+            return ReadResult::unreachable('The game did not answer within ' . self::TIMEOUT . ' seconds.');
         }
         if ($response->error === HttpResponse::TOO_BIG) {
             return ReadResult::failed('The listing is larger than 16 KB.');
         }
         if ($response->error !== null) {
-            return ReadResult::failed('The game could not be reached (' . $response->error . ').');
+            return ReadResult::unreachable('The game could not be reached (' . $response->error . ').');
         }
         if ($response->status === 404) {
             return ReadResult::gone();
         }
         if ($response->status >= 300 && $response->status < 400) {
-            return ReadResult::failed("The address answered with a redirect ({$response->status}); the list follows none. The listing must answer at {$address}" . self::PATH . ' itself.');
+            return ReadResult::unreachable("The address answered with a redirect ({$response->status}); the list follows none. The listing must answer at {$address}" . self::PATH . ' itself.');
         }
         if ($response->status !== 200) {
-            return ReadResult::failed("The address answered with status {$response->status}, not 200.");
+            return ReadResult::unreachable("The address answered with status {$response->status}, not 200.");
         }
         if (!$this->isJson($response->contentType)) {
             return ReadResult::failed('The listing must be sent as Content-Type: application/json; charset=utf-8 (it came as "' . $this->shown($response->contentType) . '").');

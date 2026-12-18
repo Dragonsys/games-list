@@ -5,14 +5,10 @@ declare(strict_types=1);
 namespace GamesList\Web;
 
 use Closure;
-use GamesList\Data\GameStore;
-use GamesList\Data\RateLimiter;
 use GamesList\Data\StoredGame;
 use GamesList\Http\Request;
 use GamesList\Http\Response;
-use GamesList\Icon\Icons;
 use GamesList\Listing\ListingProblem;
-use GamesList\Listing\ListingReader;
 use GamesList\Listing\Outcome;
 use GamesList\Look\Look;
 use GamesList\Look\Looks;
@@ -24,13 +20,9 @@ final class JoinController
 
     /** @param Closure(): int $clock */
     public function __construct(
-        private readonly GameStore $store,
-        private readonly ListingReader $reader,
-        private readonly Icons $icons,
+        private readonly Intake $intake,
         private readonly Looks $looks,
-        private readonly RateLimiter $limiter,
         private readonly Closure $clock,
-        private readonly int $maxGames,
     ) {
     }
 
@@ -55,7 +47,7 @@ final class JoinController
         $game = new StoredGame(0, $address, $result->listing, ($this->clock)(), ($this->clock)(), ($this->clock)(), null, null);
         $look = $this->looks->resolve($game->listing['engine']['key'], $game->listing['game']['key'] ?? null);
         $csrf = Csrf::token($request);
-        $already = $this->store->find($address) !== null;
+        $already = $this->intake->isListed($address);
         $body = '<p>This is the entry as players will see it.' . ($already ? ' The game is already on the list; adding it again refreshes the entry.' : '') . '</p>' . "\n"
             . GameTable::render([$game], $look->columns) . "\n"
             . '<form class="join" method="post" action="/join">'
@@ -78,10 +70,9 @@ final class JoinController
             return $read;
         }
         [$address, $result] = $read;
-        $listed = $this->store->find($address) !== null;
+        $listed = $this->intake->isListed($address);
         if ($result->outcome === Outcome::Gone) {
-            $this->store->delete($address);
-            $this->icons->remove($address);
+            $this->intake->remove($address);
             $message = $listed ? 'The game is no longer opted in, so it has been removed from the list.' : 'The game is not opted in, and it is not on the list.';
             return $this->message('Removed', '<p>' . Html::e($message) . '</p>', 200);
         }
@@ -105,15 +96,9 @@ final class JoinController
         if ($result->outcome !== Outcome::Listed || $result->listing === null) {
             return $this->problem($address, $result->outcome, $result->reason, 'add');
         }
-        $existing = $this->store->find($address);
-        if ($existing === null && $this->store->count() >= $this->maxGames) {
+        if ($this->intake->save($result->listing) === Saved::Full) {
             return $this->message('The list is full', '<p>The list holds as many games as it is set to take. Try again later.</p>', 503);
         }
-        // The icon is fetched here, once, and never holds the join up: a failed icon only leaves the game without one.
-        $now = ($this->clock)();
-        $icon = $this->icons->sync($result->listing['url'], $result->listing['icon'] ?? null, $existing?->icon, $now);
-        $this->store->save($result->listing, $now);
-        $this->store->setIcon($result->listing['url'], $icon);
         $engine = $result->listing['engine']['key'];
         return $this->message('Game added', '<p>' . Html::e($result->listing['name']) . ' is on the list. Its listing is read again about once an hour; to take the game off, turn the listing off in the game and use <a href="/leave">Remove a game</a>.</p>'
             . '<p><a href="/' . Html::e($engine) . '">See it in the ' . Html::e($result->listing['engine']['name']) . ' view</a>.</p>', 200);
@@ -126,15 +111,13 @@ final class JoinController
      */
     private function read(Request $request, string $url, string $action): array|Response
     {
-        if (!$this->limiter->allow($request->ip, ($this->clock)())) {
-            return $this->message('Too many requests', '<p>This address has asked the list to read too many games for now. Try again in a few minutes.</p>', 429);
-        }
         try {
-            $address = $this->reader->address($url);
+            return $this->intake->fetch($request->ip, $url);
+        } catch (RateLimited) {
+            return $this->message('Too many requests', '<p>This address has asked the list to read too many games for now. Try again in a few minutes.</p>', 429);
         } catch (ListingProblem $problem) {
             return $this->problem($url, Outcome::Failed, $problem->getMessage(), $action);
         }
-        return [$address, $this->reader->read($address)];
     }
 
     private function problem(string $address, Outcome $outcome, string $reason, string $action): Response
