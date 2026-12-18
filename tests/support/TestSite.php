@@ -40,7 +40,7 @@ final class TestSite
         $clock = fn(): int => $this->now;
         $guard ??= Fixtures::guard();
         /** @var array<string, mixed> $merged */
-        $merged = array_replace_recursive(['max_games' => 100, 'cron' => ['key' => '', 'budget' => 25], 'icon_recheck_days' => 7], $settings);
+        $merged = array_replace_recursive(['max_games' => 100, 'rate_limit' => ['window' => 600, 'max' => $rateMax], 'remove_after_days' => 3, 'cron' => ['key' => '', 'budget' => 25], 'icon_recheck_days' => 7], $settings);
         $this->iconDir = sys_get_temp_dir() . '/gl_icons_' . bin2hex(random_bytes(6));
         $this->icons = new Icons($this->transport, $guard, new IconStore($this->iconDir), is_int($merged['icon_recheck_days'] ?? null) ? $merged['icon_recheck_days'] : 7);
         $this->reader = new ListingReader($this->transport, $guard, new ListingValidator());

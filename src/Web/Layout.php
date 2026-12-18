@@ -44,11 +44,11 @@ final class Layout
             . "<main>\n" . $body . "\n</main>\n"
             . '<footer class="site">'
             . '<p>The list reads each game\'s public listing file about once an hour and stores only what the listing gives.</p>'
-            . '<p>It sets no cookie, except one that protects the form for adding a game. '
-            . 'Version ' . Html::e(Version::VALUE) . '. '
-            . '<a href="https://github.com/Dragonsys/games-list">Source</a>.</p>'
             // The year the page is made, so the line never goes out of date.
-            . '<p class="copyright">&copy; ' . gmdate('Y') . ' Dragonsys.org</p>'
+            . '<p class="copyright">&copy; ' . gmdate('Y') . ' <a href="https://dragonsys.org">Dragonsys.org</a>. '
+            . 'Version ' . Html::e(Version::VALUE) . '. '
+            . '<a href="https://github.com/Dragonsys/games-list">Source</a>. '
+            . '<a href="/privacy">Privacy policy</a>.</p>'
             . '</footer>' . "\n"
             . "</body>\n</html>\n";
     }

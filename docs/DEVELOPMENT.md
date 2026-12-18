@@ -21,7 +21,7 @@
 | `src/Data/` | `GameStore` (the `games` table), `StoredGame` (a stored game) and `Row` (typed values out of a database row), `Filter`, `RateLimiter` (the `rate_limits` table). |
 | `src/Checker.php` | The hourly check: oldest read first, a time budget, one transaction per game, one run at a time. |
 | `src/Look/` | `Looks` finds a view's look and its files, with fallback and safe paths; `Look` is the result. |
-| `src/Web/` | `App` (routes, security headers, the cron trigger, and `/icon/<32 hex>.png`), `ListController`, `JoinController` and `RegisterController` (both put what they share in `Intake`: the rate limit, reading a game, saving it with its icon, taking it off), `Layout`, `GameTable`, `FilterBar`, `Csrf`, `Html`, `Saved`, `RateLimited`. |
+| `src/Web/` | `App` (routes, security headers, the cron trigger, and `/icon/<32 hex>.png`), `ListController`, `JoinController` and `RegisterController` (both put what they share in `Intake`: the rate limit, reading a game, saving it with its icon, taking it off), `Layout`, `PrivacyPage` (the privacy policy at `/privacy`; its numbers come from the configuration), `GameTable`, `FilterBar`, `Csrf`, `Html`, `Saved`, `RateLimited`. |
 | `looks/` | The looks, see [LOOKS.md](LOOKS.md). Served only through `/look/...`. |
 | `config/` | `config.php` (defaults, committed) and `local.php` (this site's settings, never committed). |
 | `database/schema.sql` | The tables. `scripts/install.php` runs it. |
@@ -104,11 +104,12 @@ Releases deploy themselves to the cPanel server: see [DEPLOY.md](DEPLOY.md).
 - **No script anywhere**, and no inline style: the content security policy allows only the list's own stylesheets.
 - **No cookie** except the join form's token (`gl_csrf`, set only on the page that shows the form, `HttpOnly`,
   `SameSite=Strict`, path `/join`). No session is started. `/register` and `/unregister` never set a cookie and need no
-  token: a server calls them, and everything they store comes from the listing the list reads itself.
+  token: a server calls them, and everything they store comes from the listing the list reads itself. The privacy policy
+  at `/privacy`, linked from the footer, says this for visitors; change it when what the list stores changes.
 - **Rate limit:** each client address (an IPv6 address counts by its /64) may start 20 reads in 10 minutes from the join, leave,
   register and unregister calls (one use for each call, whatever its answer), and a wrong cron key counts too. A client past its limit gets 429 and no outgoing request is made. The settings
   are `rate_limit.window` and `rate_limit.max`.
-- **Engine keys** that match a top-level path of the list or a folder of the app (`join`, `leave`, `register`, `unregister`, `look`, `looks`,
+- **Engine keys** that match a top-level path of the list or a folder of the app (`join`, `leave`, `register`, `unregister`, `privacy`, `look`, `looks`,
   `assets`, `cron`, `icon`, `public`, `src`, `config`, `scripts`, `database`, `storage`, `tests`, `docs`) are refused, since the
   engine could not have a page.
 - **Limits the protocol does not state:** an address of at most 255 characters; counts up to 1,000,000,000; a language
