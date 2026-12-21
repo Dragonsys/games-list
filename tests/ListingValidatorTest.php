@@ -176,7 +176,7 @@ final class ListingValidatorTest extends TestCase
         $this->check(Fixtures::listing(['signup_open' => false]));
     }
 
-    public function testPlayerCountsAreWholeNumbersOrHiddenTogether(): void
+    public function testPlayerCountsAreWholeNumbersOrNull(): void
     {
         $this->check(Fixtures::listing(['players' => 0, 'active_players' => 0]));
         $this->check(Fixtures::listing(['players' => 5, 'active_players' => 5]));
