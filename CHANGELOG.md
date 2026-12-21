@@ -2,6 +2,15 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [0.3.1] - 2026-12-21
+
+### Added
+
+- `SECURITY.md`: what is covered, the supported version, and how to report a problem privately through the
+  repository's Security tab. `CONTRIBUTING.md`: how to write a good bug report and feature request, where a game's
+  own problems belong, and how code changes are made. The README links both
+  ([#43](https://github.com/Dragonsys/games-list/issues/43)).
+
 ## [0.3.0] - 2026-12-18
 
 ### Added
@@ -119,6 +128,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
   - the PHP extension `gd` is required; `scripts/install.php` adds the new columns to an existing `games` table (run it
     after updating); `scripts/seed_demo.php` gives four demo games placeholder icons.
 
+[0.3.1]: https://github.com/Dragonsys/games-list/releases/tag/v0.3.1
 [0.3.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.2.0
 [0.1.2]: https://github.com/Dragonsys/games-list/releases/tag/v0.1.2
