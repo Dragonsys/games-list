@@ -156,23 +156,13 @@ final class ListingValidator
     {
         foreach (['players', 'active_players'] as $field) {
             if (!array_key_exists($field, $root)) {
-                throw new ListingProblem("The field \"{$field}\" is missing (use null to hide the counts).");
+                throw new ListingProblem("The field \"{$field}\" is missing (use null to hide it).");
             }
         }
-        $players = $root['players'];
-        $active = $root['active_players'];
-        if ($players === null) {
-            if ($active !== null) {
-                throw new ListingProblem('The field "active_players" must be null when "players" is null (the counts are hidden together).');
-            }
-            return [null, null];
-        }
-        $players = $this->count($players, 'players');
-        if ($active === null) {
-            throw new ListingProblem('The field "active_players" must be a number unless "players" is null.');
-        }
-        $active = $this->count($active, 'active_players');
-        if ($active > $players) {
+        // Each count can be shown or hidden on its own.
+        $players = $root['players'] === null ? null : $this->count($root['players'], 'players');
+        $active = $root['active_players'] === null ? null : $this->count($root['active_players'], 'active_players');
+        if ($players !== null && $active !== null && $active > $players) {
             throw new ListingProblem('The field "active_players" is more than "players".');
         }
         return [$players, $active];
