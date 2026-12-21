@@ -40,6 +40,11 @@ bnt-enhanced. The site answers only to games.dragonsys.org: any other host name 
 server is in [docs/INSTALL.md](docs/INSTALL.md); working on it is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md); making a look is in [docs/LOOKS.md](docs/LOOKS.md); releases deploy
 themselves, see [docs/DEPLOY.md](docs/DEPLOY.md); what changed is in [CHANGELOG.md](CHANGELOG.md).
 
+## Contributing
+
+Bug reports and ideas are welcome as issues; [CONTRIBUTING.md](CONTRIBUTING.md) says how to write a good one and
+how code changes are made. Please report a security problem privately, as [SECURITY.md](SECURITY.md) explains.
+
 ## License
 
 CC BY-NC-SA 4.0 or later; see [LICENSE](LICENSE).
