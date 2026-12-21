@@ -43,7 +43,7 @@ Nothing else in the folder is served, and a look holds no script. The files are 
 - `columns`: the columns of the table, in order, each with a `key` and a `label` (the header text) of up to 40
   characters. Every game is one row, with the fields side by side. The keys are `name` (the game's name as a link, and
   the not-answering mark), `description`, `game` (engine and game names, linking to their views, and the engine's
-  version), `signup` (a small "Open" or "Closed" pill), `players` (and active players, or "hidden"), `round` (its name,
+  version), `signup` (a small "Open" or "Closed" pill), `players` (the player count and the active count, each\n  shown only when the game sends it, or "hidden" when it sends neither), `round` (its name,
   then its start and end on a line each), `language`, `checked` (last checked) and `extra` (the game's own facts, one
   "Name: value" line each). A column left out is not shown. With no `columns`, every column shows in this order.
 

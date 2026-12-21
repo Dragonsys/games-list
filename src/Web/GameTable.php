@@ -113,10 +113,17 @@ final class GameTable
     private static function players(StoredGame $game): string
     {
         $players = $game->listing['players'];
-        if ($players === null) {
+        $active = $game->listing['active_players'];
+        if ($players === null && $active === null) {
             return '<span class="hidden-counts">hidden</span>';
         }
-        return $players . ' (' . ($game->listing['active_players'] ?? 0) . ' active)';
+        if ($active === null) {
+            return (string) $players;
+        }
+        if ($players === null) {
+            return $active . ' active';
+        }
+        return $players . ' (' . $active . ' active)';
     }
 
     /**

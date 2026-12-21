@@ -180,15 +180,25 @@ final class ListingValidatorTest extends TestCase
     {
         $this->check(Fixtures::listing(['players' => 0, 'active_players' => 0]));
         $this->check(Fixtures::listing(['players' => 5, 'active_players' => 5]));
-        $this->check(array_merge(Fixtures::listing(), ['players' => null, 'active_players' => null]));
+        (new ListingValidator())->validate(array_merge(Fixtures::listing(), ['players' => null, 'active_players' => null]), self::ADDRESS);
         $this->refused(array_merge(Fixtures::listing(), ['players' => -1, 'active_players' => 0]), '"players"', 'negative');
         $this->refused(array_merge(Fixtures::listing(), ['players' => 1.5, 'active_players' => 0]), '"players"', 'fraction');
         $this->refused(array_merge(Fixtures::listing(), ['players' => '3', 'active_players' => 0]), '"players"', 'text');
         $this->refused(array_merge(Fixtures::listing(), ['players' => 2000000000, 'active_players' => 0]), '"players"', 'too many');
         $this->refused(array_merge(Fixtures::listing(), ['players' => 3, 'active_players' => 4]), 'more than "players"', 'active over players');
         $this->refused(array_merge(Fixtures::listing(), ['players' => 3, 'active_players' => -1]), '"active_players"', 'negative active');
-        $this->refused(array_merge(Fixtures::listing(), ['players' => null, 'active_players' => 3]), 'must be null', 'active without players');
-        $this->refused(array_merge(Fixtures::listing(), ['players' => 3, 'active_players' => null]), 'must be a number', 'players without active');
+        $this->refused(array_merge(Fixtures::listing(), ['players' => null, 'active_players' => -1]), '"active_players"', 'negative active without players');
+        $this->refused(array_merge(Fixtures::listing(), ['players' => null, 'active_players' => '3']), '"active_players"', 'text active without players');
+    }
+
+    public function testEachCountCanBeHiddenOnItsOwn(): void
+    {
+        $onlyActive = (new ListingValidator())->validate(array_merge(Fixtures::listing(), ['players' => null, 'active_players' => 3]), self::ADDRESS);
+        $this->assertSame([null, 3], [$onlyActive['players'], $onlyActive['active_players']], 'only the active count');
+        $onlyPlayers = (new ListingValidator())->validate(array_merge(Fixtures::listing(), ['players' => 3, 'active_players' => null]), self::ADDRESS);
+        $this->assertSame([3, null], [$onlyPlayers['players'], $onlyPlayers['active_players']], 'only the player count');
+        $big = (new ListingValidator())->validate(array_merge(Fixtures::listing(), ['players' => null, 'active_players' => 500]), self::ADDRESS);
+        $this->assertSame(500, $big['active_players'], 'with no player count there is nothing to compare the active count with');
     }
 
     public function testARoundHasUtcTimes(): void

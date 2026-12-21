@@ -75,6 +75,14 @@ final class GameTableTest extends TestCase
         $this->assertContains('<td class="col-round"><span class="none">-</span></td>', $hidden, 'no round');
     }
 
+    public function testEachCountShowsOnItsOwn(): void
+    {
+        $this->assertContains('<td class="col-players">42 (17 active)</td>', $this->html(['players' => 42, 'active_players' => 17]), 'both counts');
+        $this->assertContains('<td class="col-players">42</td>', $this->html(['players' => 42, 'active_players' => null]), 'only the player count');
+        $this->assertContains('<td class="col-players">17 active</td>', $this->html(['players' => null, 'active_players' => 17]), 'only the active count');
+        $this->assertContains('<td class="col-players">0 (0 active)</td>', $this->html(['players' => 0, 'active_players' => 0]), 'zero is a count, not hidden');
+    }
+
     public function testANotAnsweringGameIsMarkedInItsRow(): void
     {
         $html = $this->html([], null, 1_799_000_000);
