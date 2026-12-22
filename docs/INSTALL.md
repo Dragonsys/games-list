@@ -15,7 +15,8 @@ WebP too). A page that says which extension is missing shows if one is not.
 The subdomain's document root is the folder the deploy fills (`CPANEL_PATH`), which on the live server is
 `/home/<account>/public_html/domains/games`. The `.htaccess` in it sends every request to
 `public/` and keeps the app's own folders (`src/`, `config/`, `scripts/`, `database/`, `looks/`, `storage/`, `tests/`,
-`docs/`, `art/`), dot files and the top-level notes (`README.md`, `CHANGELOG.md`, `LICENSE`) from being read directly.
+`docs/`, `art/`), dot files and the top-level notes (`README.md`, `CHANGELOG.md`,
+`SECURITY.md`, `CONTRIBUTING.md`, `LICENSE`) from being read directly.
 It leaves `/.well-known/acme-challenge/` (and `pki-validation/`) alone, so certificate renewals keep working. It answers
 only to `games.dragonsys.org`: a request with any other host name gets 403, because the folder (such as
 `public_html/domains/games`) also sits inside the main domain's folder. `public/.htaccess` checks the same, since a

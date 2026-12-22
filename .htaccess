@@ -21,7 +21,7 @@ RewriteRule (^|/)\. - [F]
 # The app's code, settings, scripts, database files, look files and storage: only the app reads them. Look files are
 # served through /look/ (the app checks the path), never straight from the folder.
 RewriteRule ^(src|config|scripts|database|looks|storage|tests|docs|art|\.github)(/|$) - [F]
-RewriteRule ^(composer\.(json|lock)|phpstan\.neon\.dist|sonar-project\.properties|CHANGELOG\.md|README\.md|LICENSE)$ - [F]
+RewriteRule ^(composer\.(json|lock)|phpstan\.neon\.dist|sonar-project\.properties|CHANGELOG\.md|README\.md|SECURITY\.md|CONTRIBUTING\.md|LICENSE)$ - [F]
 
 # Everything else is public/ (the front controller, and the plain look in public/assets/). The condition stops the
 # rewrite from running again on its own result.
