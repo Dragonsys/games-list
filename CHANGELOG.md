@@ -2,6 +2,14 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- The site now turns away direct requests for `SECURITY.md` and `CONTRIBUTING.md` with a 403, the same way it already
+  did for the README, the changelog and the license. Before, they only got a 404 because the request happened to fall
+  through to `public/` ([#55](https://github.com/Dragonsys/games-list/issues/55)).
+
 ## [0.4.0] - 2026-12-21
 
 ### Changed
