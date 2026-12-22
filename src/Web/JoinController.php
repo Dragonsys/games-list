@@ -97,7 +97,7 @@ final class JoinController
             return $this->problem($address, $result->outcome, $result->reason, 'add');
         }
         if ($this->intake->save($result->listing) === Saved::Full) {
-            return $this->message('The list is full', '<p>The list holds as many games as it is set to take. Try again later.</p>', 503);
+            return $this->message('The list is full', '<p>The list is full and cannot take another game right now. Please try again later.</p>', 503);
         }
         $engine = $result->listing['engine']['key'];
         return $this->message('Game added', '<p>' . Html::e($result->listing['name']) . ' is on the list. Its listing is read again about once an hour; to take the game off, turn the listing off in the game and use <a href="/leave">Remove a game</a>.</p>'
@@ -114,7 +114,7 @@ final class JoinController
         try {
             return $this->intake->fetch($request->ip, $url);
         } catch (RateLimited) {
-            return $this->message('Too many requests', '<p>This address has asked the list to read too many games for now. Try again in a few minutes.</p>', 429);
+            return $this->message('Too many requests', '<p>There have been too many requests from this address just now. Please try again in a few minutes.</p>', 429);
         } catch (ListingProblem $problem) {
             return $this->problem($url, Outcome::Failed, $problem->getMessage(), $action);
         }

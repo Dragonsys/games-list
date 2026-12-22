@@ -25,7 +25,7 @@ use GamesList\Look\Looks;
  *   /                        the whole list              /games.json         the list as JSON
  *   /<engine>                one engine's view           /join, /leave       the admin's pages
  *   /<engine>/<game>         one game's view             /look/...          files of looks
- *   /icon/<32 hex>.png       a game's stored icon        /games.json         the list as JSON
+ *   /icon/<32 hex>.png       a game's stored icon
  *   POST /cron/check         the hourly check, by curl   /assets/...         the plain look (public/assets)
  *   POST /register           a game puts itself on the list; POST /unregister takes it off (JSON, no cookie, no token)
  *   /privacy                 the privacy policy
