@@ -16,7 +16,7 @@ use GamesList\Look\Looks;
 /** Joining and leaving: the admin's two pages. Both read the game's listing at once, so both are rate limited. */
 final class JoinController
 {
-    private const string PROTOCOL = 'https://github.com/Dragonsys/realmforge/blob/dev/docs/GAME_LIST.md';
+    private const string PROTOCOL = 'https://github.com/Dragonsys/games-list/blob/main/docs/GAME_LIST.md';
 
     /** @param Closure(): int $clock */
     public function __construct(

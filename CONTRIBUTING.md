@@ -50,8 +50,9 @@ A good feature request starts from the problem rather than the solution. It help
 5. Anything it must not break. The list keeps visitors' privacy (no tracking, and no cookies except the one that
    protects the form for adding a game) and never loads anything from a game's server in a visitor's browser.
 
-Changing what a game's listing file can say means changing the listing protocol, which every engine follows. If that is
-what you have in mind, say so in the issue, because it is decided here and in the engines together.
+Changing what a game's listing file can say means changing the listing protocol, which every engine follows (it is described in
+[docs/GAME_LIST.md](docs/GAME_LIST.md)). If that is what you have in mind, say so in the issue, because it is decided here
+and in the engines together.
 
 ## Changing the code
 

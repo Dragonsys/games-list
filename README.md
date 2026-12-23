@@ -6,8 +6,7 @@ Every Dragonsys game engine can list its games here: RealmForge, bnt-enhanced, a
 The list reads each game instead of trusting what games send it. A game whose admin opts in publishes
 `/.well-known/game-listing.json`, and the list reads that file about once an hour. A game can also tell the list to read
 it right away (`POST /register`) when its admin turns the listing on, and to drop it (`POST /unregister`) when the admin
-turns it off. The protocol is described in RealmForge's
-[docs/GAME_LIST.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/GAME_LIST.md) until it moves here.
+turns it off. The protocol is described in [docs/GAME_LIST.md](docs/GAME_LIST.md).
 
 ## What it does
 

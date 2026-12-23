@@ -14,6 +14,8 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
 
 ### Changed
 
+- The protocol that describes how a game gets listed now lives in this repository as [docs/GAME_LIST.md](docs/GAME_LIST.md),
+  where it used to sit in the RealmForge repository ([#61](https://github.com/Dragonsys/games-list/issues/61)).
 - The docs and the site's own text were reworded to read more plainly. Nothing about how the list works
   has changed ([#56](https://github.com/Dragonsys/games-list/issues/56)).
 
