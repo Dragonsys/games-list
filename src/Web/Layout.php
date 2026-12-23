@@ -12,7 +12,8 @@ final class Layout
 {
     public const string SITE_NAME = 'Dragonsys Games';
 
-    public static function page(string $heading, string $body, Look $look, bool $noindex = false): string
+    /** @param bool $showHeading False keeps the heading in the page for screen readers but hides it from the eye (a view whose logo already names it). */
+    public static function page(string $heading, string $body, Look $look, bool $noindex = false, bool $showHeading = true): string
     {
         $title = $heading . ' - ' . self::SITE_NAME;
         $head = '<meta charset="utf-8">' . "\n"
@@ -40,12 +41,13 @@ final class Layout
             // A look's logo takes the site's place; the link keeps its name for screen readers, so the image says nothing.
             : '<a href="/" aria-label="' . Html::e(self::SITE_NAME) . '"><img class="site-logo look-logo" src="' . Html::e($look->logo) . '"'
                 . ($look->logoWidth !== null && $look->logoHeight !== null ? ' width="' . $look->logoWidth . '" height="' . $look->logoHeight . '"' : '') . ' alt=""></a>';
-        $icon = $look->icon === null ? '' : '<img class="look-icon" src="' . Html::e($look->icon) . '" alt="" width="32" height="32"> ';
+        // A hidden heading has no icon beside it, since the icon would be left floating on its own.
+        $icon = $look->icon === null || !$showHeading ? '' : '<img class="look-icon" src="' . Html::e($look->icon) . '" alt="" width="32" height="32"> ';
         return "<!doctype html>\n<html lang=\"en\">\n<head>\n" . $head . "</head>\n<body>\n"
             . '<header class="site">' . $banner . "\n"
             . '<p class="site-name">' . $logo . '</p>' . "\n"
             . '<nav aria-label="Main"><a href="/">All games</a> <a href="/join">Add a game</a> <a href="/leave">Remove a game</a> <a href="/games.json">JSON feed</a></nav>' . "\n"
-            . '<h1>' . $icon . Html::e($heading) . "</h1>\n</header>\n"
+            . '<h1' . ($showHeading ? '' : ' class="visually-hidden"') . '>' . $icon . Html::e($heading) . "</h1>\n</header>\n"
             . "<main>\n" . $body . "\n</main>\n"
             . '<footer class="site">'
             . '<p>The list reads each game\'s public listing file about once an hour and stores only what the listing gives.</p>'

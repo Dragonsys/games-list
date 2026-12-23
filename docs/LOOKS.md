@@ -17,7 +17,7 @@ Every file is optional:
 
 | File | What it does |
 |------|--------------|
-| `look.json` | The view's `title`, a short `intro` (plain text) and the order and labels of the `columns`. |
+| `look.json` | The view's `title`, a short `intro` (plain text), whether the heading shows (`show_title`) and the order and labels of the `columns`. |
 | `style.css` | The view's stylesheet. It loads after the list's own, so it only has to change what differs. |
 | `header.png` (or `.jpg`, `.webp`) | A picture across the top of the view. |
 | `background.png` (or `.jpg`, `.webp`) | A picture behind the page, which `style.css` uses. |
@@ -33,6 +33,7 @@ Nothing else in the folder is served, and a look holds no script. The list serve
 {
   "title": "RealmForge games",
   "intro": "Browser empire games built on the RealmForge engine.",
+  "show_title": true,
   "columns": [
     { "key": "name", "label": "Game" },
     { "key": "players", "label": "Empires" },
@@ -43,6 +44,13 @@ Nothing else in the folder is served, and a look holds no script. The list serve
 
 `title` can be up to 80 characters, and it defaults to the engine's or game's name. `intro` is up to 1000 characters of
 plain text, which is escaped, so there is no HTML and no Markdown.
+
+`show_title` is `true` or `false` and says whether the view's heading (the `title`, or the engine's or game's name) shows
+on the page. Left out, the heading shows unless the look has a logo, since a logo already says what the view is, so a
+look with a `logo.png` or `logo.webp` hides its heading by default, and `"show_title": true` brings it back. Any other
+value is ignored. A hidden heading is only hidden from the eye: the `h1` stays in the page, with the class
+`visually-hidden`, so screen readers still read it, and the browser tab's title is the same either way. The look's icon
+is not drawn beside a hidden heading, but it still shows in the browser tab.
 
 `columns` sets the columns of the table, in order, each with a `key` and a `label` (the header text) of up to 40
 characters. Every game is one row, with the fields side by side. The keys are:
@@ -70,8 +78,9 @@ column with an unknown key is left out.
 
 ## Falling back
 
-A game's look falls back to its engine's for anything it leaves out, field by field. Its own `title`, `intro` and
-`columns` win, then the engine's, then the list's defaults. The stylesheets stack: the plain look, then the engine's
+A game's look falls back to its engine's for anything it leaves out, field by field. Its own `title`, `intro`,
+`show_title` and `columns` win, then the engine's, then the list's defaults. (The logo rule for `show_title` looks at the
+logo the view ends up with, so a game that takes its engine's logo hides its heading too.) The stylesheets stack: the plain look, then the engine's
 `style.css`, then the game's, so a game's `style.css` only has to change what differs from its engine's. A header picture,
 an icon and a logo come from the game's folder if it has one, and otherwise from the engine's.
 
@@ -122,7 +131,7 @@ well as `site-logo` (and no rounded corners). The link still goes to the list's 
 for screen readers.
 
 The markup has the classes `site` (the header and the footer), `site-name`, `site-logo`, `look-logo`, `look-header`, `look-icon`,
-`intro`, `count`, `admins`, `table-wrap`, `games` (the table), `col-<column key>` on each header and cell, `game-icon`
+`visually-hidden` (a heading kept for screen readers only), `intro`, `count`, `admins`, `table-wrap`, `games` (the table), `col-<column key>` on each header and cell, `game-icon`
 (the game's icon, 24x24, before its name), `game-link`, `description`, `engine`, `variant`, `version`, `pill`
 (`pill-open` or `pill-closed`), `badge`, `not-answering` (a row), `round-name`, `round-starts`, `round-ends`, `extra`,
 `hidden-counts`, `none`, `filters`, `pager` (the block under the table), `pager-summary`, `pager-pages` (the page links),
