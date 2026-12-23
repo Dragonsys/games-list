@@ -19,10 +19,10 @@ releases go to `main`. Versions follow Semantic Versioning 2.0.0 (`src/Version.p
 | `src/Net/` | Reading a game: `AddressGuard` (which addresses are allowed, DNS check), `Transport` and `CurlTransport` (the request, https only and pinned to the checked address; a size limit and request headers for each read; it uses the older curl protocol options when libcurl is older than 7.85), `HttpResponse` (the status, headers and body that come back, including the ETag and Last-Modified), `BodyBuffer` (the size limit). |
 | `src/Icon/` | A game's icon: `Icons` (when to fetch, the conditional weekly recheck, failures kept in the row), `IconImage` (GD: any PNG, JPEG, GIF, WebP, BMP or ICO becomes a fresh 64x64 PNG), `IconStore` (`storage/icons/<32 hex>.png`, written atomically), `IconState` (the row's icon columns), `IconProblem` (why an icon was refused). |
 | `src/Listing/` | `ListingReader` (fetch, status, type, size, JSON) and `ListingValidator` (every field and limit of format 1); `ReadResult`, `Outcome` and `ListingProblem` carry the result. |
-| `src/Data/` | `GameStore` (the `games` table), `StoredGame` (a stored game) and `Row` (typed values out of a database row), `Filter`, `RateLimiter` (the `rate_limits` table). |
+| `src/Data/` | `GameStore` (the `games` table), `StoredGame` (a stored game) and `Row` (typed values out of a database row), `Filter`, `Paging` (the page and page size a visitor asks for, and the numbers worked out from them), `RateLimiter` (the `rate_limits` table). |
 | `src/Checker.php` | The hourly check: oldest read first, a time budget, one transaction per game, one run at a time. |
 | `src/Look/` | `Looks` finds a view's look and its files, with fallback and safe paths; `Look` is the result. |
-| `src/Web/` | `App` (routes, security headers, the cron trigger, and `/icon/<32 hex>.png`), `ListController`, `JoinController` and `RegisterController` (both put what they share in `Intake`: the rate limit, reading a game, saving it with its icon, taking it off), `Layout`, `PrivacyPage` (the privacy policy at `/privacy`; its numbers come from the configuration), `GameTable`, `FilterBar`, `Csrf`, `Html`, `Saved`, `RateLimited`. |
+| `src/Web/` | `App` (routes, security headers, the cron trigger, and `/icon/<32 hex>.png`), `ListController`, `JoinController` and `RegisterController` (both put what they share in `Intake`: the rate limit, reading a game, saving it with its icon, taking it off), `Layout`, `PrivacyPage` (the privacy policy at `/privacy`; its numbers come from the configuration), `GameTable`, `FilterBar`, `Pager` (the page links and page-size form under the table), `Csrf`, `Html`, `Saved`, `RateLimited`. |
 | `looks/` | The looks, see [LOOKS.md](LOOKS.md). Served only through `/look/...`. |
 | `config/` | `config.php` (defaults, committed) and `local.php` (this site's settings, never committed). |
 | `database/schema.sql` | The tables. `scripts/install.php` runs it. |
@@ -45,6 +45,7 @@ Then:
 php scripts/install.php --create      # creates the database (if the user may) and the tables
 php scripts/seed_demo.php             # six demo games: four RealmForge rulesets, a bnt-enhanced game with no
                                       # "game", one not answering, hidden and single counts, several languages, escaping checks
+php scripts/seed_demo.php --many      # the same, plus 60 plain games, so there are three pages to move between
 php -S 127.0.0.1:8080 -t public public/router.php
 ```
 
@@ -120,8 +121,17 @@ Releases deploy themselves to the cPanel server: see [DEPLOY.md](DEPLOY.md).
   language tag may have at most 35 characters. Control characters and text-direction overrides are refused in every text
   field (the description may keep its line breaks and tabs), and at most `max_games` (2000) games can be listed.
 - **The feed** (`/games.json`) is `{"format": 1, "games": [...]}`, and each entry is the stored listing plus
-  `checked_at` and `answering`.
-
+  `checked_at` and `answering`. It is always the whole list, so it ignores `page` and `per_page`.
+- **Paging.** The list pages (the home page, an engine and a game) show one page of the filtered list, newest round
+  first. `GameStore::countMatching()` counts the games and `GameStore::searchPage()` reads one page with `LIMIT` and
+  `OFFSET`, both bound as integers, so the whole list is never loaded to be cut up in PHP. The query takes `page` (from
+  1) and `per_page`. `per_page` must be one of 10, 25, 50 or 100, or the configured default (`per_page`, 25 unless it
+  says otherwise) when that is another number; any other value means the default. A `page` that is missing, not a whole
+  number or below 1 is page 1, and one past the end shows the last page, so there is no error page for a bad value. The
+  links leave out `page` on page 1 and `per_page` when it is the default, and they carry the filters but not the ones a
+  view's address already holds (`/realmforge` has no `engine` in its links). The filter form and the page-size form both
+  send the reader back to page 1. The pager shows when the list has more games than the smallest size, and only shows
+  page links when there is more than one page.
 ## Registering and unregistering by a game
 
 A game's server tells the list when its admin turns the listing on or off. Only the game's own listing is trusted: the

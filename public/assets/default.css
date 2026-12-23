@@ -63,7 +63,7 @@ a:hover {
 }
 
 .site-name a,
-nav a {
+header.site nav a {
     text-decoration: none;
 }
 
@@ -73,7 +73,7 @@ header.site {
 }
 
 /* A dash between the menu's links, drawn by CSS so screen readers hear only the links. */
-nav a + a::before {
+header.site nav a + a::before {
     content: "-" / "";
     display: inline-block;
     margin: 0 0.6rem;
@@ -81,7 +81,7 @@ nav a + a::before {
     text-decoration: none;
 }
 
-nav a:hover,
+header.site nav a:hover,
 .site-name a:hover {
     text-decoration: underline;
 }
@@ -214,6 +214,77 @@ table.games tbody tr:nth-child(even) {
 
 table.games td.col-name {
     min-width: 15rem;
+}
+
+/* Under the table: where the page sits in the list, links to the other pages, and the page-size choice. It wraps onto
+   more lines on a narrow screen. The links and the current page meet the same contrast as the button (see docs/LOOKS.md). */
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin: 1rem 0;
+}
+
+.pager-summary {
+    margin: 0;
+    color: var(--muted);
+}
+
+.pager-pages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.pager-pages a,
+.pager-pages .current,
+.pager-pages .ellipsis {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    padding: 0.25rem 0.6rem;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.pager-pages a,
+.pager-pages .current {
+    border: 1px solid var(--control-line);
+    border-radius: 4px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.pager-pages a:hover {
+    border-color: var(--accent-hover);
+    text-decoration: underline;
+}
+
+.pager-pages .current {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+}
+
+.pager-pages .ellipsis {
+    color: var(--muted);
+}
+
+form.per-page {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+form.per-page label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--muted);
 }
 
 tr.not-answering td:first-child {

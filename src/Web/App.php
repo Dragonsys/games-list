@@ -8,6 +8,7 @@ use Closure;
 use GamesList\Checker;
 use GamesList\Config;
 use GamesList\Data\GameStore;
+use GamesList\Data\Paging;
 use GamesList\Data\RateLimiter;
 use GamesList\Http\Request;
 use GamesList\Http\Response;
@@ -53,7 +54,7 @@ final class App
         private readonly Closure $clock,
         private readonly Config $config,
     ) {
-        $this->lists = new ListController($store, $looks);
+        $this->lists = new ListController($store, $looks, Paging::defaultFrom($config->optionalInt('per_page')));
         $intake = new Intake($store, $reader, $icons, $limiter, $clock, $config->int('max_games'));
         $this->joins = new JoinController($intake, $looks, $clock);
         $this->registrations = new RegisterController($intake);

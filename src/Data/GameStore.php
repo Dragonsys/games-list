@@ -19,6 +19,9 @@ final class GameStore
 {
     private const string LOCK = 'gameslist_check';
 
+    /** The order of every list of games: the newest round first, and a game with no round counts from when it joined. */
+    private const string NEWEST_FIRST = ' ORDER BY COALESCE(round_starts_at, joined_at) DESC, id DESC';
+
     /** Every array in a listing is a JSON object (an empty `extra` too), so objects are forced. */
     public const int JSON = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_FORCE_OBJECT | JSON_THROW_ON_ERROR;
 
@@ -148,21 +151,30 @@ final class GameStore
      */
     public function search(Filter $filter): array
     {
-        $where = [];
-        $params = [];
-        foreach (['engine' => 'engine_key', 'game' => 'game_key', 'language' => 'lang'] as $field => $column) {
-            if ($filter->$field !== null) {
-                $where[] = "{$column} = :{$field}";
-                $params[$field] = $filter->$field;
-            }
-        }
-        if ($filter->open) {
-            $where[] = 'signup_open = 1';
-        }
+        [$where, $params] = $this->where($filter);
+        return $this->games('SELECT * FROM games' . $where . self::NEWEST_FIRST, $params);
+    }
+
+    /** How many games a filter lets through. */
+    public function countMatching(Filter $filter): int
+    {
+        [$where, $params] = $this->where($filter);
+        $statement = $this->pdo->prepare('SELECT COUNT(*) FROM games' . $where);
+        $statement->execute($params);
+        return (int) $statement->fetchColumn();
+    }
+
+    /**
+     * One page of what search() returns, in the same order: `$limit` games, after the first `$offset`.
+     *
+     * @return list<StoredGame>
+     */
+    public function searchPage(Filter $filter, int $limit, int $offset): array
+    {
+        [$where, $params] = $this->where($filter);
         return $this->games(
-            'SELECT * FROM games' . ($where === [] ? '' : ' WHERE ' . implode(' AND ', $where))
-            . ' ORDER BY COALESCE(round_starts_at, joined_at) DESC, id DESC',
-            $params,
+            'SELECT * FROM games' . $where . self::NEWEST_FIRST . ' LIMIT :page_limit OFFSET :page_offset',
+            $params + ['page_limit' => max(0, $limit), 'page_offset' => max(0, $offset)],
         );
     }
 
@@ -209,13 +221,37 @@ final class GameStore
     }
 
     /**
-     * @param array<string, string> $params
+     * The WHERE clause for a filter (with its leading space, or nothing) and the values it binds.
+     *
+     * @return array{0: string, 1: array<string, string>}
+     */
+    private function where(Filter $filter): array
+    {
+        $where = [];
+        $params = [];
+        foreach (['engine' => 'engine_key', 'game' => 'game_key', 'language' => 'lang'] as $field => $column) {
+            if ($filter->$field !== null) {
+                $where[] = "{$column} = :{$field}";
+                $params[$field] = $filter->$field;
+            }
+        }
+        if ($filter->open) {
+            $where[] = 'signup_open = 1';
+        }
+        return [$where === [] ? '' : ' WHERE ' . implode(' AND ', $where), $params];
+    }
+
+    /**
+     * @param array<string, string|int> $params Whole numbers are bound as integers, which a LIMIT needs.
      * @return list<StoredGame>
      */
     private function games(string $sql, array $params): array
     {
         $statement = $this->pdo->prepare($sql);
-        $statement->execute($params);
+        foreach ($params as $name => $value) {
+            $statement->bindValue(':' . $name, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+        $statement->execute();
         $games = [];
         foreach ($statement->fetchAll() as $row) {
             if (is_array($row)) {

@@ -104,7 +104,9 @@ a contrast ratio of 4.5:1 or more (3:1 for large text). In the plain look, the b
 14.79 on an alternate row and 13.16 on a panel, and headings 17.95. Secondary text is 10.87 on the page and 9.24 on a
 panel. Links are 11.83 on the page, 11.29 on an alternate row and 10.05 on a panel (14.97 on hover), and button text and
 "Open" pill text are 11.83. The "Closed" pill is 8.37 and "not answering" 7.42, and the border of a form control is
-5.21 on a panel and 6.13 on the page. The dark green (4.37 on the page) is used for a border only.
+5.21 on a panel and 6.13 on the page. The page links under the table use the same pairs: link text is 11.83 on the page,
+the current page's text on its accent fill is 11.83, the gap marks and the "Games 26-50 of 112" line are 10.87, and the
+border of a page link is 6.13. The dark green (4.37 on the page) is used for a border only.
 
 The page and the table take the full width of the window, with 1.5rem at the sides. Rows are told apart by a thin line
 and a faint shade on every other row, without cell borders. On a narrow screen the rows stay rows, and the table
@@ -118,7 +120,8 @@ The markup has the classes `site` (the header and the footer), `site-name`, `sit
 `intro`, `count`, `admins`, `table-wrap`, `games` (the table), `col-<column key>` on each header and cell, `game-icon`
 (the game's icon, 24x24, before its name), `game-link`, `description`, `engine`, `variant`, `version`, `pill`
 (`pill-open` or `pill-closed`), `badge`, `not-answering` (a row), `round-name`, `round-starts`, `round-ends`, `extra`,
-`hidden-counts`, `none`, `filters`, `copyright` (the footer's last line: the copyright, the version, the source link and the privacy policy link)
+`hidden-counts`, `none`, `filters`, `pager` (the block under the table), `pager-summary`, `pager-pages` (the page links),
+`pager-step` (Previous and Next), `current` (the page you are on, which is not a link), `ellipsis`, `per-page` (the page-size form), `copyright` (the footer's last line: the copyright, the version, the source link and the privacy policy link)
 and `privacy` (the privacy policy's text).
 
 See `looks/realmforge/` and `looks/bnt-enhanced/` for examples. Each keeps the same `--bg` and sets its own accent:

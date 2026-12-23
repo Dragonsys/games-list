@@ -24,6 +24,9 @@ return [
     ],
     // The most games the list holds; a join past it is refused.
     'max_games' => 2000,
+    // How many games a page of the list holds, unless a visitor picks another size. A whole number from 1 to 500; anything
+    // else counts as 25. Visitors can choose 10, 25, 50 or 100, and this number is offered too when it is not one of them.
+    'per_page' => 25,
     // The hourly check can be started over HTTP (POST /cron/check with the header X-Cron-Key). It is off, and answers 404,
     // until local.php sets a key of at least 32 characters. The budget is the seconds after which a run starts no new
     // read, so it fits a web timeout; the games left over are read first next time.

@@ -4,6 +4,14 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
 
 ## [Unreleased]
 
+### Added
+
+- The list now comes a page at a time, 25 games to a page unless the `per_page` setting says otherwise. Under the
+  table, a short line says which games you are looking at ("Games 26-50 of 112"), with Previous and Next links and
+  numbered page links, and a small form lets you choose 10, 25, 50 or 100 games a page. The filters and the page size
+  carry over from page to page, and the JSON feed still gives the whole list
+  ([#59](https://github.com/Dragonsys/games-list/issues/59)).
+
 ### Changed
 
 - The docs and the site's own text were reworded to read more plainly. Nothing about how the list works
