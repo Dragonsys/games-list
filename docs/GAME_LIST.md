@@ -285,8 +285,9 @@ The list follows no redirects, and reads give up after 10 seconds.
 - **https://games.dragonsys.org** is the "Complete Games List". Every listed game is one row of a table, with the newest
   round first (a game with no round start counts from when it joined), and there are filters for engine, game, language
   and whether sign-up is open. The filters are plain GET forms, and the pages use no script. Whoever runs the list can
-  change this page's heading and the sentence under it, or leave the sentence off (the `home.title`, `home.intro` and
-  `home.show_intro` settings); the engine and game pages take theirs from their look.
+  change this page's heading and the sentence under it, hide the heading (it keeps its space), or leave the sentence off
+  (the `home.title`, `home.intro`, `home.show_title` and `home.show_intro` settings); the engine and game pages take
+  theirs from their look.
 - **https://games.dragonsys.org/<engine key>** shows the same for one engine (for example `/realmforge`), in that
   engine's own look (see [Styling a game's own page](#styling-a-games-own-page)).
 - **https://games.dragonsys.org/<engine key>/<game key>** shows the listings of one game within an engine (for example

@@ -78,15 +78,15 @@ final class LookRoutesTest extends TestCase
         ]));
         $site->addGame();
         $engine = $site->get('/realmforge')->body;
-        $this->assertContains('<h1 class="visually-hidden">Realms</h1>', $engine, 'the heading stays, hidden, with no icon in it');
+        $this->assertContains('<h1 class="heading-hidden">Realms</h1>', $engine, 'the heading stays, hidden, with no icon in it');
         $this->assertContains('<title>Realms - Dragonsys Games</title>', $engine, 'the page title is unchanged');
         $this->assertNotContains('look-icon', $engine, 'the icon goes with the hidden heading');
         $shires = $site->get('/realmforge/shires')->body;
-        $this->assertContains('<h1 class="visually-hidden">Shires</h1>', $shires, 'a game takes the engine\'s logo, so its heading is hidden too');
+        $this->assertContains('<h1 class="heading-hidden">Shires</h1>', $shires, 'a game takes the engine\'s logo, so its heading is hidden too');
         $baronies = $site->get('/realmforge/baronies')->body;
         $this->assertContains('<h1><img class="look-icon"', $baronies, 'show_title true shows it, with the icon');
         $this->assertContains('Baronies</h1>', $baronies, 'and the heading');
-        $this->assertNotContains('visually-hidden', $baronies, 'nothing hidden');
+        $this->assertNotContains('heading-hidden', $baronies, 'nothing hidden');
         $this->assertContains('<title>Baronies - Dragonsys Games</title>', $baronies, 'the page title');
         $this->assertContains('<h1>Sovereign</h1>', $site->get('/sovereign')->body, 'no logo: shown');
     }
@@ -97,7 +97,7 @@ final class LookRoutesTest extends TestCase
             'realmforge/look.json' => '{"title":"Realms","show_title":false}',
         ]));
         $site->addGame();
-        $this->assertContains('<h1 class="visually-hidden">Realms</h1>', $site->get('/realmforge')->body, 'hidden on request');
+        $this->assertContains('<h1 class="heading-hidden">Realms</h1>', $site->get('/realmforge')->body, 'hidden on request');
         $this->assertContains('<title>Realms - Dragonsys Games</title>', $site->get('/realmforge')->body, 'the page title stays');
         $this->assertContains('<h1>Complete Games List</h1>', $site->get('/')->body, 'the list\'s own page is not a look');
     }

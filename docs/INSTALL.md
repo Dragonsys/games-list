@@ -60,9 +60,9 @@ return [
 
 `db.host` is `localhost` on cPanel, and `db.port` is 3306 unless the server says otherwise. The other settings are all
 optional, and their defaults are in `config/config.php`. They are `db.port`, `rate_limit` (`window` in seconds, 600, and
-`max`, 20), `max_games` (2000), `per_page` (how many games a page of the list holds, 25), `home.title`, `home.intro`
-and `home.show_intro` (the heading, the introduction and whether to show the introduction on the page that lists every
-game), `remove_after_days` (3), `icon_recheck_days` (how often a stored icon is asked about again, 7), `cron.budget`
+`max`, 20), `max_games` (2000), `per_page` (how many games a page of the list holds, 25), `home.title`, `home.intro`,
+`home.show_title` and `home.show_intro` (the heading, the introduction and whether to show each on the page that lists
+every game), `remove_after_days` (3), `icon_recheck_days` (how often a stored icon is asked about again, 7), `cron.budget`
 (25 seconds) and `client_ip_header`. Use `client_ip_header` only behind a proxy that you trust,
 and set it to the server variable that holds the client's address, such as `HTTP_X_FORWARDED_FOR`. Without `cron.key` the
 hourly check cannot be started over HTTP (step 5).
@@ -73,9 +73,12 @@ a page, and your number is added to that choice when it is not one of them.
 `home.title` and `home.intro` are the heading and the introduction on the page that lists every game, which is also the
 page's title in the browser and the name the privacy policy uses for the list. Each is plain text, up to 120 and 500
 characters, and an empty, longer or non-text value counts as the default ("Complete Games List" and the sentence under
-it). To leave the introduction off the page, set `home.show_intro` to `false`; it is `true` unless it is a real `false`,
-so a value such as `0` or `'no'` still shows it. The engine and game pages take their heading and introduction from
-their look instead, and the switch does not touch them. For example:
+it). To leave the introduction off the page, set `home.show_intro` to `false`. To hide the heading, set `home.show_title`
+to `false`: the heading then stays in the page for screen readers and keeps its space, so the table does not move up
+under the menu, but nobody sees it, and the browser's title and the privacy policy still use `home.title`. Each switch is
+`true` unless it is a real `false`, so a value such as `0` or `'no'` still shows the heading or the introduction. The
+engine and game pages take their heading and introduction from their look instead, and the switches do not touch them.
+For example:
 
 ```php
 'home' => ['title' => 'All Our Games', 'intro' => 'Every game we run, with the next round of each.'],
@@ -85,6 +88,12 @@ or, to change the heading and show no introduction:
 
 ```php
 'home' => ['title' => 'All Our Games', 'show_intro' => false],
+```
+
+or, to hide the heading and keep the introduction:
+
+```php
+'home' => ['show_title' => false],
 ```
 
 ## 4. The tables

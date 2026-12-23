@@ -26,10 +26,12 @@ return [
     'max_games' => 2000,
     // The heading and the introduction of the page that lists every game (the engine and game pages take theirs from their look).
     // Each must be text of 1 to 120 characters (the introduction, 1 to 500); anything else counts as the default shown here.
-    // show_intro set to false leaves the introduction off the page; anything but a real true or false counts as true.
+    // show_intro and show_title set to false leave the introduction or the heading off the page (a hidden heading keeps its
+    // space, so the page does not shift); anything but a real true or false counts as true.
     'home' => [
         'title' => 'Complete Games List',
         'intro' => 'Running games built on the Dragonsys engines. Each entry is read from the game\'s own listing about once an hour.',
+        'show_title' => true,
         'show_intro' => true,
     ],
     // How many games a page of the list holds, unless a visitor picks another size. A whole number from 1 to 500; anything

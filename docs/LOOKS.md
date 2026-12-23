@@ -49,8 +49,9 @@ plain text, which is escaped, so there is no HTML and no Markdown.
 on the page. Left out, the heading shows unless the look has a logo, since a logo already says what the view is, so a
 look with a `logo.png` or `logo.webp` hides its heading by default, and `"show_title": true` brings it back. Any other
 value is ignored. A hidden heading is only hidden from the eye: the `h1` stays in the page, with the class
-`visually-hidden`, so screen readers still read it, and the browser tab's title is the same either way. The look's icon
-is not drawn beside a hidden heading, but it still shows in the browser tab.
+`heading-hidden`, so screen readers still read it, it keeps its space (the page does not close up beneath the menu), and
+the browser tab's title is the same either way. The look's icon is not drawn beside a hidden heading, but it still shows
+in the browser tab.
 
 `columns` sets the columns of the table, in order, each with a `key` and a `label` (the header text) of up to 40
 characters. Every game is one row, with the fields side by side. The keys are:
@@ -133,8 +134,8 @@ well as `site-logo` (and no rounded corners). The link still goes to the list's 
 for screen readers.
 
 The markup has the classes `site` (the header and the footer), `site-name`, `site-logo`, `look-logo`, `look-header`,
-`look-icon`, `visually-hidden` (a heading kept for screen readers only), `intro`, `count`, `admins`, `table-wrap`,
-`games` (the table), `col-<column key>` on each header and cell, `game-icon` (the game's icon, 24x24, before its name),
+`look-icon`, `heading-hidden` (a heading you cannot see, which keeps its space and stays for screen readers), `intro`,
+`count`, `admins`, `table-wrap`, `games` (the table), `col-<column key>` on each header and cell, `game-icon` (the game's icon, 24x24, before its name),
 `game-link`, `description`, `engine`, `variant`, `version`, `pill` (`pill-open` or `pill-closed`), `badge`,
 `not-answering` (a row), `round-name`, `round-starts`, `round-ends`, `extra`, `hidden-counts`, `none`, `filters`,
 `pager` (the block under the table), `pager-summary`, `pager-pages` (the page links), `pager-step` (Previous and Next),

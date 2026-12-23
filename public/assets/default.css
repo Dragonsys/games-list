@@ -96,17 +96,11 @@ h1 {
     vertical-align: middle;
 }
 
-/* Out of sight but still read aloud: a heading that the view's logo already says. */
-.visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+/* A heading left unseen but still read aloud (the view's logo already says it, or the site turned it off). It keeps its
+   box, so the space between the menu and the page stays the same as with the heading showing. */
+.heading-hidden {
+    color: transparent;
+    user-select: none;
 }
 
 form.filters {

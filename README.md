@@ -11,8 +11,8 @@ turns it off. The protocol is described in [docs/GAME_LIST.md](docs/GAME_LIST.md
 ## What it does
 
 The home page shows the "Complete Games List", with one table row for each game and the newest round first. Whoever runs
-the list can change that heading and the sentence under it, or leave the sentence off, with the `home.title`,
-`home.intro` and `home.show_intro` settings. You can filter the list by engine, game, language and open sign-up; the
+the list can change that heading and the sentence under it, hide the heading (its space stays), or leave the sentence
+off, with the `home.title`, `home.intro`, `home.show_title` and `home.show_intro` settings. You can filter the list by engine, game, language and open sign-up; the
 filters are plain GET forms, so no script is involved. Each engine has a view of its own (`/realmforge`), and so does
 each game (`/realmforge/baronies`), each in its own [look](docs/LOOKS.md), which can bring its own logo and colours.
 Every one of these pages shows 25 games at a time (a site can change that with `per_page`). Under the table you find
@@ -45,7 +45,7 @@ checked), gives up after 10 seconds and ignores anything over 16 KB.
 
 ## State
 
-Version 0.5.0 is the current release; 0.1.0 was the first. It builds the whole of format 1 of the protocol, with tests:
+Version 0.6.0 is the current release; 0.1.0 was the first. It builds the whole of format 1 of the protocol, with tests:
 reading and checking a game's listing, joining and leaving, games registering and unregistering themselves, the hourly
 check, the pages with their paging and the feed, the privacy policy page, and looks for RealmForge, bnt-enhanced and
 Legend of the Green Dragon. The site answers only to games.dragonsys.org, and any other host name gets 403.
