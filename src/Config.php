@@ -47,15 +47,35 @@ final class Config
         return $value;
     }
 
+    /** A whole number setting, or null when it is missing or not a whole number (for settings that have a fallback). */
+    public function optionalInt(string $path): ?int
+    {
+        $found = false;
+        $value = $this->find($path, $found);
+        return $found && is_int($value) ? $value : null;
+    }
+
     private function value(string $path): mixed
+    {
+        $found = false;
+        $value = $this->find($path, $found);
+        if (!$found) {
+            throw new \LogicException("The setting {$path} is missing.");
+        }
+        return $value;
+    }
+
+    private function find(string $path, bool &$found): mixed
     {
         $value = $this->values;
         foreach (explode('.', $path) as $key) {
             if (!is_array($value) || !array_key_exists($key, $value)) {
-                throw new \LogicException("The setting {$path} is missing.");
+                $found = false;
+                return null;
             }
             $value = $value[$key];
         }
+        $found = true;
         return $value;
     }
 

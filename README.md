@@ -14,7 +14,10 @@ turns it off. The protocol is described in RealmForge's
 The home page shows the "Complete Games List", with one table row for each game and the newest round first. You can
 filter it by engine, game, language and open sign-up; the filters are plain GET forms, so no script is involved. Each
 engine has a view of its own (`/realmforge`), and so does each game (`/realmforge/baronies`), each in its own
-[look](docs/LOOKS.md). The whole list is also available as JSON at `/games.json`. The pages use the colours of the
+[look](docs/LOOKS.md). Every one of these pages shows 25 games at a time (a site can change that with `per_page`). Under
+the table you find which games you are looking at, links to the other pages, and a choice of 10, 25, 50 or 100 games a
+page; the filters and the page size stay with you as you move between pages. The whole list, with no paging, is available
+as JSON at `/games.json`. The pages use the colours of the
 site's logo and run the full width of the window.
 
 A game's admin can add the game at `/join?url=<game address>`, which reads the listing and shows the entry before it

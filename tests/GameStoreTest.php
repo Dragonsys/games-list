@@ -108,6 +108,31 @@ final class GameStoreTest extends TestCase
         $this->assertSame(4, count($this->urls(new Filter(open: true))), 'open sign-up');
     }
 
+    public function testCountAndPageFollowTheSameFiltersAndOrderAsSearch(): void
+    {
+        $this->setUpStore();
+        // Seven games that joined an hour apart (none has a round), the newest first: g7 ... g1. Even numbers are German.
+        for ($i = 1; $i <= 7; $i++) {
+            $this->save("https://g{$i}.example.org", ['round' => null, 'language' => $i % 2 === 0 ? 'de' : 'en', 'signup_open' => $i !== 5], 1000 + $i * 3600);
+        }
+        $all = $this->urls(new Filter());
+        $this->assertSame(['g7', 'g6', 'g5', 'g4', 'g3', 'g2', 'g1'], array_map(static fn(string $u): string => explode('.', substr($u, 8))[0], $all), 'the order');
+        $this->assertSame(7, $this->store->countMatching(new Filter()), 'every game');
+        $this->assertSame(3, $this->store->countMatching(new Filter(language: 'de')), 'a filter');
+        $this->assertSame(3, $this->store->countMatching(new Filter(language: 'en', open: true)), 'two filters (g5 is English but closed)');
+        $this->assertSame(0, $this->store->countMatching(new Filter(engine: 'nope')), 'nothing matches');
+
+        $page = fn(Filter $filter, int $limit, int $offset): array => array_map(static fn($g) => $g->url, $this->store->searchPage($filter, $limit, $offset));
+        $this->assertSame(array_slice($all, 0, 3), $page(new Filter(), 3, 0), 'the first page');
+        $this->assertSame(array_slice($all, 3, 3), $page(new Filter(), 3, 3), 'the second page');
+        $this->assertSame(array_slice($all, 6, 3), $page(new Filter(), 3, 6), 'a short last page');
+        $this->assertSame([], $page(new Filter(), 3, 9), 'past the end');
+        $this->assertSame($all, $page(new Filter(), 100, 0), 'a page bigger than the list');
+        $de = $this->urls(new Filter(language: 'de'));
+        $this->assertSame(array_slice($de, 1, 2), $page(new Filter(language: 'de'), 2, 1), 'a page of a filtered list');
+        $this->assertSame([], $page(new Filter(), 0, 0), 'a limit of nothing');
+    }
+
     public function testFacetsListWhatTheFiltersCanChooseFrom(): void
     {
         $this->setUpStore();

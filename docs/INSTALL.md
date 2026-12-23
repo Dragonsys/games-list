@@ -60,10 +60,13 @@ return [
 
 `db.host` is `localhost` on cPanel, and `db.port` is 3306 unless the server says otherwise. The other settings are all
 optional, and their defaults are in `config/config.php`. They are `db.port`, `rate_limit` (`window` in seconds, 600, and
-`max`, 20), `max_games` (2000), `remove_after_days` (3), `icon_recheck_days` (how often a stored icon is asked about
+`max`, 20), `max_games` (2000), `per_page` (how many games a page of the list holds, 25), `remove_after_days` (3), `icon_recheck_days` (how often a stored icon is asked about
 again, 7), `cron.budget` (25 seconds) and `client_ip_header`. Use `client_ip_header` only behind a proxy that you trust,
 and set it to the server variable that holds the client's address, such as `HTTP_X_FORWARDED_FOR`. Without `cron.key` the
 hourly check cannot be started over HTTP (step 5).
+
+`per_page` must be a whole number from 1 to 500, and anything else counts as 25. Visitors can pick 10, 25, 50 or 100 games
+a page, and your number is added to that choice when it is not one of them.
 
 ## 4. The tables
 

@@ -6,16 +6,21 @@ namespace GamesList\Web;
 
 use GamesList\Data\Filter;
 use GamesList\Data\GameStore;
+use GamesList\Data\Paging;
 use GamesList\Http\Request;
 use GamesList\Http\Response;
 use GamesList\Look\Look;
 use GamesList\Look\Looks;
 use GamesList\Time;
 
-/** The pages that show the list: everything, one engine, one game of an engine, and the JSON feed. */
+/**
+ * The pages that show the list: everything, one engine, one game of an engine, and the JSON feed. The pages show it a page
+ * at a time (`page` and `per_page` in the query); the feed is always the whole list.
+ */
 final class ListController
 {
-    public function __construct(private readonly GameStore $store, private readonly Looks $looks)
+    /** @param int $perPage How many games a page holds unless the visitor chooses another size (see Paging). */
+    public function __construct(private readonly GameStore $store, private readonly Looks $looks, private readonly int $perPage = Paging::DEFAULT_PER_PAGE)
     {
     }
 
@@ -27,7 +32,8 @@ final class ListController
             return null;
         }
         $filter = Filter::fromQuery($request->query, $engine, $game);
-        $games = $this->store->search($filter);
+        $paging = Paging::fromQuery($request->query, $this->perPage)->withTotal($this->store->countMatching($filter));
+        $games = $this->store->searchPage($filter, $paging->perPage, $paging->offset());
         $look = $engine === null ? new Look() : $this->looks->resolve($engine, $game);
 
         $heading = $look->title ?? $this->name($facets, $engine, $game);
@@ -39,11 +45,19 @@ final class ListController
         if ($intro !== null) {
             $body .= '<p class="intro">' . Html::e($intro) . '</p>' . "\n";
         }
-        $body .= FilterBar::render($action, $filter, $facets, $engine === null, $game === null) . "\n";
-        $body .= '<p class="count">' . (count($games) === 1 ? '1 game' : count($games) . ' games') . '</p>' . "\n";
+        // The filters the address does not already hold, which the page links and the page-size form carry along.
+        $carried = $filter->toQuery();
+        if ($engine !== null) {
+            unset($carried['engine']);
+        }
+        if ($game !== null) {
+            unset($carried['game']);
+        }
+        $body .= FilterBar::render($action, $filter, $facets, $engine === null, $game === null, $paging->perPage === $paging->default ? null : $paging->perPage) . "\n";
+        $body .= '<p class="count">' . ($paging->total === 1 ? '1 game' : $paging->total . ' games') . '</p>' . "\n";
         $body .= $games === []
             ? '<p class="empty">No game matches. ' . ($filter->toQuery() === [] ? 'Game admins can <a href="/join">add a game</a>.' : 'Try fewer filters.') . '</p>'
-            : GameTable::render($games, $look->columns);
+            : GameTable::render($games, $look->columns) . "\n" . Pager::render($paging, $action, $carried);
         $body .= "\n" . '<p class="admins">Run a game? <a href="/join">Add it to the list</a> or <a href="/leave">remove it</a>.</p>';
         return Response::html(Layout::page($heading, $body, $look));
     }
