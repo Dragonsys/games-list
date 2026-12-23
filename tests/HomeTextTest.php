@@ -67,6 +67,22 @@ final class HomeTextTest extends TestCase
         $this->assertSame('Pick one.', $hidden->intro, 'the text is kept when it is hidden');
     }
 
+    public function testTheTitleIsShownUnlessTheSwitchIsReallyFalse(): void
+    {
+        $this->assertTrue(Config::load(dirname(__DIR__))->optionalBool('home.show_title') === true, 'config.php shows it');
+        $this->assertTrue((new HomeText())->showTitle, 'and so does a plain HomeText');
+        $this->assertTrue(HomeText::fromConfig(Config::fromArray([]))->showTitle, 'no setting at all');
+        $this->assertTrue(HomeText::fromConfig(Config::fromArray(['home' => ['show_title' => true]]))->showTitle, 'true');
+        $this->assertTrue(!HomeText::fromConfig(Config::fromArray(['home' => ['show_title' => false]]))->showTitle, 'false hides it');
+        foreach ([0, 1, '', 'false', 'no', null, [], ['x'], 0.0] as $notABool) {
+            $text = HomeText::fromConfig(Config::fromArray(['home' => ['show_title' => $notABool]]));
+            $this->assertTrue($text->showTitle, 'shown for ' . var_export($notABool, true));
+        }
+        $hidden = HomeText::fromConfig(Config::fromArray(['home' => ['title' => 'Our Games', 'show_title' => false]]));
+        $this->assertSame('Our Games', $hidden->title, 'the text is kept when it is hidden');
+        $this->assertTrue($hidden->showIntro, 'and the introduction is a switch of its own');
+    }
+
     public function testLengthCountsCharactersNotBytes(): void
     {
         $text = HomeText::fromConfig(Config::fromArray(['home' => ['title' => str_repeat("\u{00E9}", 120)]]));

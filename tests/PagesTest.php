@@ -150,6 +150,48 @@ final class PagesTest extends TestCase
         }
     }
 
+    public function testTheHomeHeadingCanBeHiddenWithoutLosingItsSpace(): void
+    {
+        $this->site = new TestSite($this->listDatabase(), ['home' => ['title' => 'All Our Games', 'show_title' => false]]);
+        $body = $this->site->get('/')->body;
+        $this->assertContains('<h1 class="heading-hidden">All Our Games</h1>', $body, 'the heading stays in the page, marked hidden');
+        $this->assertContains('<title>All Our Games - Dragonsys Games</title>', $body, 'the browser title is unchanged');
+        $this->assertContains('<p class="intro">Running games built', $body, 'the introduction is a switch of its own');
+        $this->assertContains('<h1 class="heading-hidden">All Our Games</h1>', $this->site->get('/', ['language' => 'en'])->body, 'a filtered page too');
+
+        $this->site = new TestSite($this->listDatabase(), ['home' => ['show_title' => true]]);
+        $this->assertContains('<h1>Complete Games List</h1>', $this->site->get('/')->body, 'true shows the heading');
+    }
+
+    public function testOnlyARealFalseHidesTheHomeHeading(): void
+    {
+        foreach ([0, 'false', null, ['x']] as $notABool) {
+            $site = new TestSite($this->listDatabase(), ['home' => ['show_title' => $notABool]]);
+            $body = $site->get('/')->body;
+            $this->assertContains('<h1>Complete Games List</h1>', $body, 'heading shown for ' . var_export($notABool, true));
+            $this->assertNotContains('heading-hidden', $body, 'nothing hidden for ' . var_export($notABool, true));
+        }
+    }
+
+    public function testEngineAndGamePagesIgnoreTheHomeTitleSwitch(): void
+    {
+        $looks = $this->tempTree(['realmforge/look.json' => '{"title":"Realms"}']);
+        $this->site = new TestSite($this->listDatabase(), ['home' => ['show_title' => false]], looksRoot: $looks);
+        $this->site->addGame(['name' => 'Alpha Baronies', 'engine' => ['key' => 'realmforge', 'name' => 'RealmForge', 'version' => '0.5.0']], 'https://alpha.example.org');
+        $this->assertContains('class="heading-hidden"', $this->site->get('/')->body, 'the home page hides it');
+        foreach (['/realmforge', '/realmforge/baronies'] as $path) {
+            $body = $this->site->get($path)->body;
+            $this->assertNotContains('heading-hidden', $body, $path . ' keeps its heading');
+            $this->assertContains('<h1>', $body, $path . ' still has one');
+        }
+    }
+
+    public function testAHiddenHomeHeadingStillNamesTheListOnThePrivacyPage(): void
+    {
+        $this->site = new TestSite($this->listDatabase(), ['home' => ['title' => 'All Our Games', 'show_title' => false]]);
+        $this->assertContains('This page covers the list at games.dragonsys.org, All Our Games: what it collects', $this->site->get('/privacy')->body, 'the configured name');
+    }
+
     public function testAnEmptyHomeIntroIsTheDefaultNotNothing(): void
     {
         foreach (['', '   ', "\n"] as $empty) {

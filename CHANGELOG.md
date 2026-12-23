@@ -2,6 +2,17 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The All Games page's heading can now be hidden with `home.show_title` set to `false` in `config/local.php`, the same
+  way `home.show_intro` hides the introduction. Only a real `false` hides it, the engine and game pages are not
+  affected, and the browser title and the privacy policy still use `home.title`. A hidden heading now keeps its space
+  on every page (this also holds for a look with a logo, or with `"show_title": false`), so the games table stays the
+  same distance below the menu whether or not the heading shows. It is still there for screen readers
+  ([#80](https://github.com/Dragonsys/games-list/issues/80)).
+
 ## [0.5.0] - 2026-12-23
 
 ### Added
@@ -184,6 +195,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
   - The PHP extension `gd` is required. `scripts/install.php` adds the new columns to an existing `games` table, so run
     it after updating, and `scripts/seed_demo.php` gives four demo games placeholder icons.
 
+[Unreleased]: https://github.com/Dragonsys/games-list/compare/v0.5.0...HEAD
 [Unreleased]: https://github.com/Dragonsys/games-list/compare/v0.5.0...HEAD
 [0.5.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.4.0
