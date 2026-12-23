@@ -127,10 +127,11 @@ final class LooksTest extends TestCase
     public function testTheLooksThatShipAreValid(): void
     {
         $looks = new Looks(dirname(__DIR__) . '/looks');
-        // Each look that ships, with the files its folder holds. RealmForge's carries its logo.
+        // Each look that ships, with the files its folder holds. RealmForge's and logd's carry their logos.
         $shipped = [
             'realmforge' => ['logo.webp', 'look.json', 'style.css'],
             'bnt' => ['look.json', 'style.css'],
+            'logd' => ['logo.webp', 'look.json', 'style.css'],
         ];
         foreach ($shipped as $engine => $files) {
             $look = $looks->resolve($engine);

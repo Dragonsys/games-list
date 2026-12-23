@@ -401,7 +401,7 @@ otherwise. A view with no look folder uses the plain look. A `look.json` that is
 an unknown key is left out.
 
 **Trying it.** Run the list locally, as [DEVELOPMENT.md](DEVELOPMENT.md) explains. Set up the database, run
-`php scripts/seed_demo.php` (six demo games: four RealmForge rulesets and two bnt-enhanced games), then start
+`php scripts/seed_demo.php` (seven demo games: four RealmForge rulesets, two bnt-enhanced games and a Legend of the Green Dragon one), then start
 `php -S 127.0.0.1:8080 -t public public/router.php` and open `http://127.0.0.1:8080/realmforge/baronies`. Edit the files
 and reload.
 
