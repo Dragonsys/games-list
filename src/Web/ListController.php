@@ -60,7 +60,7 @@ final class ListController
             ? '<p class="empty">No game matches. ' . ($filter->toQuery() === [] ? 'Game admins can <a href="/join">add a game</a>.' : 'Try fewer filters.') . '</p>'
             : GameTable::render($games, $look->columns) . "\n" . Pager::render($paging, $action, $carried);
         $body .= "\n" . '<p class="admins">Run a game? <a href="/join">Add it to the list</a> or <a href="/leave">remove it</a>.</p>';
-        return Response::html(Layout::page($heading, $body, $look));
+        return Response::html(Layout::page($heading, $body, $look, false, $look->showsTitle()));
     }
 
     /** `/games.json`: the whole list, narrowed by the same filters as the pages. */

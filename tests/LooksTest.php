@@ -196,4 +196,61 @@ final class LooksTest extends TestCase
         $this->assertTrue(str_starts_with((string) $looks->resolve('realmforge', 'baronies')->logo, '/look/realmforge/baronies/logo.webp?v='), 'a game can have one on its own');
         $this->assertSame(null, $looks->resolve('realmforge')->header, 'a logo is not a header picture');
     }
+
+    public function testShowTitleIsReadWhenItIsABoolean(): void
+    {
+        $this->assertSame(true, $this->looks(['realmforge/look.json' => '{"show_title":true}'])->resolve('realmforge')->showTitle, 'true');
+        $this->assertSame(false, $this->looks(['realmforge/look.json' => '{"show_title":false}'])->resolve('realmforge')->showTitle, 'false');
+        $this->assertSame(null, $this->looks(['realmforge/look.json' => '{"title":"RealmForge"}'])->resolve('realmforge')->showTitle, 'not set');
+        $this->assertSame(null, $this->looks([])->resolve('realmforge')->showTitle, 'no look at all');
+        foreach (['"false"', '"true"', '0', '1', 'null', '[]', '{}', '""'] as $invalid) {
+            $look = $this->looks(['realmforge/look.json' => '{"title":"RealmForge","show_title":' . $invalid . '}'])->resolve('realmforge');
+            $this->assertSame(null, $look->showTitle, 'ignored for ' . $invalid);
+            $this->assertSame('RealmForge', $look->title, 'and the rest of the file still counts for ' . $invalid);
+        }
+    }
+
+    public function testAGamesShowTitleWinsOverTheEngines(): void
+    {
+        $looks = $this->looks([
+            'realmforge/look.json' => '{"show_title":false}',
+            'realmforge/baronies/look.json' => '{"show_title":true}',
+            'realmforge/shires/look.json' => '{"title":"Shires"}',
+            'sovereign/look.json' => '{"show_title":true}',
+            'sovereign/stars/look.json' => '{"show_title":"no"}',
+        ]);
+        $this->assertSame(false, $looks->resolve('realmforge')->showTitle, 'the engine\'s own');
+        $this->assertSame(true, $looks->resolve('realmforge', 'baronies')->showTitle, 'the game overrides the engine');
+        $this->assertSame(false, $looks->resolve('realmforge', 'shires')->showTitle, 'a game that says nothing takes the engine\'s');
+        $this->assertSame(true, $looks->resolve('sovereign', 'stars')->showTitle, 'an invalid value in the game leaves the engine\'s');
+    }
+
+    public function testTheHeadingIsHiddenByDefaultOnlyWhenThereIsALogo(): void
+    {
+        $looks = $this->looks([
+            'plain/look.json' => '{"title":"Plain"}',
+            'logo/logo.png' => $this->png(600, 150),
+            'logo/game/look.json' => '{}',
+            'forced/logo.png' => $this->png(600, 150),
+            'forced/look.json' => '{"show_title":true}',
+            'hidden/look.json' => '{"show_title":false}',
+        ]);
+        $this->assertTrue($looks->resolve('plain')->showsTitle(), 'no logo: shown');
+        $this->assertTrue($looks->resolve('nothing')->showsTitle(), 'no look: shown');
+        $this->assertTrue(!$looks->resolve('logo')->showsTitle(), 'a logo: hidden');
+        $this->assertTrue(!$looks->resolve('logo', 'game')->showsTitle(), 'a logo the game takes from its engine: hidden');
+        $this->assertTrue($looks->resolve('forced')->showsTitle(), 'a logo with show_title true: shown');
+        $this->assertTrue(!$looks->resolve('hidden')->showsTitle(), 'no logo with show_title false: hidden');
+    }
+
+    public function testTheShippedLooksHideTheirHeadingsBecauseOfTheirLogos(): void
+    {
+        $looks = new Looks(dirname(__DIR__) . '/looks');
+        foreach (['realmforge', 'bnt', 'logd'] as $engine) {
+            $look = $looks->resolve($engine);
+            $this->assertTrue($look->logo !== null, $engine . ' has a logo');
+            $this->assertSame(null, $look->showTitle, $engine . ' does not set show_title');
+            $this->assertTrue(!$look->showsTitle(), $engine . ' hides its heading');
+        }
+    }
 }
