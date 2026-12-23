@@ -6,6 +6,8 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
 
 ### Added
 
+- The bnt list shows each game's round again, between Pilots and Rules, so you can see when a round started and when it
+  ends without opening the game ([#75](https://github.com/Dragonsys/games-list/issues/75)).
 - The heading and introduction of the All Games page are now settings. `home.title` and `home.intro` in `config/local.php`
   replace "Complete Games List" and the sentence under it, and the privacy policy uses the same title when it names the
   list. An empty, non-text or overlong value keeps the default. Setting `home.show_intro` to `false` leaves the
