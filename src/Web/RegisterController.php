@@ -28,7 +28,7 @@ final class RegisterController
         try {
             [, $result] = $this->intake->fetch($request->ip, $request->field('url') ?? '');
         } catch (RateLimited) {
-            return self::error('Too many requests: this address has asked the list to read too many games for now. Try again in a few minutes.', 429);
+            return self::error('Too many requests from this address just now. Please try again in a few minutes.', 429);
         } catch (ListingProblem $problem) {
             return self::error($problem->getMessage(), 400);
         }
@@ -40,7 +40,7 @@ final class RegisterController
         }
         $saved = $this->intake->save($result->listing);
         if ($saved === Saved::Full) {
-            return self::error('The list is full: it holds as many games as it is set to take.', 503);
+            return self::error('The list is full and cannot take another game right now.', 503);
         }
         return Response::json(['ok' => true, 'status' => $saved === Saved::Added ? 'added' : 'updated', 'name' => $result->listing['name']], $saved === Saved::Added ? 201 : 200);
     }
@@ -54,7 +54,7 @@ final class RegisterController
         try {
             $address = $this->intake->address($request->ip, $request->field('url') ?? '');
         } catch (RateLimited) {
-            return self::error('Too many requests: this address has asked the list to read too many games for now. Try again in a few minutes.', 429);
+            return self::error('Too many requests from this address just now. Please try again in a few minutes.', 429);
         } catch (ListingProblem $problem) {
             return self::error($problem->getMessage(), 400);
         }

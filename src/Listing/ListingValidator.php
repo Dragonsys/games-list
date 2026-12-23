@@ -143,7 +143,7 @@ final class ListingValidator
             throw new ListingProblem("The field \"{$prefix}key\" must be lower case letters, digits and dashes.");
         }
         if ($prefix === 'engine.' && in_array($key, self::RESERVED_KEYS, true)) {
-            throw new ListingProblem("The engine key \"{$key}\" is reserved by the list; pick another.");
+            throw new ListingProblem("The engine key \"{$key}\" is reserved by the list, so please pick another.");
         }
         return $key;
     }
@@ -163,7 +163,7 @@ final class ListingValidator
         $players = $root['players'] === null ? null : $this->count($root['players'], 'players');
         $active = $root['active_players'] === null ? null : $this->count($root['active_players'], 'active_players');
         if ($players !== null && $active !== null && $active > $players) {
-            throw new ListingProblem('The field "active_players" is more than "players".');
+            throw new ListingProblem('The field "active_players" cannot be more than "players".');
         }
         return [$players, $active];
     }

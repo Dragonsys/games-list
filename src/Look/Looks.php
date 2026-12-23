@@ -26,6 +26,8 @@ final class Looks
         'background.jpg' => 'image/jpeg',
         'background.webp' => 'image/webp',
         'icon.png' => 'image/png',
+        'logo.png' => 'image/png',
+        'logo.webp' => 'image/webp',
     ];
 
     private readonly string $root;
@@ -44,7 +46,7 @@ final class Looks
     /** The look for a view: the game's over the engine's, field by field (the stylesheets stack, the engine's first). */
     public function resolve(string $engine, ?string $game = null): Look
     {
-        $title = $intro = $columns = $header = $icon = null;
+        $title = $intro = $columns = $header = $icon = $logo = $logoWidth = $logoHeight = $showTitle = null;
         $styles = [];
         foreach ($game === null ? [null] : [null, $game] as $level) {
             $dir = $this->directory($engine, $level);
@@ -55,14 +57,25 @@ final class Looks
             $title = $data['title'] ?? $title;
             $intro = $data['intro'] ?? $intro;
             $columns = $data['columns'] ?? $columns;
+            $showTitle = $data['show_title'] ?? $showTitle;
             $prefix = '/look/' . $engine . ($level === null ? '' : '/' . $level) . '/';
             if (is_file($dir . '/style.css')) {
                 $styles[] = $prefix . 'style.css?v=' . (int) filemtime($dir . '/style.css');
             }
             $header = $this->picture($dir, 'header', $prefix) ?? $header;
             $icon = is_file($dir . '/icon.png') ? $prefix . 'icon.png?v=' . (int) filemtime($dir . '/icon.png') : $icon;
+            foreach (['png', 'webp'] as $extension) {
+                $file = "{$dir}/logo.{$extension}";
+                if (is_file($file)) {
+                    $logo = "{$prefix}logo.{$extension}?v=" . (int) filemtime($file);
+                    $size = @getimagesize($file); // A file that is not a readable picture just has no size.
+                    $logoWidth = $size === false ? null : $size[0];
+                    $logoHeight = $size === false ? null : $size[1];
+                    break;
+                }
+            }
         }
-        return new Look($title, $intro, $columns, $styles, $header, $icon);
+        return new Look($title, $intro, $columns, $styles, $header, $icon, $logo, $logoWidth, $logoHeight, $showTitle);
     }
 
     /**
@@ -111,7 +124,7 @@ final class Looks
      * What look.json says, for the parts that are valid; a file that is missing, too big, not JSON or not an object
      * gives nothing, and so does a part with the wrong type.
      *
-     * @return array{title?: string, intro?: string, columns?: list<array{key: string, label: string}>}
+     * @return array{title?: string, intro?: string, columns?: list<array{key: string, label: string}>, show_title?: bool}
      */
     private function data(string $dir): array
     {
@@ -131,6 +144,9 @@ final class Looks
         $intro = $json['intro'] ?? null;
         if (is_string($intro) && $intro !== '' && mb_strlen($intro, 'UTF-8') <= 1000) {
             $out['intro'] = $intro;
+        }
+        if (is_bool($json['show_title'] ?? null)) {
+            $out['show_title'] = $json['show_title'];
         }
         $columns = $this->columns($json['columns'] ?? null);
         if ($columns !== []) {

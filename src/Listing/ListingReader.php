@@ -74,7 +74,7 @@ final class ListingReader
             return ReadResult::gone();
         }
         if ($response->status >= 300 && $response->status < 400) {
-            return ReadResult::unreachable("The address answered with a redirect ({$response->status}); the list follows none. The listing must answer at {$address}" . self::PATH . ' itself.');
+            return ReadResult::unreachable("The address answered with a redirect ({$response->status}); the list does not follow redirects. The listing must answer at {$address}" . self::PATH . ' itself.');
         }
         if ($response->status !== 200) {
             return ReadResult::unreachable("The address answered with status {$response->status}, not 200.");

@@ -23,7 +23,7 @@ final class PagesTest extends TestCase
         ], 'https://beta.example.org');
         $this->site->now -= 100 * 86400;   // Gamma has no round: it sorts by when it joined (2026-10-07)
         $this->site->addGame([
-            'name' => 'Gamma Traders', 'engine' => ['key' => 'bnt-enhanced', 'name' => 'bnt-enhanced', 'version' => '2.4.0'], 'game' => null,
+            'name' => 'Gamma Traders', 'engine' => ['key' => 'bnt', 'name' => 'bnt-enhanced', 'version' => '2.4.0'], 'game' => null,
             'round' => null, 'language' => 'en', 'extra' => null,
         ], 'https://gamma.example.org');
         $this->site->now += 100 * 86400;
@@ -103,6 +103,92 @@ final class PagesTest extends TestCase
         $this->assertSame(404, $this->site->get('/privacy/more')->status, 'nothing below it');
     }
 
+    public function testTheHomeHeadingAndIntroComeFromTheSettings(): void
+    {
+        $default = (new TestSite($this->listDatabase()))->get('/')->body;
+        $this->assertContains('<p class="intro">Running games built on the Dragonsys engines. Each entry is read from the game&apos;s own listing about once an hour.</p>', $default, 'the default intro');
+        $this->assertContains('<h1>Complete Games List</h1>', $default, 'the default heading');
+
+        $this->site = new TestSite($this->listDatabase(), ['home' => ['title' => 'All <Our> Games', 'intro' => 'Every game we know of & love.']]);
+        $body = $this->site->get('/')->body;
+        $this->assertContains('<h1>All &lt;Our&gt; Games</h1>', $body, 'the configured heading, escaped');
+        $this->assertContains('<title>All &lt;Our&gt; Games - Dragonsys Games</title>', $body, 'the configured page title');
+        $this->assertContains('<p class="intro">Every game we know of &amp; love.</p>', $body, 'the configured intro, escaped');
+        $this->assertNotContains('Complete Games List', $body, 'nothing of the old heading');
+        $this->assertNotContains('Each entry is read', $body, 'nothing of the old intro');
+        $this->assertContains('<h1>All &lt;Our&gt; Games</h1>', $this->site->get('/', ['language' => 'en'])->body, 'a filtered home page too');
+    }
+
+    public function testABadHomeSettingFallsBackToTheDefaultText(): void
+    {
+        foreach (['', '  ', 5, ['x'], str_repeat('t', 501)] as $bad) {
+            $site = new TestSite($this->listDatabase(), ['home' => ['title' => $bad, 'intro' => $bad]]);
+            $body = $site->get('/')->body;
+            $this->assertContains('<h1>Complete Games List</h1>', $body, 'heading for ' . var_export($bad, true));
+            $this->assertContains('Each entry is read from the game', $body, 'intro for ' . var_export($bad, true));
+        }
+    }
+
+    public function testTheHomeIntroCanBeSwitchedOff(): void
+    {
+        $this->site = new TestSite($this->listDatabase(), ['home' => ['intro' => 'Every game we know of.', 'show_intro' => false]]);
+        $body = $this->site->get('/')->body;
+        $this->assertNotContains('<p class="intro">', $body, 'no introduction');
+        $this->assertNotContains('Every game we know of.', $body, 'not even its text');
+        $this->assertContains('<h1>Complete Games List</h1>', $body, 'the heading stays');
+        $this->assertNotContains('<p class="intro">', $this->site->get('/', ['language' => 'en'])->body, 'a filtered page too');
+
+        $this->site = new TestSite($this->listDatabase(), ['home' => ['show_intro' => true]]);
+        $this->assertContains('<p class="intro">Running games built', $this->site->get('/')->body, 'true shows the default');
+    }
+
+    public function testOnlyARealFalseSwitchesTheHomeIntroOff(): void
+    {
+        foreach ([0, '', 'false', 'no', null, [], ['x']] as $notABool) {
+            $site = new TestSite($this->listDatabase(), ['home' => ['show_intro' => $notABool]]);
+            $this->assertContains('<p class="intro">Running games built', $site->get('/')->body, 'intro shown for ' . var_export($notABool, true));
+        }
+    }
+
+    public function testAnEmptyHomeIntroIsTheDefaultNotNothing(): void
+    {
+        foreach (['', '   ', "\n"] as $empty) {
+            $site = new TestSite($this->listDatabase(), ['home' => ['intro' => $empty]]);
+            $this->assertContains('<p class="intro">Running games built', $site->get('/')->body, 'default for ' . var_export($empty, true));
+        }
+    }
+
+    public function testEnginePagesKeepTheirLooksIntroWhateverTheSwitchSays(): void
+    {
+        $looks = $this->tempTree(['realmforge/look.json' => '{"intro":"Browser empire games."}']);
+        $this->site = new TestSite($this->listDatabase(), ['home' => ['show_intro' => false]], looksRoot: $looks);
+        $this->site->addGame();
+        $this->assertContains('<p class="intro">Browser empire games.</p>', $this->site->get('/realmforge')->body, 'the engine page');
+        $this->assertContains('<p class="intro">Browser empire games.</p>', $this->site->get('/realmforge/baronies')->body, 'the game page');
+        $this->assertNotContains('<p class="intro">', $this->site->get('/')->body, 'while the home page has none');
+    }
+
+    public function testEngineAndGamePagesIgnoreTheHomeSettings(): void
+    {
+        $this->site = new TestSite($this->listDatabase(), ['home' => ['title' => 'All Our Games', 'intro' => 'Every game we know of.']]);
+        $this->site->addGame(['name' => 'Alpha Baronies', 'engine' => ['key' => 'realmforge', 'name' => 'RealmForge', 'version' => '0.5.0']], 'https://alpha.example.org');
+        foreach (['/realmforge', '/realmforge/baronies'] as $path) {
+            $body = $this->site->get($path)->body;
+            $this->assertNotContains('All Our Games', $body, $path . ' keeps its own heading');
+            $this->assertNotContains('Every game we know of.', $body, $path . ' keeps its own intro');
+        }
+    }
+
+    public function testThePrivacyPageNamesTheListByItsConfiguredHeading(): void
+    {
+        $this->site = new TestSite($this->listDatabase());
+        $this->assertContains('This page covers the list at games.dragonsys.org, Complete Games List: what it collects', $this->site->get('/privacy')->body, 'the default name');
+        $this->site = new TestSite($this->listDatabase(), ['home' => ['title' => 'All Our <Games>']]);
+        $body = $this->site->get('/privacy')->body;
+        $this->assertContains('This page covers the list at games.dragonsys.org, All Our &lt;Games&gt;: what it collects', $body, 'the configured name, escaped');
+        $this->assertNotContains('Complete Games List', $body, 'nothing of the old name');
+    }
+
     public function testAnEmptyListSaysSo(): void
     {
         $this->site = new TestSite($this->listDatabase());
@@ -115,10 +201,10 @@ final class PagesTest extends TestCase
     public function testTheListFiltersByEngineGameLanguageAndOpenSignup(): void
     {
         $this->setUpSite();
-        $this->assertNames($this->site->get('/', ['engine' => 'bnt-enhanced']), ['Gamma Traders'], 'engine');
+        $this->assertNames($this->site->get('/', ['engine' => 'bnt']), ['Gamma Traders'], 'engine');
         $this->assertNames($this->site->get('/', ['game' => 'sovereign']), ['Beta Stars'], 'game');
         $this->assertNames($this->site->get('/', ['engine' => 'realmforge', 'game' => 'sovereign']), ['Beta Stars'], 'engine and game');
-        $this->assertNames($this->site->get('/', ['engine' => 'bnt-enhanced', 'game' => 'sovereign']), [], 'a game of another engine');
+        $this->assertNames($this->site->get('/', ['engine' => 'bnt', 'game' => 'sovereign']), [], 'a game of another engine');
         $this->assertNames($this->site->get('/', ['language' => 'de']), ['Beta Stars'], 'language by its first part');
         $this->assertNames($this->site->get('/', ['language' => 'DE-at']), ['Beta Stars'], 'any case, any region');
         $this->assertNames($this->site->get('/', ['language' => 'en']), ['Alpha Baronies', 'Gamma Traders'], 'english');
@@ -163,10 +249,10 @@ final class PagesTest extends TestCase
         $this->assertContains('<th scope="col" class="col-players">Empires</th>', $response->body, 'its look labels the players');
         $this->assertContains('<form class="filters" method="get" action="/realmforge">', $response->body, 'the form stays in the view');
         $this->assertNotContains('name="engine"', $response->body, 'no engine choice inside an engine');
-        $this->assertNames($this->site->get('/realmforge', ['engine' => 'bnt-enhanced']), ['Alpha Baronies', 'Delta Shires', 'Beta Stars'], 'the view wins over a query');
+        $this->assertNames($this->site->get('/realmforge', ['engine' => 'bnt']), ['Alpha Baronies', 'Delta Shires', 'Beta Stars'], 'the view wins over a query');
         $this->assertNames($this->site->get('/realmforge', ['language' => 'fr']), ['Delta Shires'], 'filters work inside a view');
         $this->assertNames($this->site->get('/realmforge/'), ['Alpha Baronies', 'Delta Shires', 'Beta Stars'], 'a closing slash');
-        $bnt = $this->site->get('/bnt-enhanced');
+        $bnt = $this->site->get('/bnt');
         $this->assertNames($bnt, ['Gamma Traders'], 'another engine');
         $this->assertContains('<title>bnt-enhanced games - Dragonsys Games</title>', $bnt->body, 'its own look');
         $this->assertContains('<th scope="col" class="col-players">Pilots</th>', $bnt->body, 'its own labels');
@@ -182,7 +268,7 @@ final class PagesTest extends TestCase
         $this->assertNotContains('/look/realmforge/sovereign/', $response->body, 'no look folder of its own');
         $this->assertContains('href="/look/realmforge/style.css?v=', $response->body, 'falls back to the engine\'s look');
         $this->assertNotContains('name="game"', $response->body, 'no game choice inside a game');
-        $this->assertSame(404, $this->site->get('/bnt-enhanced/sovereign')->status, 'a game of another engine');
+        $this->assertSame(404, $this->site->get('/bnt/sovereign')->status, 'a game of another engine');
     }
 
     public function testViewsOfThingsThatDoNotExistAre404(): void
@@ -267,7 +353,7 @@ final class PagesTest extends TestCase
     {
         $this->setUpSite();
         $names = fn(Response $r): array => array_map(static fn(array $game): mixed => $game['name'], $this->feedGames($r));
-        $this->assertSame(['Gamma Traders'], $names($this->site->get('/games.json', ['engine' => 'bnt-enhanced'])), 'engine');
+        $this->assertSame(['Gamma Traders'], $names($this->site->get('/games.json', ['engine' => 'bnt'])), 'engine');
         $this->assertSame(['Beta Stars'], $names($this->site->get('/games.json', ['game' => 'sovereign', 'engine' => 'realmforge'])), 'game');
         $this->assertSame(['Beta Stars'], $names($this->site->get('/games.json', ['language' => 'de'])), 'language');
         $this->assertSame(['Alpha Baronies', 'Delta Shires', 'Gamma Traders'], $names($this->site->get('/games.json', ['open' => '1'])), 'open');

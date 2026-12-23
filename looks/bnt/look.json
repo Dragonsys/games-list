@@ -6,6 +6,7 @@
     { "key": "description", "label": "About" },
     { "key": "signup", "label": "Sign-up" },
     { "key": "players", "label": "Pilots" },
+    { "key": "round", "label": "Round" },
     { "key": "extra", "label": "Rules" },
     { "key": "language", "label": "Language" },
     { "key": "checked", "label": "Last checked" }

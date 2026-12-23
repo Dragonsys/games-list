@@ -8,6 +8,7 @@ use Closure;
 use GamesList\Checker;
 use GamesList\Config;
 use GamesList\Data\GameStore;
+use GamesList\Data\Paging;
 use GamesList\Data\RateLimiter;
 use GamesList\Http\Request;
 use GamesList\Http\Response;
@@ -25,7 +26,7 @@ use GamesList\Look\Looks;
  *   /                        the whole list              /games.json         the list as JSON
  *   /<engine>                one engine's view           /join, /leave       the admin's pages
  *   /<engine>/<game>         one game's view             /look/...          files of looks
- *   /icon/<32 hex>.png       a game's stored icon        /games.json         the list as JSON
+ *   /icon/<32 hex>.png       a game's stored icon
  *   POST /cron/check         the hourly check, by curl   /assets/...         the plain look (public/assets)
  *   POST /register           a game puts itself on the list; POST /unregister takes it off (JSON, no cookie, no token)
  *   /privacy                 the privacy policy
@@ -53,7 +54,7 @@ final class App
         private readonly Closure $clock,
         private readonly Config $config,
     ) {
-        $this->lists = new ListController($store, $looks);
+        $this->lists = new ListController($store, $looks, Paging::defaultFrom($config->optionalInt('per_page')), HomeText::fromConfig($config));
         $intake = new Intake($store, $reader, $icons, $limiter, $clock, $config->int('max_games'));
         $this->joins = new JoinController($intake, $looks, $clock);
         $this->registrations = new RegisterController($intake);

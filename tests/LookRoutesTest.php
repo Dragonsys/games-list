@@ -63,4 +63,75 @@ final class LookRoutesTest extends TestCase
         $this->assertTrue(strpos($body, '/assets/default.css') < strpos($body, '/look/realmforge/style.css'), 'the plain look loads first');
         $this->assertNotContains('background.webp', $body, 'a background is only used from a stylesheet');
     }
+    public function testALogoHidesTheHeadingFromTheEyeButNotFromScreenReaders(): void
+    {
+        $header = pack('NNCCCCC', 600, 150, 8, 6, 0, 0, 0);
+        $png = "\x89PNG\r\n\x1a\n" . pack('N', 13) . 'IHDR' . $header . pack('N', crc32('IHDR' . $header));
+        $site = new TestSite($this->listDatabase(), looksRoot: $this->tempTree([
+            'realmforge/look.json' => '{"title":"Realms"}',
+            'realmforge/logo.png' => $png,
+            'realmforge/icon.png' => $png,
+            'realmforge/baronies/look.json' => '{"title":"Baronies","show_title":true}',
+            'realmforge/shires/look.json' => '{"title":"Shires"}',
+            'sovereign/look.json' => '{"title":"Sovereign"}',
+            'sovereign/stars/look.json' => '{"show_title":false}',
+        ]));
+        $site->addGame();
+        $engine = $site->get('/realmforge')->body;
+        $this->assertContains('<h1 class="visually-hidden">Realms</h1>', $engine, 'the heading stays, hidden, with no icon in it');
+        $this->assertContains('<title>Realms - Dragonsys Games</title>', $engine, 'the page title is unchanged');
+        $this->assertNotContains('look-icon', $engine, 'the icon goes with the hidden heading');
+        $shires = $site->get('/realmforge/shires')->body;
+        $this->assertContains('<h1 class="visually-hidden">Shires</h1>', $shires, 'a game takes the engine\'s logo, so its heading is hidden too');
+        $baronies = $site->get('/realmforge/baronies')->body;
+        $this->assertContains('<h1><img class="look-icon"', $baronies, 'show_title true shows it, with the icon');
+        $this->assertContains('Baronies</h1>', $baronies, 'and the heading');
+        $this->assertNotContains('visually-hidden', $baronies, 'nothing hidden');
+        $this->assertContains('<title>Baronies - Dragonsys Games</title>', $baronies, 'the page title');
+        $this->assertContains('<h1>Sovereign</h1>', $site->get('/sovereign')->body, 'no logo: shown');
+    }
+
+    public function testShowTitleFalseHidesAHeadingWithoutALogo(): void
+    {
+        $site = new TestSite($this->listDatabase(), looksRoot: $this->tempTree([
+            'realmforge/look.json' => '{"title":"Realms","show_title":false}',
+        ]));
+        $site->addGame();
+        $this->assertContains('<h1 class="visually-hidden">Realms</h1>', $site->get('/realmforge')->body, 'hidden on request');
+        $this->assertContains('<title>Realms - Dragonsys Games</title>', $site->get('/realmforge')->body, 'the page title stays');
+        $this->assertContains('<h1>Complete Games List</h1>', $site->get('/')->body, 'the list\'s own page is not a look');
+    }
+
+    public function testOtherPagesKeepTheirHeadingWhateverTheLookSays(): void
+    {
+        $site = new TestSite($this->listDatabase(), looksRoot: $this->tempTree([
+            'realmforge/look.json' => '{"show_title":false}',
+            'realmforge/logo.webp' => 'x',
+        ]));
+        $this->assertContains('<h1>Add a game</h1>', $site->get('/join')->body, 'the join form');
+        $this->assertContains('<h1>Not found</h1>', $site->get('/nothing-here')->body, 'a missing page');
+        $this->assertContains('<h1>Privacy policy</h1>', $site->get('/privacy')->body, 'the privacy policy');
+    }
+
+    public function testALooksLogoTakesThePlaceOfTheSitesLogo(): void
+    {
+        $header = pack('NNCCCCC', 600, 150, 8, 6, 0, 0, 0);
+        $png = "\x89PNG\r\n\x1a\n" . pack('N', 13) . 'IHDR' . $header . pack('N', crc32('IHDR' . $header));
+        $site = new TestSite($this->listDatabase(), looksRoot: $this->tempTree([
+            'realmforge/look.json' => '{"title":"Realms"}',
+            'realmforge/logo.png' => $png,
+            'realmforge/baronies/look.json' => '{"title":"Baronies"}',
+            'realmforge/baronies/logo.webp' => 'not readable as a picture',
+        ]));
+        $site->addGame();
+        $engine = $site->get('/realmforge')->body;
+        $this->assertTrue(preg_match('~<p class="site-name"><a href="/" aria-label="Dragonsys Games"><img class="site-logo look-logo" src="/look/realmforge/logo\.png\?v=\d+" width="600" height="150" alt=""></a></p>~', $engine) === 1, 'the look\'s logo in the site-name link, named by the link');
+        $this->assertNotContains('/assets/logo.webp', $engine, 'in place of the site\'s logo');
+        $game = $site->get('/realmforge/baronies')->body;
+        $this->assertTrue(preg_match('~<a href="/" aria-label="Dragonsys Games"><img class="site-logo look-logo" src="/look/realmforge/baronies/logo\.webp\?v=\d+" alt=""></a>~', $game) === 1, 'a game\'s own logo, with no size when it cannot be read');
+        $this->assertNotContains('/assets/logo.webp', $game, 'the site\'s logo is gone here too');
+        $home = $site->get('/')->body;
+        $this->assertContains('<a href="/"><img class="site-logo" src="/assets/logo.webp" srcset="/assets/logo.webp 1200w, /assets/logo-2x.webp 2000w" sizes="(min-width: 40rem) 24rem, 75vw" width="1200" height="400" alt="Dragonsys Games"></a>', $home, 'the list\'s own page keeps the Dragonsys Games logo');
+        $this->assertNotContains('look-logo', $home, 'and no look logo');
+    }
 }

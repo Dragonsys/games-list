@@ -12,6 +12,10 @@ declare(strict_types=1);
  * to storage/icons like real ones.
  *
  *   php scripts/seed_demo.php
+ *   php scripts/seed_demo.php --many
+ *
+ * With `--many` it adds 60 more plain games with made-up names, enough to fill three pages at the default page size and
+ * to try the paging links. Running it again replaces them.
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -108,7 +112,7 @@ $demo = [
         'listing' => [
             'url' => 'https://blitz.demo.example', 'name' => 'Blitz Traders',
             'description' => 'Space trading with the fast rules: everything is faster, and the galaxy resets every week.',
-            'language' => 'en', 'engine' => ['key' => 'bnt-enhanced', 'name' => 'bnt-enhanced', 'version' => '2.4.0'],
+            'language' => 'en', 'engine' => ['key' => 'bnt', 'name' => 'bnt-enhanced', 'version' => '2.4.0'],
             'signup_open' => true, 'players' => null, 'active_players' => 9,
             'updated_at' => $iso(-20 * $day), 'extra' => ['Reset' => 'Weekly, Sunday 00:00 UTC'],
         ],
@@ -128,9 +132,19 @@ $demo = [
     ],
     [
         'listing' => [
+            'url' => 'https://greendragon.demo.example', 'name' => 'The Green Dragon Inn',
+            'description' => 'A friendly fantasy realm: fight in the forest, train with your master and face the dragon.',
+            'language' => 'en', 'engine' => ['key' => 'logd', 'name' => 'Legend of the Green Dragon', 'version' => '1.9.0'],
+            'signup_open' => true, 'players' => 48, 'active_players' => 11,
+            'updated_at' => $iso(-15 * $day), 'extra' => ['Game days a day' => '6', 'Forest fights a day' => '10'],
+        ],
+        'failedFor' => null,
+    ],
+    [
+        'listing' => [
             'url' => 'https://xss.demo.example', 'name' => 'Escaping <b>check</b> & "quotes"',
             'description' => 'Plain text only: <script>alert(1)</script> is shown as text, never run.',
-            'language' => 'en', 'engine' => ['key' => 'bnt-enhanced', 'name' => 'bnt-enhanced', 'version' => '2.4.0'],
+            'language' => 'en', 'engine' => ['key' => 'bnt', 'name' => 'bnt-enhanced', 'version' => '2.4.0'],
             'signup_open' => false, 'players' => 0, 'active_players' => 0,
             'updated_at' => $iso(-30 * $day), 'extra' => ['<i>Fact</i>' => '<img src=x onerror=alert(1)>'],
         ],
@@ -156,4 +170,40 @@ foreach ($demo as $entry) {
         $store->markFailure($url, 'The game did not answer within 10 seconds.', $now - $entry['failedFor']);
     }
 }
-echo count($demo), " demo games are in the list.\n";
+$total = count($demo);
+
+/** @var list<string> $arguments */
+$arguments = $_SERVER['argv'] ?? [];
+if (in_array('--many', $arguments, true)) {
+    $adjectives = ['Amber', 'Briar', 'Cinder', 'Dusk', 'Ember', 'Frost', 'Gale', 'Hollow', 'Iron', 'Juniper'];
+    $places = ['Reach', 'Crossing', 'March', 'Vale', 'Harbour', 'Spire'];
+    $games = [
+        ['baronies', 'Ashen Baronies'], ['sovereign', 'Sovereign Stars'], ['shires', 'Shires of Arcady'], ['glassfalcon', 'The Glass Falcon'],
+    ];
+    $languages = ['en', 'en', 'de', 'fr', 'es', 'en-GB'];
+    for ($i = 0; $i < 60; $i++) {
+        $url = sprintf('https://many-%02d.demo.example', $i + 1);
+        $name = $adjectives[$i % count($adjectives)] . ' ' . $places[intdiv($i, count($adjectives)) % count($places)];
+        $players = 10 + ($i * 7) % 90;
+        $listing = [
+            'url' => $url, 'name' => $name,
+            'description' => 'A demo game to fill the list, so the page links have something to show.',
+            'language' => $languages[$i % count($languages)], 'signup_open' => $i % 3 !== 0,
+            'players' => $players, 'active_players' => min($players, ($i * 5) % 40),
+            'updated_at' => $iso(-($i % 9) * $day),
+        ];
+        if ($i % 4 === 3) {
+            // Every fourth game is another engine's, with no game of its own.
+            $listing['engine'] = ['key' => 'bnt', 'name' => 'bnt-enhanced', 'version' => '2.4.0'];
+        } else {
+            [$key, $title] = $games[$i % count($games)];
+            $listing['engine'] = ['key' => 'realmforge', 'name' => 'RealmForge', 'version' => '0.5.0'];
+            $listing['game'] = ['key' => $key, 'name' => $title, 'family' => 'empire'];
+            $listing['round'] = ['name' => 'Round ' . (1 + $i % 5), 'starts_at' => $iso(-$i * $day), 'ends_at' => $iso((30 - $i % 30) * $day)];
+        }
+        $store->delete($url);
+        $store->save($validator->validate(['format' => 1] + $listing, $url), $now - 3600 - $i * 60);
+    }
+    $total += 60;
+}
+echo $total, " demo games are in the list.\n";

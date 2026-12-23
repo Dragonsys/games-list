@@ -1,11 +1,12 @@
 # Development
 
-- **Stack:** PHP 8.5+ with `declare(strict_types=1)`, MariaDB 10.11+ (what the site's server runs; the SQL is plain
-  MySQL-compatible, but MySQL is not tested), no framework and no third-party
-  runtime dependencies. Needs the PHP extensions `pdo_mysql`, `mbstring`, `curl` and `gd`. Only versions still maintained
-  upstream are supported (https://endoflife.date).
-- **Branches:** work on `dev`; branch from it, one commit per task, and open a pull request back into `dev`. Only
-  releases go to `main`. Versions follow Semantic Versioning 2.0.0 (`src/Version.php`).
+The list is written in PHP 8.5+ with `declare(strict_types=1)`, with no framework and no third-party runtime
+dependencies. It needs the PHP extensions `pdo_mysql`, `mbstring`, `curl` and `gd`, and MariaDB 10.11+, which is what the
+site's server runs. The SQL is plain MySQL-compatible, but MySQL is not tested. Only versions that are still maintained
+upstream are supported (https://endoflife.date).
+
+Work happens on `dev`. Branch from it, keep to one commit per task, and open a pull request back into `dev`; only
+releases go to `main`. Versions follow Semantic Versioning 2.0.0 (`src/Version.php`).
 
 ## Layout
 
@@ -18,10 +19,10 @@
 | `src/Net/` | Reading a game: `AddressGuard` (which addresses are allowed, DNS check), `Transport` and `CurlTransport` (the request, https only and pinned to the checked address; a size limit and request headers for each read; it uses the older curl protocol options when libcurl is older than 7.85), `HttpResponse` (the status, headers and body that come back, including the ETag and Last-Modified), `BodyBuffer` (the size limit). |
 | `src/Icon/` | A game's icon: `Icons` (when to fetch, the conditional weekly recheck, failures kept in the row), `IconImage` (GD: any PNG, JPEG, GIF, WebP, BMP or ICO becomes a fresh 64x64 PNG), `IconStore` (`storage/icons/<32 hex>.png`, written atomically), `IconState` (the row's icon columns), `IconProblem` (why an icon was refused). |
 | `src/Listing/` | `ListingReader` (fetch, status, type, size, JSON) and `ListingValidator` (every field and limit of format 1); `ReadResult`, `Outcome` and `ListingProblem` carry the result. |
-| `src/Data/` | `GameStore` (the `games` table), `StoredGame` (a stored game) and `Row` (typed values out of a database row), `Filter`, `RateLimiter` (the `rate_limits` table). |
+| `src/Data/` | `GameStore` (the `games` table), `StoredGame` (a stored game) and `Row` (typed values out of a database row), `Filter`, `Paging` (the page and page size a visitor asks for, and the numbers worked out from them), `RateLimiter` (the `rate_limits` table). |
 | `src/Checker.php` | The hourly check: oldest read first, a time budget, one transaction per game, one run at a time. |
-| `src/Look/` | `Looks` finds a view's look and its files, with fallback and safe paths; `Look` is the result. |
-| `src/Web/` | `App` (routes, security headers, the cron trigger, and `/icon/<32 hex>.png`), `ListController`, `JoinController` and `RegisterController` (both put what they share in `Intake`: the rate limit, reading a game, saving it with its icon, taking it off), `Layout`, `PrivacyPage` (the privacy policy at `/privacy`; its numbers come from the configuration), `GameTable`, `FilterBar`, `Csrf`, `Html`, `Saved`, `RateLimited`. |
+| `src/Look/` | `Looks` finds a view's look and its files (including its logo), with fallback and safe paths; `Look` is the result. |
+| `src/Web/` | `App` (routes, security headers, the cron trigger, and `/icon/<32 hex>.png`), `ListController`, `JoinController` and `RegisterController` (both put what they share in `Intake`: the rate limit, reading a game, saving it with its icon, taking it off), `Layout`, `HomeText` (the All Games page's heading and introduction, from the `home` settings), `PrivacyPage` (the privacy policy at `/privacy`; its numbers come from the configuration), `GameTable`, `FilterBar`, `Pager` (the page links and page-size form under the table), `Csrf`, `Html`, `Saved`, `RateLimited`. |
 | `looks/` | The looks, see [LOOKS.md](LOOKS.md). Served only through `/look/...`. |
 | `config/` | `config.php` (defaults, committed) and `local.php` (this site's settings, never committed). |
 | `database/schema.sql` | The tables. `scripts/install.php` runs it. |
@@ -30,8 +31,8 @@
 
 ## Running it locally
 
-You need PHP 8.5+ with `pdo_mysql`, `mbstring`, `curl` and `gd`, and a MariaDB or MySQL server. For example, with the test
-server that listens on 127.0.0.1:3320 (user `root`, no password), put this in `config/local.php`:
+You need PHP 8.5+ with `pdo_mysql`, `mbstring`, `curl` and `gd`, and a MariaDB or MySQL server. With the test server that
+listens on 127.0.0.1:3320 (user `root`, no password), for example, put this in `config/local.php`:
 
 ```php
 <?php
@@ -42,23 +43,24 @@ Then:
 
 ```sh
 php scripts/install.php --create      # creates the database (if the user may) and the tables
-php scripts/seed_demo.php             # six demo games: four RealmForge rulesets, a bnt-enhanced game with no
-                                      # "game", one not answering, hidden and single counts, several languages, escaping checks
+php scripts/seed_demo.php             # seven demo games: four RealmForge rulesets, two bnt-enhanced games and a logd game;
+                                      # one not answering, hidden and single counts, several languages, escaping checks
+php scripts/seed_demo.php --many      # the same, plus 60 plain games, so there are three pages to move between
 php -S 127.0.0.1:8080 -t public public/router.php
 ```
 
-and open http://127.0.0.1:8080. The reader stays strict (https only, real public hosts), so the demo games are put
-straight into the database: nothing answers at their addresses, and the hourly check would remove them. To try joining
-a game for real, point `/join?url=` at a real game that publishes a listing. On plain `http://` the form's cookie has no
-`Secure` flag, so the join form works locally.
+and open http://127.0.0.1:8080. The reader stays strict (https only, real public hosts), so the demo games go straight
+into the database. Nothing answers at their addresses, and the hourly check would remove them. To try joining a game for
+real, point `/join?url=` at a real game that publishes a listing. On plain `http://` the form's cookie has no `Secure`
+flag, so the join form works locally.
 
 ## Tests
 
-`php tests/run.php` runs every `tests/*Test.php` (`php tests/run.php PagesTest` runs one class). Database tests need
-`GL_TEST_DB_HOST`, `GL_TEST_DB_PORT`, `GL_TEST_DB_USER` and `GL_TEST_DB_PASS`; without them they are skipped (CI treats a
-skipped test as a failure). They use their own database, `gameslist_test` (or `GL_TEST_DB_NAME`), which they create and
-empty; the user needs the right to create it. No test makes a real network request: a fake transport and a fake DNS stand
-in, and the check job takes its clock from the caller.
+`php tests/run.php` runs every `tests/*Test.php`, and `php tests/run.php PagesTest` runs one class. The database tests
+need `GL_TEST_DB_HOST`, `GL_TEST_DB_PORT`, `GL_TEST_DB_USER` and `GL_TEST_DB_PASS`. Without them they are skipped, and CI
+treats a skipped test as a failure. They use their own database, `gameslist_test` (or `GL_TEST_DB_NAME`), which they
+create and empty, so the user needs the right to create it. No test makes a real network request, since a fake transport
+and a fake DNS stand in, and the check job takes its clock from the caller.
 
 In WSL, against the test server on port 3320:
 
@@ -66,66 +68,86 @@ In WSL, against the test server on port 3320:
 GL_TEST_DB_HOST=127.0.0.1 GL_TEST_DB_PORT=3320 GL_TEST_DB_USER=root GL_TEST_DB_PASS= php tests/run.php
 ```
 
-**Static analysis:** `phpstan analyse` (level max, `phpstan.neon.dist`).
+For static analysis, run `phpstan analyse` (level max, `phpstan.neon.dist`).
 
 ## Continuous integration
 
-[.github/workflows/check.yml](../.github/workflows/check.yml) runs on every push to `main` and `dev`, every pull
-request and manual runs: PHP and JSON syntax, PHPStan and the tests on what the site's server runs (PHP 8.5 and
-MariaDB 10.11), the `.htaccess` rules on a real Apache
-(the "Apache rules" job, `tests/apache_rules.sh`, which needs `apache2` and `sudo`, so it runs only in CI; it checks that
-only `games.dragonsys.org` is answered, and that the app's own folders and files are refused), and a SonarQube Cloud scan (organization `dragonsys`, project
-`Dragonsys_games-list`, Automatic Analysis off). The scan is skipped with a notice while the `SONAR_TOKEN` secret is
-missing.
+[.github/workflows/check.yml](../.github/workflows/check.yml) runs on every push to `main` and `dev`, on every pull
+request and on manual runs. It checks PHP and JSON syntax, and it runs PHPStan and the tests on what the site's server
+runs (PHP 8.5 and MariaDB 10.11). The "Apache rules" job (`tests/apache_rules.sh`) checks the `.htaccess` rules on a
+real Apache, and confirms that only `games.dragonsys.org` is answered and that the app's own folders and files are
+refused; it needs `apache2` and `sudo`, so it runs only in CI. The last step is a SonarQube Cloud scan (organization
+`dragonsys`, project `Dragonsys_games-list`, Automatic Analysis off), which is skipped with a notice while the
+`SONAR_TOKEN` secret is missing.
 
 Releases deploy themselves to the cPanel server: see [DEPLOY.md](DEPLOY.md).
 
 ## Decisions worth knowing
 
-- **Icons are fetched once and shown from the list's own copy.** Loading a game's icon in a visitor's browser would tell
-  every visitor's address to every listed game's host, so the list downloads it itself: when a game joins, when the
-  `icon` address in its listing changes (or the stored file is missing), and about once a week (`icon_recheck_days`) as a
-  conditional request with the stored `ETag` and `Last-Modified` (304 keeps the file, 200 replaces it). A failed fetch
-  retries a day later and never blocks a join or a check; the reason is in the game's row (`icon_error`).
+- **Icons are fetched once and shown from the list's own copy.** If a visitor's browser loaded a game's icon, it would
+  tell every listed game's host the visitor's address, so the list downloads the icon itself. It does so when a game
+  joins, when the `icon` address in its listing changes (or the stored file is missing), and about once a week
+  (`icon_recheck_days`) as a conditional request with the stored `ETag` and `Last-Modified`: a 304 keeps the file and a
+  200 replaces it. A failed fetch is retried a day later and never blocks a join or a check, and the reason is kept in
+  the game's row (`icon_error`).
   - **The fetch** is guarded like a listing read (https, port 443, the game's own host, a public address that is checked
-    and pinned, no redirect, 10 seconds) but allows 64 KB.
-  - **The picture** is opened with GD and written again as a fresh 64x64 PNG with its transparency (a picture that is not
-    square is centred); nothing of the original is kept. The header is read first, and anything over 1024x1024 pixels is
-    refused before it is decoded, so a small file cannot expand into a huge picture. PNG, JPEG, GIF, WebP and BMP are read
-    (whatever the server's GD reads). An ICO is read too: GD cannot, so the list reads the directory itself and takes the
-    largest entry that is PNG-encoded or an uncompressed 1, 4, 8, 24 or 32-bit bitmap; a compressed bitmap is refused.
-    SVG and anything that is not a picture are refused.
-  - **The file** is `storage/icons/<first 32 hex of the SHA-256 of the game's address>.png`, written to a temporary file and
-    renamed, and deleted when the game is removed (404, the failure period, or `/leave`).
-  - **Showing it:** `/icon/<32 hex>.png?v=<first 8 of the file's hash>` serves it (a strict name check, `image/png`, cached
-    for a year as immutable since the address changes with the picture). The table puts it, 24x24 with no alt text,
-    before the game's name. The pages still load pictures from the list only (`img-src 'self'`). The feed keeps the game's
-    `icon` address and adds `icon_local`, the list's own path.
-- **No script anywhere**, and no inline style: the content security policy allows only the list's own stylesheets.
+    and pinned, no redirect, 10 seconds), except that it allows 64 KB.
+  - **The picture** is opened with GD and written again as a fresh 64x64 PNG with its transparency, centred if it is not
+    square, and nothing of the original is kept. The header is read first, and anything over 1024x1024 pixels is refused
+    before it is decoded, so a small file cannot expand into a huge picture. PNG, JPEG, GIF, WebP and BMP are read
+    (whatever the server's GD reads). GD cannot read an ICO, so the list reads its directory itself and takes the largest
+    entry that is PNG-encoded or an uncompressed 1, 4, 8, 24 or 32-bit bitmap, and a compressed bitmap is refused. SVG and
+    anything that is not a picture are refused.
+  - **The file** is `storage/icons/<first 32 hex of the SHA-256 of the game's address>.png`. It is written to a temporary
+    file and renamed, and deleted when the game is removed (404, the failure period, or `/leave`).
+  - **Showing it:** `/icon/<32 hex>.png?v=<first 8 of the file's hash>` serves the file after a strict name check, as
+    `image/png`, cached for a year as immutable because the address changes with the picture. The table puts it before
+    the game's name, 24x24 with no alt text. The pages still load pictures from the list only (`img-src 'self'`). The
+    feed keeps the game's `icon` address and adds `icon_local`, the list's own path.
+- **No script anywhere, and no inline style.** The content security policy allows only the list's own stylesheets.
 - **No cookie** except the join form's token (`gl_csrf`, set only on the page that shows the form, `HttpOnly`,
   `SameSite=Strict`, path `/join`). No session is started. `/register` and `/unregister` never set a cookie and need no
-  token: a server calls them, and everything they store comes from the listing the list reads itself. The privacy policy
-  at `/privacy`, linked from the footer, says this for visitors; change it when what the list stores changes.
-- **Rate limit:** each client address (an IPv6 address counts by its /64) may start 20 reads in 10 minutes from the join, leave,
-  register and unregister calls (one use for each call, whatever its answer), and a wrong cron key counts too. A client past its limit gets 429 and no outgoing request is made. The settings
-  are `rate_limit.window` and `rate_limit.max`. Counts older than twice the window are deleted by the hourly check
-  (`scripts/check_games.php` and `POST /cron/check`).
-- **Engine keys** that match a top-level path of the list or a folder of the app (`join`, `leave`, `register`, `unregister`, `privacy`, `look`, `looks`,
-  `assets`, `cron`, `icon`, `public`, `src`, `config`, `scripts`, `database`, `storage`, `tests`, `docs`) are refused, since the
-  engine could not have a page.
-- **Limits the protocol does not state:** an address of at most 255 characters; counts up to 1,000,000,000; a language
-  tag of at most 35 characters; control characters and text-direction overrides are refused in every text field (the
-  description may keep its line breaks and tabs); at most `max_games` (2000) listed games.
-- **The feed** (`/games.json`) is `{"format": 1, "games": [...]}`; each entry is the stored listing plus `checked_at` and
-  `answering`.
+  token, because a server calls them and everything they store comes from the listing the list reads itself. The privacy
+  policy at `/privacy`, linked from the footer, tells visitors this, so change it whenever what the list stores changes.
+- **Rate limit.** Each client address (an IPv6 address counts by its /64) may start 20 reads in 10 minutes from the join,
+  leave, register and unregister calls, which use up one read each whatever the answer, and a wrong cron key counts too.
+  A client past its limit gets 429 and no outgoing request is made. The settings are `rate_limit.window` and
+  `rate_limit.max`, and the hourly check (`scripts/check_games.php` and `POST /cron/check`) deletes counts older than
+  twice the window.
+- **Engine keys** that match a top-level path of the list or a folder of the app are refused, since such an engine could
+  not have a page. These are `join`, `leave`, `register`, `unregister`, `privacy`, `look`, `looks`, `assets`, `cron`,
+  `icon`, `public`, `src`, `config`, `scripts`, `database`, `storage`, `tests` and `docs`.
+- **Limits in the code.** An address may have at most 255 characters, counts go up to 1,000,000,000, and a
+  language tag may have at most 35 characters. Control characters and text-direction overrides are refused in every text
+  field (the description may keep its line breaks and tabs), and at most `max_games` (2000) games can be listed.
+- **The feed** (`/games.json`) is `{"format": 1, "games": [...]}`, and each entry is the stored listing plus
+  `checked_at` and `answering` (and `icon_local` when the list holds the game's icon). It is always the whole list, so
+  it ignores `page` and `per_page`.
+- **The All Games page's text.** `home.title` (1 to 120 characters) and `home.intro` (1 to 500) replace "Complete Games
+  List" and the sentence under it; a value that is empty, not text or too long counts as the default. `home.show_intro`
+  hides the introduction only when it is a real `false`. The title is also the page's title in the browser and the name
+  the privacy policy uses for the list. Engine and game pages are not touched: they take theirs from their look.
+- **Paging.** The list pages (the home page, an engine and a game) show one page of the filtered list, newest round
+  first. `GameStore::countMatching()` counts the games and `GameStore::searchPage()` reads one page with `LIMIT` and
+  `OFFSET`, both bound as integers, so the whole list is never loaded to be cut up in PHP. The query takes `page` (from
+  1) and `per_page`. `per_page` must be one of 10, 25, 50 or 100, or the configured default (`per_page`, 25 unless it
+  says otherwise) when that is another number; any other value means the default. A `page` that is missing, not a whole
+  number or below 1 is page 1, and one past the end shows the last page, so there is no error page for a bad value. The
+  links leave out `page` on page 1 and `per_page` when it is the default, and they carry the filters but not the ones a
+  view's address already holds (`/realmforge` has no `engine` in its links). The filter form and the page-size form both
+  send the reader back to page 1. The pager shows when the list has more games than the smallest size, and only shows
+  page links when there is more than one page.
 
 ## Registering and unregistering by a game
 
-A game's server tells the list when its admin turns the listing on or off. Only the game's own listing is trusted: the call
-carries just the address, and the list reads the listing at once, with the same checks as a join (`https`, port 443, a
-public host, no redirect, 10 seconds, 16 KB) and the same icon fetch. Both calls are `POST` with a form body
-(`Content-Type: application/x-www-form-urlencoded`), `url=<the game's address>`; any other method gets 405 with
-`Allow: POST`. Neither needs a token or a cookie, and neither sets one. Each call counts one use against the join page's
+The protocol itself, with every field and limit, is written up in [GAME_LIST.md](GAME_LIST.md); this section covers how the code
+answers a game's calls.
+
+A game's server tells the list when its admin turns the listing on or off. Only the game's own listing is trusted: the
+call carries just the address, and the list reads the listing at once, with the same checks as a join (`https`, port 443,
+a public host, no redirect, 10 seconds, 16 KB) and the same icon fetch. Both calls are a `POST` with the form body
+`url=<the game's address>` (`Content-Type: application/x-www-form-urlencoded`), and any other method gets 405 with
+`Allow: POST`. Neither call needs a token or a cookie, and neither sets one. Each counts one use against the join page's
 rate limit before anything is read. Every answer is JSON with `Content-Type: application/json; charset=utf-8` and
 `Cache-Control: no-store`.
 
@@ -144,8 +166,8 @@ listed already, stores the new listing and resets its failures (a refresh). The 
 | 503 | `{"ok":false,"error":"..."}` | The list holds `max_games` games and this one is new (a game already listed can still be refreshed). |
 
 **`POST /unregister`** removes a game only when the game agrees. If the address is not listed, it answers at once and
-reads nothing. Otherwise it reads the listing: a 404 removes the game and its stored icon; a valid listing keeps the game
-and refreshes it (nobody can take a live game off); any other failure keeps it.
+reads nothing. Otherwise it reads the listing. A 404 removes the game and its stored icon, a valid listing keeps the game
+and refreshes it (so nobody can take a live game off), and any other failure keeps it.
 
 | Status | Body | When |
 |--------|------|------|
@@ -160,8 +182,8 @@ and refreshes it (nobody can take a live game off); any other failure keeps it.
 ## The site's pictures
 
 The icon and the logo (generated by Dragonsys) are in `art/`: `icon.webp` (square) and `logo.webp` (wide). After
-changing one, run `php scripts/make_site_art.php` (it needs GD with WebP support) and commit what it writes. It first makes the light
-background outside the icon's rounded square transparent (a fill from the four corners that stops at the square's dark
-edge), so the icons have no white corners. It writes:
-`public/assets/icon-512.png`, `icon-180.png`, `icon-32.png`, `icon-16.png`, `public/favicon.ico`, `public/assets/logo.webp`
-and `logo-2x.webp`. The deploy leaves `art/` out; a view's look can bring its own icon, which then replaces the site's.
+changing one, run `php scripts/make_site_art.php` (it needs GD with WebP support) and commit what it writes. The script
+first makes the light background outside the icon's rounded square transparent, using a fill from the four corners that
+stops at the square's dark edge, so the icons have no white corners. Then it writes `public/assets/icon-512.png`,
+`icon-180.png`, `icon-32.png`, `icon-16.png`, `public/favicon.ico`, `public/assets/logo.webp` and `logo-2x.webp`. The
+deploy leaves `art/` out, and a view's look can bring its own icon, which then replaces the site's.

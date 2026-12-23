@@ -1,6 +1,6 @@
 # The site's document root is this folder. Every request goes to public/; the app's own folders are never served,
 # and the site answers only to its own host name.
-# Apache with mod_rewrite (cPanel has both).
+# This needs Apache with mod_rewrite, which cPanel has.
 
 Options -Indexes
 
@@ -15,13 +15,13 @@ RewriteRule ^\.well-known/(acme-challenge|pki-validation)/ - [L]
 RewriteCond %{HTTP_HOST} !^games\.dragonsys\.org(:[0-9]+)?$ [NC]
 RewriteRule ^ - [F]
 
-# No other dot files or folders (.git, .htaccess, .env ...).
+# Refuse every other dot file and folder (.git, .htaccess, .env and so on).
 RewriteRule (^|/)\. - [F]
 
 # The app's code, settings, scripts, database files, look files and storage: only the app reads them. Look files are
 # served through /look/ (the app checks the path), never straight from the folder.
 RewriteRule ^(src|config|scripts|database|looks|storage|tests|docs|art|\.github)(/|$) - [F]
-RewriteRule ^(composer\.(json|lock)|phpstan\.neon\.dist|sonar-project\.properties|CHANGELOG\.md|README\.md|LICENSE)$ - [F]
+RewriteRule ^(composer\.(json|lock)|phpstan\.neon\.dist|sonar-project\.properties|CHANGELOG\.md|README\.md|SECURITY\.md|CONTRIBUTING\.md|LICENSE)$ - [F]
 
 # Everything else is public/ (the front controller, and the plain look in public/assets/). The condition stops the
 # rewrite from running again on its own result.

@@ -24,6 +24,17 @@ return [
     ],
     // The most games the list holds; a join past it is refused.
     'max_games' => 2000,
+    // The heading and the introduction of the page that lists every game (the engine and game pages take theirs from their look).
+    // Each must be text of 1 to 120 characters (the introduction, 1 to 500); anything else counts as the default shown here.
+    // show_intro set to false leaves the introduction off the page; anything but a real true or false counts as true.
+    'home' => [
+        'title' => 'Complete Games List',
+        'intro' => 'Running games built on the Dragonsys engines. Each entry is read from the game\'s own listing about once an hour.',
+        'show_intro' => true,
+    ],
+    // How many games a page of the list holds, unless a visitor picks another size. A whole number from 1 to 500; anything
+    // else counts as 25. Visitors can choose 10, 25, 50 or 100, and this number is offered too when it is not one of them.
+    'per_page' => 25,
     // The hourly check can be started over HTTP (POST /cron/check with the header X-Cron-Key). It is off, and answers 404,
     // until local.php sets a key of at least 32 characters. The budget is the seconds after which a run starts no new
     // read, so it fits a web timeout; the games left over are read first next time.
