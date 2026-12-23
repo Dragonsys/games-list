@@ -11,8 +11,8 @@ turns it off. The protocol is described in [docs/GAME_LIST.md](docs/GAME_LIST.md
 ## What it does
 
 The home page shows the "Complete Games List", with one table row for each game and the newest round first. Whoever runs
-the list can change that heading and the sentence under it, or leave the sentence off, with the `home.title`,
-`home.intro` and `home.show_intro` settings. You can filter the list by engine, game, language and open sign-up; the
+the list can change that heading and the sentence under it, hide the heading (its space stays), or leave the sentence
+off, with the `home.title`, `home.intro`, `home.show_title` and `home.show_intro` settings. You can filter the list by engine, game, language and open sign-up; the
 filters are plain GET forms, so no script is involved. Each engine has a view of its own (`/realmforge`), and so does
 each game (`/realmforge/baronies`), each in its own [look](docs/LOOKS.md), which can bring its own logo and colours.
 Every one of these pages shows 25 games at a time (a site can change that with `per_page`). Under the table you find

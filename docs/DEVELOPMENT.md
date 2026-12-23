@@ -125,8 +125,10 @@ Releases deploy themselves to the cPanel server: see [DEPLOY.md](DEPLOY.md).
   it ignores `page` and `per_page`.
 - **The All Games page's text.** `home.title` (1 to 120 characters) and `home.intro` (1 to 500) replace "Complete Games
   List" and the sentence under it; a value that is empty, not text or too long counts as the default. `home.show_intro`
-  hides the introduction only when it is a real `false`. The title is also the page's title in the browser and the name
-  the privacy policy uses for the list. Engine and game pages are not touched: they take theirs from their look.
+  hides the introduction only when it is a real `false`, and `home.show_title` hides the heading likewise (the `h1`
+  stays, with the class `heading-hidden`, which keeps its space). The title is also the page's title in the browser and
+  the name the privacy policy uses for the list. Engine and game pages are not touched: they take theirs from their
+  look.
 - **Paging.** The list pages (the home page, an engine and a game) show one page of the filtered list, newest round
   first. `GameStore::countMatching()` counts the games and `GameStore::searchPage()` reads one page with `LIMIT` and
   `OFFSET`, both bound as integers, so the whole list is never loaded to be cut up in PHP. The query takes `page` (from
