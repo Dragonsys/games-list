@@ -43,7 +43,7 @@ Then:
 
 ```sh
 php scripts/install.php --create      # creates the database (if the user may) and the tables
-php scripts/seed_demo.php             # six demo games: four RealmForge rulesets, a bnt-enhanced game with no
+php scripts/seed_demo.php             # seven demo games: four RealmForge rulesets, a logd game, a bnt-enhanced game with no
                                       # "game", one not answering, hidden and single counts, several languages, escaping checks
 php scripts/seed_demo.php --many      # the same, plus 60 plain games, so there are three pages to move between
 php -S 127.0.0.1:8080 -t public public/router.php

@@ -132,6 +132,16 @@ $demo = [
     ],
     [
         'listing' => [
+            'url' => 'https://greendragon.demo.example', 'name' => 'The Green Dragon Inn',
+            'description' => 'A friendly fantasy realm: fight in the forest, train with your master and face the dragon.',
+            'language' => 'en', 'engine' => ['key' => 'logd', 'name' => 'Legend of the Green Dragon', 'version' => '1.9.0'],
+            'signup_open' => true, 'players' => 48, 'active_players' => 11,
+            'updated_at' => $iso(-15 * $day), 'extra' => ['Game days a day' => '6', 'Forest fights a day' => '10'],
+        ],
+        'failedFor' => null,
+    ],
+    [
+        'listing' => [
             'url' => 'https://xss.demo.example', 'name' => 'Escaping <b>check</b> & "quotes"',
             'description' => 'Plain text only: <script>alert(1)</script> is shown as text, never run.',
             'language' => 'en', 'engine' => ['key' => 'bnt', 'name' => 'bnt-enhanced', 'version' => '2.4.0'],

@@ -1,0 +1,13 @@
+{
+  "title": "Legend of the Green Dragon games",
+  "intro": "Fantasy adventure games running Legend of the Green Dragon: Resurrection Enhanced. Fight your way through the forest, grow stronger each day and go after the dragon.",
+  "columns": [
+    { "key": "name", "label": "Realm" },
+    { "key": "description", "label": "About" },
+    { "key": "signup", "label": "Sign-up" },
+    { "key": "players", "label": "Warriors" },
+    { "key": "extra", "label": "Rules" },
+    { "key": "language", "label": "Language" },
+    { "key": "checked", "label": "Last checked" }
+  ]
+}

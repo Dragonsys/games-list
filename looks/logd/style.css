@@ -1,0 +1,30 @@
+/* lotgd-resurrection-enhanced's look: the dark blue-black ground of the game's pages with its warm gold accent, a
+   Cinzel heading like the wordmark and Alegreya Sans for everything else. Only what differs from the plain look. */
+
+:root {
+    --bg: #0d1117;
+    --panel: #151c28;
+    --line: #2e3a50;
+    --row-alt: #111722;
+    --accent: #d9a84e;
+    --accent-hover: #f0c46e;
+    --accent-dark: #a87c2e;
+    --accent-text: #0d1117;
+}
+
+body {
+    font-family: "Alegreya Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+h1 {
+    font-family: "Cinzel", Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+select,
+input[type="url"] {
+    font-family: inherit;
+}
