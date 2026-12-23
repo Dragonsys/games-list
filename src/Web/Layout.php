@@ -35,10 +35,15 @@ final class Layout
         $head .= '<link rel="alternate" type="application/json" href="/games.json" title="The list as JSON">' . "\n";
 
         $banner = $look->header === null ? '' : '<img class="look-header" src="' . Html::e($look->header) . '" alt="">';
+        $logo = $look->logo === null
+            ? '<a href="/"><img class="site-logo" src="/assets/logo.webp" srcset="/assets/logo.webp 1200w, /assets/logo-2x.webp 2000w" sizes="(min-width: 40rem) 24rem, 75vw" width="1200" height="400" alt="' . Html::e(self::SITE_NAME) . '"></a>'
+            // A look's logo takes the site's place; the link keeps its name for screen readers, so the image says nothing.
+            : '<a href="/" aria-label="' . Html::e(self::SITE_NAME) . '"><img class="site-logo look-logo" src="' . Html::e($look->logo) . '"'
+                . ($look->logoWidth !== null && $look->logoHeight !== null ? ' width="' . $look->logoWidth . '" height="' . $look->logoHeight . '"' : '') . ' alt=""></a>';
         $icon = $look->icon === null ? '' : '<img class="look-icon" src="' . Html::e($look->icon) . '" alt="" width="32" height="32"> ';
         return "<!doctype html>\n<html lang=\"en\">\n<head>\n" . $head . "</head>\n<body>\n"
             . '<header class="site">' . $banner . "\n"
-            . '<p class="site-name"><a href="/"><img class="site-logo" src="/assets/logo.webp" srcset="/assets/logo.webp 1200w, /assets/logo-2x.webp 2000w" sizes="(min-width: 40rem) 24rem, 75vw" width="1200" height="400" alt="' . Html::e(self::SITE_NAME) . '"></a></p>' . "\n"
+            . '<p class="site-name">' . $logo . '</p>' . "\n"
             . '<nav aria-label="Main"><a href="/">All games</a> <a href="/join">Add a game</a> <a href="/leave">Remove a game</a> <a href="/games.json">JSON feed</a></nav>' . "\n"
             . '<h1>' . $icon . Html::e($heading) . "</h1>\n</header>\n"
             . "<main>\n" . $body . "\n</main>\n"

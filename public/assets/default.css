@@ -406,6 +406,11 @@ footer.site p {
     border-radius: 0.5rem;
 }
 
+/* A look's own logo (a png or webp, often with a clear background) takes the site logo's place: no rounded corners. */
+.site-name .look-logo {
+    border-radius: 0;
+}
+
 /* The privacy policy: text in a readable column. */
 .privacy {
     max-width: 48rem;

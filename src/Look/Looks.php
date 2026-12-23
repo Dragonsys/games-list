@@ -26,6 +26,8 @@ final class Looks
         'background.jpg' => 'image/jpeg',
         'background.webp' => 'image/webp',
         'icon.png' => 'image/png',
+        'logo.png' => 'image/png',
+        'logo.webp' => 'image/webp',
     ];
 
     private readonly string $root;
@@ -44,7 +46,7 @@ final class Looks
     /** The look for a view: the game's over the engine's, field by field (the stylesheets stack, the engine's first). */
     public function resolve(string $engine, ?string $game = null): Look
     {
-        $title = $intro = $columns = $header = $icon = null;
+        $title = $intro = $columns = $header = $icon = $logo = $logoWidth = $logoHeight = null;
         $styles = [];
         foreach ($game === null ? [null] : [null, $game] as $level) {
             $dir = $this->directory($engine, $level);
@@ -61,8 +63,18 @@ final class Looks
             }
             $header = $this->picture($dir, 'header', $prefix) ?? $header;
             $icon = is_file($dir . '/icon.png') ? $prefix . 'icon.png?v=' . (int) filemtime($dir . '/icon.png') : $icon;
+            foreach (['png', 'webp'] as $extension) {
+                $file = "{$dir}/logo.{$extension}";
+                if (is_file($file)) {
+                    $logo = "{$prefix}logo.{$extension}?v=" . (int) filemtime($file);
+                    $size = @getimagesize($file); // A file that is not a readable picture just has no size.
+                    $logoWidth = $size === false ? null : $size[0];
+                    $logoHeight = $size === false ? null : $size[1];
+                    break;
+                }
+            }
         }
-        return new Look($title, $intro, $columns, $styles, $header, $icon);
+        return new Look($title, $intro, $columns, $styles, $header, $icon, $logo, $logoWidth, $logoHeight);
     }
 
     /**

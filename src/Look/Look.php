@@ -10,6 +10,9 @@ final class Look
     /**
      * @param list<array{key: string, label: string}>|null $columns
      * @param list<string> $styles Stylesheet addresses, in the order they load (after the list's own).
+     * @param ?string $logo A logo for the top of the page, in place of the site's own (png or webp).
+     * @param ?int $logoWidth The logo's width in pixels, when its size could be read.
+     * @param ?int $logoHeight The logo's height in pixels, when its size could be read.
      */
     public function __construct(
         public readonly ?string $title = null,
@@ -18,6 +21,9 @@ final class Look
         public readonly array $styles = [],
         public readonly ?string $header = null,
         public readonly ?string $icon = null,
+        public readonly ?string $logo = null,
+        public readonly ?int $logoWidth = null,
+        public readonly ?int $logoHeight = null,
     ) {
     }
 }
