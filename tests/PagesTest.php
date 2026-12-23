@@ -23,7 +23,7 @@ final class PagesTest extends TestCase
         ], 'https://beta.example.org');
         $this->site->now -= 100 * 86400;   // Gamma has no round: it sorts by when it joined (2026-10-07)
         $this->site->addGame([
-            'name' => 'Gamma Traders', 'engine' => ['key' => 'bnt-enhanced', 'name' => 'bnt-enhanced', 'version' => '2.4.0'], 'game' => null,
+            'name' => 'Gamma Traders', 'engine' => ['key' => 'bnt', 'name' => 'bnt-enhanced', 'version' => '2.4.0'], 'game' => null,
             'round' => null, 'language' => 'en', 'extra' => null,
         ], 'https://gamma.example.org');
         $this->site->now += 100 * 86400;
@@ -115,10 +115,10 @@ final class PagesTest extends TestCase
     public function testTheListFiltersByEngineGameLanguageAndOpenSignup(): void
     {
         $this->setUpSite();
-        $this->assertNames($this->site->get('/', ['engine' => 'bnt-enhanced']), ['Gamma Traders'], 'engine');
+        $this->assertNames($this->site->get('/', ['engine' => 'bnt']), ['Gamma Traders'], 'engine');
         $this->assertNames($this->site->get('/', ['game' => 'sovereign']), ['Beta Stars'], 'game');
         $this->assertNames($this->site->get('/', ['engine' => 'realmforge', 'game' => 'sovereign']), ['Beta Stars'], 'engine and game');
-        $this->assertNames($this->site->get('/', ['engine' => 'bnt-enhanced', 'game' => 'sovereign']), [], 'a game of another engine');
+        $this->assertNames($this->site->get('/', ['engine' => 'bnt', 'game' => 'sovereign']), [], 'a game of another engine');
         $this->assertNames($this->site->get('/', ['language' => 'de']), ['Beta Stars'], 'language by its first part');
         $this->assertNames($this->site->get('/', ['language' => 'DE-at']), ['Beta Stars'], 'any case, any region');
         $this->assertNames($this->site->get('/', ['language' => 'en']), ['Alpha Baronies', 'Gamma Traders'], 'english');
@@ -163,10 +163,10 @@ final class PagesTest extends TestCase
         $this->assertContains('<th scope="col" class="col-players">Empires</th>', $response->body, 'its look labels the players');
         $this->assertContains('<form class="filters" method="get" action="/realmforge">', $response->body, 'the form stays in the view');
         $this->assertNotContains('name="engine"', $response->body, 'no engine choice inside an engine');
-        $this->assertNames($this->site->get('/realmforge', ['engine' => 'bnt-enhanced']), ['Alpha Baronies', 'Delta Shires', 'Beta Stars'], 'the view wins over a query');
+        $this->assertNames($this->site->get('/realmforge', ['engine' => 'bnt']), ['Alpha Baronies', 'Delta Shires', 'Beta Stars'], 'the view wins over a query');
         $this->assertNames($this->site->get('/realmforge', ['language' => 'fr']), ['Delta Shires'], 'filters work inside a view');
         $this->assertNames($this->site->get('/realmforge/'), ['Alpha Baronies', 'Delta Shires', 'Beta Stars'], 'a closing slash');
-        $bnt = $this->site->get('/bnt-enhanced');
+        $bnt = $this->site->get('/bnt');
         $this->assertNames($bnt, ['Gamma Traders'], 'another engine');
         $this->assertContains('<title>bnt-enhanced games - Dragonsys Games</title>', $bnt->body, 'its own look');
         $this->assertContains('<th scope="col" class="col-players">Pilots</th>', $bnt->body, 'its own labels');
@@ -182,7 +182,7 @@ final class PagesTest extends TestCase
         $this->assertNotContains('/look/realmforge/sovereign/', $response->body, 'no look folder of its own');
         $this->assertContains('href="/look/realmforge/style.css?v=', $response->body, 'falls back to the engine\'s look');
         $this->assertNotContains('name="game"', $response->body, 'no game choice inside a game');
-        $this->assertSame(404, $this->site->get('/bnt-enhanced/sovereign')->status, 'a game of another engine');
+        $this->assertSame(404, $this->site->get('/bnt/sovereign')->status, 'a game of another engine');
     }
 
     public function testViewsOfThingsThatDoNotExistAre404(): void
@@ -267,7 +267,7 @@ final class PagesTest extends TestCase
     {
         $this->setUpSite();
         $names = fn(Response $r): array => array_map(static fn(array $game): mixed => $game['name'], $this->feedGames($r));
-        $this->assertSame(['Gamma Traders'], $names($this->site->get('/games.json', ['engine' => 'bnt-enhanced'])), 'engine');
+        $this->assertSame(['Gamma Traders'], $names($this->site->get('/games.json', ['engine' => 'bnt'])), 'engine');
         $this->assertSame(['Beta Stars'], $names($this->site->get('/games.json', ['game' => 'sovereign', 'engine' => 'realmforge'])), 'game');
         $this->assertSame(['Beta Stars'], $names($this->site->get('/games.json', ['language' => 'de'])), 'language');
         $this->assertSame(['Alpha Baronies', 'Delta Shires', 'Gamma Traders'], $names($this->site->get('/games.json', ['open' => '1'])), 'open');

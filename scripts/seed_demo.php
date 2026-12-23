@@ -112,7 +112,7 @@ $demo = [
         'listing' => [
             'url' => 'https://blitz.demo.example', 'name' => 'Blitz Traders',
             'description' => 'Space trading with the fast rules: everything is faster, and the galaxy resets every week.',
-            'language' => 'en', 'engine' => ['key' => 'bnt-enhanced', 'name' => 'bnt-enhanced', 'version' => '2.4.0'],
+            'language' => 'en', 'engine' => ['key' => 'bnt', 'name' => 'bnt-enhanced', 'version' => '2.4.0'],
             'signup_open' => true, 'players' => null, 'active_players' => 9,
             'updated_at' => $iso(-20 * $day), 'extra' => ['Reset' => 'Weekly, Sunday 00:00 UTC'],
         ],
@@ -134,7 +134,7 @@ $demo = [
         'listing' => [
             'url' => 'https://xss.demo.example', 'name' => 'Escaping <b>check</b> & "quotes"',
             'description' => 'Plain text only: <script>alert(1)</script> is shown as text, never run.',
-            'language' => 'en', 'engine' => ['key' => 'bnt-enhanced', 'name' => 'bnt-enhanced', 'version' => '2.4.0'],
+            'language' => 'en', 'engine' => ['key' => 'bnt', 'name' => 'bnt-enhanced', 'version' => '2.4.0'],
             'signup_open' => false, 'players' => 0, 'active_players' => 0,
             'updated_at' => $iso(-30 * $day), 'extra' => ['<i>Fact</i>' => '<img src=x onerror=alert(1)>'],
         ],
@@ -184,7 +184,7 @@ if (in_array('--many', $arguments, true)) {
         ];
         if ($i % 4 === 3) {
             // Every fourth game is another engine's, with no game of its own.
-            $listing['engine'] = ['key' => 'bnt-enhanced', 'name' => 'bnt-enhanced', 'version' => '2.4.0'];
+            $listing['engine'] = ['key' => 'bnt', 'name' => 'bnt-enhanced', 'version' => '2.4.0'];
         } else {
             [$key, $title] = $games[$i % count($games)];
             $listing['engine'] = ['key' => 'realmforge', 'name' => 'RealmForge', 'version' => '0.5.0'];

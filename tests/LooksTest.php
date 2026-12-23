@@ -127,7 +127,7 @@ final class LooksTest extends TestCase
     public function testTheLooksThatShipAreValid(): void
     {
         $looks = new Looks(dirname(__DIR__) . '/looks');
-        foreach (['realmforge', 'bnt-enhanced'] as $engine) {
+        foreach (['realmforge', 'bnt'] as $engine) {
             $look = $looks->resolve($engine);
             $this->assertTrue($look->title !== null && $look->intro !== null, "{$engine} has a title and an introduction");
             $this->assertTrue($look->columns !== null && count($look->columns) >= 5, "{$engine} has columns");
