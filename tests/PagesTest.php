@@ -103,6 +103,92 @@ final class PagesTest extends TestCase
         $this->assertSame(404, $this->site->get('/privacy/more')->status, 'nothing below it');
     }
 
+    public function testTheHomeHeadingAndIntroComeFromTheSettings(): void
+    {
+        $default = (new TestSite($this->listDatabase()))->get('/')->body;
+        $this->assertContains('<p class="intro">Running games built on the Dragonsys engines. Each entry is read from the game&apos;s own listing about once an hour.</p>', $default, 'the default intro');
+        $this->assertContains('<h1>Complete Games List</h1>', $default, 'the default heading');
+
+        $this->site = new TestSite($this->listDatabase(), ['home' => ['title' => 'All <Our> Games', 'intro' => 'Every game we know of & love.']]);
+        $body = $this->site->get('/')->body;
+        $this->assertContains('<h1>All &lt;Our&gt; Games</h1>', $body, 'the configured heading, escaped');
+        $this->assertContains('<title>All &lt;Our&gt; Games - Dragonsys Games</title>', $body, 'the configured page title');
+        $this->assertContains('<p class="intro">Every game we know of &amp; love.</p>', $body, 'the configured intro, escaped');
+        $this->assertNotContains('Complete Games List', $body, 'nothing of the old heading');
+        $this->assertNotContains('Each entry is read', $body, 'nothing of the old intro');
+        $this->assertContains('<h1>All &lt;Our&gt; Games</h1>', $this->site->get('/', ['language' => 'en'])->body, 'a filtered home page too');
+    }
+
+    public function testABadHomeSettingFallsBackToTheDefaultText(): void
+    {
+        foreach (['', '  ', 5, ['x'], str_repeat('t', 501)] as $bad) {
+            $site = new TestSite($this->listDatabase(), ['home' => ['title' => $bad, 'intro' => $bad]]);
+            $body = $site->get('/')->body;
+            $this->assertContains('<h1>Complete Games List</h1>', $body, 'heading for ' . var_export($bad, true));
+            $this->assertContains('Each entry is read from the game', $body, 'intro for ' . var_export($bad, true));
+        }
+    }
+
+    public function testTheHomeIntroCanBeSwitchedOff(): void
+    {
+        $this->site = new TestSite($this->listDatabase(), ['home' => ['intro' => 'Every game we know of.', 'show_intro' => false]]);
+        $body = $this->site->get('/')->body;
+        $this->assertNotContains('<p class="intro">', $body, 'no introduction');
+        $this->assertNotContains('Every game we know of.', $body, 'not even its text');
+        $this->assertContains('<h1>Complete Games List</h1>', $body, 'the heading stays');
+        $this->assertNotContains('<p class="intro">', $this->site->get('/', ['language' => 'en'])->body, 'a filtered page too');
+
+        $this->site = new TestSite($this->listDatabase(), ['home' => ['show_intro' => true]]);
+        $this->assertContains('<p class="intro">Running games built', $this->site->get('/')->body, 'true shows the default');
+    }
+
+    public function testOnlyARealFalseSwitchesTheHomeIntroOff(): void
+    {
+        foreach ([0, '', 'false', 'no', null, [], ['x']] as $notABool) {
+            $site = new TestSite($this->listDatabase(), ['home' => ['show_intro' => $notABool]]);
+            $this->assertContains('<p class="intro">Running games built', $site->get('/')->body, 'intro shown for ' . var_export($notABool, true));
+        }
+    }
+
+    public function testAnEmptyHomeIntroIsTheDefaultNotNothing(): void
+    {
+        foreach (['', '   ', "\n"] as $empty) {
+            $site = new TestSite($this->listDatabase(), ['home' => ['intro' => $empty]]);
+            $this->assertContains('<p class="intro">Running games built', $site->get('/')->body, 'default for ' . var_export($empty, true));
+        }
+    }
+
+    public function testEnginePagesKeepTheirLooksIntroWhateverTheSwitchSays(): void
+    {
+        $looks = $this->tempTree(['realmforge/look.json' => '{"intro":"Browser empire games."}']);
+        $this->site = new TestSite($this->listDatabase(), ['home' => ['show_intro' => false]], looksRoot: $looks);
+        $this->site->addGame();
+        $this->assertContains('<p class="intro">Browser empire games.</p>', $this->site->get('/realmforge')->body, 'the engine page');
+        $this->assertContains('<p class="intro">Browser empire games.</p>', $this->site->get('/realmforge/baronies')->body, 'the game page');
+        $this->assertNotContains('<p class="intro">', $this->site->get('/')->body, 'while the home page has none');
+    }
+
+    public function testEngineAndGamePagesIgnoreTheHomeSettings(): void
+    {
+        $this->site = new TestSite($this->listDatabase(), ['home' => ['title' => 'All Our Games', 'intro' => 'Every game we know of.']]);
+        $this->site->addGame(['name' => 'Alpha Baronies', 'engine' => ['key' => 'realmforge', 'name' => 'RealmForge', 'version' => '0.5.0']], 'https://alpha.example.org');
+        foreach (['/realmforge', '/realmforge/baronies'] as $path) {
+            $body = $this->site->get($path)->body;
+            $this->assertNotContains('All Our Games', $body, $path . ' keeps its own heading');
+            $this->assertNotContains('Every game we know of.', $body, $path . ' keeps its own intro');
+        }
+    }
+
+    public function testThePrivacyPageNamesTheListByItsConfiguredHeading(): void
+    {
+        $this->site = new TestSite($this->listDatabase());
+        $this->assertContains('This page covers the list at games.dragonsys.org, Complete Games List: what it collects', $this->site->get('/privacy')->body, 'the default name');
+        $this->site = new TestSite($this->listDatabase(), ['home' => ['title' => 'All Our <Games>']]);
+        $body = $this->site->get('/privacy')->body;
+        $this->assertContains('This page covers the list at games.dragonsys.org, All Our &lt;Games&gt;: what it collects', $body, 'the configured name, escaped');
+        $this->assertNotContains('Complete Games List', $body, 'nothing of the old name');
+    }
+
     public function testAnEmptyListSaysSo(): void
     {
         $this->site = new TestSite($this->listDatabase());

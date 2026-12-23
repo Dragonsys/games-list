@@ -55,6 +55,22 @@ final class Config
         return $found && is_int($value) ? $value : null;
     }
 
+    /** A text setting, or null when it is missing or not text (for settings that have a fallback). */
+    public function optionalString(string $path): ?string
+    {
+        $found = false;
+        $value = $this->find($path, $found);
+        return $found && is_string($value) ? $value : null;
+    }
+
+    /** A true/false setting, or null when it is missing or not a real boolean (for settings that have a fallback). */
+    public function optionalBool(string $path): ?bool
+    {
+        $found = false;
+        $value = $this->find($path, $found);
+        return $found && is_bool($value) ? $value : null;
+    }
+
     private function value(string $path): mixed
     {
         $found = false;

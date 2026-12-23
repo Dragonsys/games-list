@@ -22,7 +22,7 @@ final class PrivacyPage
         $dayWord = $days === 1 ? 'day' : 'days';
 
         return '<section class="privacy">' . "\n"
-            . '<p>This page says what the Complete Games List at games.dragonsys.org collects, why, and how long it keeps it. '
+            . '<p>This page covers the list at games.dragonsys.org, ' . Html::e(HomeText::fromConfig($config)->title) . ': what it collects, why, and how long it keeps it. '
             . 'The list is run by <a href="https://dragonsys.org">Dragonsys.org</a>. Last updated ' . self::UPDATED . '.</p>' . "\n"
 
             . "<h2>Visiting the list</h2>\n"
