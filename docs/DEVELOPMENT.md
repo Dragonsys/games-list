@@ -117,7 +117,7 @@ Releases deploy themselves to the cPanel server: see [DEPLOY.md](DEPLOY.md).
 - **Engine keys** that match a top-level path of the list or a folder of the app are refused, since such an engine could
   not have a page. These are `join`, `leave`, `register`, `unregister`, `privacy`, `look`, `looks`, `assets`, `cron`,
   `icon`, `public`, `src`, `config`, `scripts`, `database`, `storage`, `tests` and `docs`.
-- **Limits the protocol does not state.** An address may have at most 255 characters, counts go up to 1,000,000,000, and a
+- **Limits in the code.** An address may have at most 255 characters, counts go up to 1,000,000,000, and a
   language tag may have at most 35 characters. Control characters and text-direction overrides are refused in every text
   field (the description may keep its line breaks and tabs), and at most `max_games` (2000) games can be listed.
 - **The feed** (`/games.json`) is `{"format": 1, "games": [...]}`, and each entry is the stored listing plus
@@ -133,6 +133,9 @@ Releases deploy themselves to the cPanel server: see [DEPLOY.md](DEPLOY.md).
   send the reader back to page 1. The pager shows when the list has more games than the smallest size, and only shows
   page links when there is more than one page.
 ## Registering and unregistering by a game
+
+The protocol itself, with every field and limit, is written up in [GAME_LIST.md](GAME_LIST.md); this section covers how the code
+answers a game's calls.
 
 A game's server tells the list when its admin turns the listing on or off. Only the game's own listing is trusted: the
 call carries just the address, and the list reads the listing at once, with the same checks as a join (`https`, port 443,
