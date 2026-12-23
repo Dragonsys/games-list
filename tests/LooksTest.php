@@ -127,16 +127,72 @@ final class LooksTest extends TestCase
     public function testTheLooksThatShipAreValid(): void
     {
         $looks = new Looks(dirname(__DIR__) . '/looks');
-        foreach (['realmforge', 'bnt'] as $engine) {
+        // Each look that ships, with the files its folder holds. RealmForge's carries its logo.
+        $shipped = [
+            'realmforge' => ['logo.webp', 'look.json', 'style.css'],
+            'bnt' => ['look.json', 'style.css'],
+        ];
+        foreach ($shipped as $engine => $files) {
             $look = $looks->resolve($engine);
             $this->assertTrue($look->title !== null && $look->intro !== null, "{$engine} has a title and an introduction");
             $this->assertTrue($look->columns !== null && count($look->columns) >= 5, "{$engine} has columns");
             $this->assertSame(1, count($look->styles), "{$engine} has a stylesheet");
-            $this->assertSame(null, $look->header, "{$engine} has no picture");
+            $this->assertSame(null, $look->header, "{$engine} has no header picture");
+            $this->assertSame(in_array('logo.webp', $files, true), $look->logo !== null, "{$engine} logo");
             $css = (string) file_get_contents(dirname(__DIR__) . "/looks/{$engine}/style.css");
             $this->assertNotContains('@import', $css, "{$engine} style.css imports nothing");
             $this->assertNotContains('url(', $css, "{$engine} style.css loads nothing");
-            $this->assertSame(['look.json', 'style.css'], array_values(array_diff(scandir(dirname(__DIR__) . "/looks/{$engine}") ?: [], ['.', '..'])), "{$engine} has no pictures");
+            $this->assertSame($files, array_values(array_diff(scandir(dirname(__DIR__) . "/looks/{$engine}") ?: [], ['.', '..'])), "{$engine} holds only its own files");
         }
+    }
+    /** A PNG with only the signature and header, enough for the picture's size to be read. */
+    private function png(int $width, int $height): string
+    {
+        $header = pack('NNCCCCC', $width, $height, 8, 6, 0, 0, 0);
+        return "\x89PNG\r\n\x1a\n" . pack('N', 13) . 'IHDR' . $header . pack('N', crc32('IHDR' . $header));
+    }
+
+    public function testAnEngineLogoIsFoundWithItsSize(): void
+    {
+        $looks = $this->looks(['realmforge/logo.png' => $this->png(600, 150), 'realmforge/logo.webp' => 'x', 'realmforge/baronies/look.json' => '{}']);
+        $look = $looks->resolve('realmforge');
+        $this->assertTrue(str_starts_with((string) $look->logo, '/look/realmforge/logo.png?v='), 'png first');
+        $this->assertSame([600, 150], [$look->logoWidth, $look->logoHeight], 'its size');
+        $game = $looks->resolve('realmforge', 'baronies');
+        $this->assertTrue(str_starts_with((string) $game->logo, '/look/realmforge/logo.png?v='), 'a game with none of its own uses the engine\'s');
+        $this->assertSame('image/png', $looks->file('realmforge', null, 'logo.png')['type'] ?? null, 'png is served');
+        $this->assertSame('image/webp', $looks->file('realmforge', null, 'logo.webp')['type'] ?? null, 'webp is served');
+    }
+
+    public function testAWebpLogoWithAnUnreadableSizeHasNoSize(): void
+    {
+        $look = $this->looks(['realmforge/logo.webp' => 'not a picture'])->resolve('realmforge');
+        $this->assertTrue(str_starts_with((string) $look->logo, '/look/realmforge/logo.webp?v='), 'the logo is still used');
+        $this->assertSame([null, null], [$look->logoWidth, $look->logoHeight], 'no size');
+    }
+
+    public function testAGameLogoWinsOverTheEngines(): void
+    {
+        $looks = $this->looks([
+            'realmforge/logo.png' => $this->png(600, 150),
+            'realmforge/baronies/logo.png' => $this->png(300, 100),
+        ]);
+        $game = $looks->resolve('realmforge', 'baronies');
+        $this->assertTrue(str_starts_with((string) $game->logo, '/look/realmforge/baronies/logo.png?v='), 'the game\'s logo');
+        $this->assertSame([300, 100], [$game->logoWidth, $game->logoHeight], 'with its own size');
+        $this->assertTrue(str_starts_with((string) $looks->resolve('realmforge')->logo, '/look/realmforge/logo.png?v='), 'the engine keeps its own');
+    }
+
+    public function testOnlyAPngOrWebpCountsAsALogo(): void
+    {
+        $looks = $this->looks([
+            'realmforge/logo.jpg' => 'x', 'realmforge/logo.svg' => '<svg/>', 'realmforge/logo.gif' => 'x',
+            'realmforge/baronies/logo.webp' => 'x',
+        ]);
+        $this->assertSame(null, $looks->resolve('realmforge')->logo, 'a jpg, svg or gif is not a logo');
+        $this->assertSame(null, $looks->file('realmforge', null, 'logo.jpg'), 'and is not served');
+        $this->assertSame(null, $looks->file('realmforge', null, 'logo.svg'), 'neither is an svg');
+        $this->assertTrue(str_starts_with((string) $looks->resolve('realmforge', 'baronies')->logo, '/look/realmforge/baronies/logo.webp?v='), 'a game can have one on its own');
+        $this->assertSame(null, $looks->resolve('realmforge')->header, 'a logo is not a header picture');
     }
 }

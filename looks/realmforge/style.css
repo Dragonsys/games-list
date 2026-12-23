@@ -1,23 +1,31 @@
-/* RealmForge's look: the navy background of the logo with an amber accent and serif headings. Only what differs from
-   the plain look. */
+/* RealmForge's admin look: the charcoal background and amber accent of the engine's admin pages, in the system
+   sans-serif font. Only what differs from the plain look. */
 
 :root {
-    --bg: #000a1e;
-    --panel: #091d4c;
-    --line: #21386c;
-    --row-alt: #02102c;
-    --accent: #e0a526;
-    --accent-hover: #f3c964;
-    --accent-dark: #a87c14;
-    --accent-text: #000a1e;
+    --bg: #14161a;
+    --panel: #1e2127;
+    --line: #333842;
+    --row-alt: #191b20;
+    --text: #e6e3dc;
+    --muted: #9a9890;
+    --star: #e6e3dc;
+    --accent: #d9a441;
+    --accent-hover: #ecc176;
+    --accent-dark: #a87c2a;
+    --accent-text: #1a1a1a;
+    --control-line: #6a707c;
+    --closed-bg: #333842;
+    --closed-text: #e6e3dc;
+    --warn-bg: #4a3a12;
+    --warn-text: #e0a83a;
 }
 
-h1,
-.site-name,
-.game-link {
-    font-family: Georgia, "Times New Roman", serif;
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-h1 {
-    letter-spacing: 0.02em;
+input,
+select,
+button {
+    border-radius: 6px;
 }

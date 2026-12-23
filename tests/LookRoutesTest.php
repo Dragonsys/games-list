@@ -63,4 +63,25 @@ final class LookRoutesTest extends TestCase
         $this->assertTrue(strpos($body, '/assets/default.css') < strpos($body, '/look/realmforge/style.css'), 'the plain look loads first');
         $this->assertNotContains('background.webp', $body, 'a background is only used from a stylesheet');
     }
+    public function testALooksLogoTakesThePlaceOfTheSitesLogo(): void
+    {
+        $header = pack('NNCCCCC', 600, 150, 8, 6, 0, 0, 0);
+        $png = "\x89PNG\r\n\x1a\n" . pack('N', 13) . 'IHDR' . $header . pack('N', crc32('IHDR' . $header));
+        $site = new TestSite($this->listDatabase(), looksRoot: $this->tempTree([
+            'realmforge/look.json' => '{"title":"Realms"}',
+            'realmforge/logo.png' => $png,
+            'realmforge/baronies/look.json' => '{"title":"Baronies"}',
+            'realmforge/baronies/logo.webp' => 'not readable as a picture',
+        ]));
+        $site->addGame();
+        $engine = $site->get('/realmforge')->body;
+        $this->assertTrue(preg_match('~<p class="site-name"><a href="/" aria-label="Dragonsys Games"><img class="site-logo look-logo" src="/look/realmforge/logo\.png\?v=\d+" width="600" height="150" alt=""></a></p>~', $engine) === 1, 'the look\'s logo in the site-name link, named by the link');
+        $this->assertNotContains('/assets/logo.webp', $engine, 'in place of the site\'s logo');
+        $game = $site->get('/realmforge/baronies')->body;
+        $this->assertTrue(preg_match('~<a href="/" aria-label="Dragonsys Games"><img class="site-logo look-logo" src="/look/realmforge/baronies/logo\.webp\?v=\d+" alt=""></a>~', $game) === 1, 'a game\'s own logo, with no size when it cannot be read');
+        $this->assertNotContains('/assets/logo.webp', $game, 'the site\'s logo is gone here too');
+        $home = $site->get('/')->body;
+        $this->assertContains('<a href="/"><img class="site-logo" src="/assets/logo.webp" srcset="/assets/logo.webp 1200w, /assets/logo-2x.webp 2000w" sizes="(min-width: 40rem) 24rem, 75vw" width="1200" height="400" alt="Dragonsys Games"></a>', $home, 'the list\'s own page keeps the Dragonsys Games logo');
+        $this->assertNotContains('look-logo', $home, 'and no look logo');
+    }
 }
