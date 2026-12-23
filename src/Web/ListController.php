@@ -19,8 +19,9 @@ use GamesList\Time;
  */
 final class ListController
 {
-    /** @param int $perPage How many games a page holds unless the visitor chooses another size (see Paging). */
-    public function __construct(private readonly GameStore $store, private readonly Looks $looks, private readonly int $perPage = Paging::DEFAULT_PER_PAGE)
+    /** @param int $perPage How many games a page holds unless the visitor chooses another size (see Paging).
+     * @param HomeText $home The heading and introduction of the page that lists everything. */
+    public function __construct(private readonly GameStore $store, private readonly Looks $looks, private readonly int $perPage = Paging::DEFAULT_PER_PAGE, private readonly HomeText $home = new HomeText())
     {
     }
 
@@ -39,8 +40,8 @@ final class ListController
         $heading = $look->title ?? $this->name($facets, $engine, $game);
         $action = $engine === null ? '/' : '/' . $engine . ($game === null ? '' : '/' . $game);
         $body = '';
-        $intro = $look->intro ?? ($engine === null
-            ? 'Running games built on the Dragonsys engines. Each entry is read from the game\'s own listing about once an hour.'
+        $intro = $look->intro ?? ($engine === null && $this->home->showIntro
+            ? $this->home->intro
             : null);
         if ($intro !== null) {
             $body .= '<p class="intro">' . Html::e($intro) . '</p>' . "\n";
@@ -100,7 +101,7 @@ final class ListController
     private function name(array $facets, ?string $engine, ?string $game): string
     {
         if ($engine === null) {
-            return 'Complete Games List';
+            return $this->home->title;
         }
         foreach ($game === null ? [] : $facets['games'] as $listed) {
             if ($listed['engine'] === $engine && $listed['key'] === $game) {

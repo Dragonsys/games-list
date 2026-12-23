@@ -54,7 +54,7 @@ final class App
         private readonly Closure $clock,
         private readonly Config $config,
     ) {
-        $this->lists = new ListController($store, $looks, Paging::defaultFrom($config->optionalInt('per_page')));
+        $this->lists = new ListController($store, $looks, Paging::defaultFrom($config->optionalInt('per_page')), HomeText::fromConfig($config));
         $intake = new Intake($store, $reader, $icons, $limiter, $clock, $config->int('max_games'));
         $this->joins = new JoinController($intake, $looks, $clock);
         $this->registrations = new RegisterController($intake);
