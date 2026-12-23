@@ -1,26 +1,50 @@
-/* bnt-enhanced's look: the navy background of the logo with a cyan accent and a monospace feel. Only what differs from
-   the plain look. */
+/* bnt's look on the game list, matching the game's Deep Space style: a deep navy night with soft blue nebula light,
+   a calm blue accent, plain sans-serif text and monospace for numbers. Only what differs from the plain look. */
 
 :root {
-    --bg: #000a1e;
-    --panel: #071d52;
-    --line: #1d3d78;
-    --row-alt: #02102c;
-    --accent: #3fc1ff;
-    --accent-hover: #8fdcff;
-    --accent-dark: #1f7fb0;
-    --accent-text: #000a1e;
+    --bg: #030714;
+    --panel: #050b1a;
+    --line: #1b2740;
+    --row-alt: #060c1c;
+    --accent: #5b9dff;
+    --accent-hover: #8cbcff;
+    --accent-dark: #2f6fd6;
+    --accent-text: #030714;
 }
 
 body {
-    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     font-size: 15px;
+    line-height: 1.55;
+    color: #e4eaf4;
+    background-color: var(--bg);
+    background-image:
+        radial-gradient(ellipse 60% 45% at 18% 8%, rgba(44, 104, 214, .35), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 85% 95%, rgba(34, 86, 196, .30), transparent 70%);
+    background-attachment: fixed;
 }
 
 h1 {
-    font-weight: 400;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: #f2f6fc;
+}
+
+th {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    letter-spacing: 0.12em;
+}
+
+td,
+code {
+    font-variant-numeric: tabular-nums;
+}
+
+code,
+pre {
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
 }
 
 select,

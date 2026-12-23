@@ -127,10 +127,10 @@ final class LooksTest extends TestCase
     public function testTheLooksThatShipAreValid(): void
     {
         $looks = new Looks(dirname(__DIR__) . '/looks');
-        // Each look that ships, with the files its folder holds. RealmForge's and logd's carry their logos.
+        // Each look that ships, with the files its folder holds. All three carry their logos.
         $shipped = [
             'realmforge' => ['logo.webp', 'look.json', 'style.css'],
-            'bnt' => ['look.json', 'style.css'],
+            'bnt' => ['logo.webp', 'look.json', 'style.css'],
             'logd' => ['logo.webp', 'look.json', 'style.css'],
         ];
         foreach ($shipped as $engine => $files) {
@@ -139,7 +139,7 @@ final class LooksTest extends TestCase
             $this->assertTrue($look->columns !== null && count($look->columns) >= 5, "{$engine} has columns");
             $this->assertSame(1, count($look->styles), "{$engine} has a stylesheet");
             $this->assertSame(null, $look->header, "{$engine} has no header picture");
-            $this->assertSame(in_array('logo.webp', $files, true), $look->logo !== null, "{$engine} logo");
+            $this->assertTrue($look->logo !== null, "{$engine} has its logo");
             $css = (string) file_get_contents(dirname(__DIR__) . "/looks/{$engine}/style.css");
             $this->assertNotContains('@import', $css, "{$engine} style.css imports nothing");
             $this->assertNotContains('url(', $css, "{$engine} style.css loads nothing");
