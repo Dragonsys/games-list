@@ -11,7 +11,9 @@ looks/<engine key>/<game key>/       the look of one game's view (/realmforge/ba
 ```
 
 The keys are the `key` of the engine and of the game from their listings (lower case letters, digits and dashes). A view
-with no folder uses the plain look (`public/assets/default.css`). Every file is optional:
+with no folder uses the plain look (`public/assets/default.css`). A game finds its look through the key its listing sends,
+not through its name: the bnt-enhanced engine lists itself with the key `bnt`, so its look is in `looks/bnt/`.
+Every file is optional:
 
 | File | What it does |
 |------|--------------|
@@ -124,8 +126,8 @@ The markup has the classes `site` (the header and the footer), `site-name`, `sit
 `pager-step` (Previous and Next), `current` (the page you are on, which is not a link), `ellipsis`, `per-page` (the page-size form), `copyright` (the footer's last line: the copyright, the version, the source link and the privacy policy link)
 and `privacy` (the privacy policy's text).
 
-See `looks/realmforge/` and `looks/bnt-enhanced/` for examples. Each keeps the same `--bg` and sets its own accent:
-`looks/realmforge/` uses `#e0a526` (9.02 on the page, 7.42 on its panel) and `looks/bnt-enhanced/` uses `#3fc1ff` (9.68
+See `looks/realmforge/` and `looks/bnt/` for examples. Each keeps the same `--bg` and sets its own accent:
+`looks/realmforge/` uses `#e0a526` (9.02 on the page, 7.42 on its panel) and `looks/bnt/` uses `#3fc1ff` (9.68
 and 7.87). Both keep the logo's text, so the beige is 15.50 on the page and 12.74 or 12.60 on their panels.
 
 To use a picture, name it from `style.css` with a relative address, which resolves inside the folder that holds the

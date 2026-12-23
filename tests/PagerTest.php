@@ -77,8 +77,8 @@ final class PagerTest extends TestCase
 
     public function testTheSizeChoiceIsAGetFormThatCarriesTheFilters(): void
     {
-        $html = $this->render(['page' => '2', 'per_page' => '50'], 212, ['engine' => 'bnt-enhanced', 'language' => 'de']);
-        $this->assertContains('<input type="hidden" name="engine" value="bnt-enhanced"><input type="hidden" name="language" value="de">', $html, 'the filters are hidden fields');
+        $html = $this->render(['page' => '2', 'per_page' => '50'], 212, ['engine' => 'bnt', 'language' => 'de']);
+        $this->assertContains('<input type="hidden" name="engine" value="bnt"><input type="hidden" name="language" value="de">', $html, 'the filters are hidden fields');
         $this->assertNotContains('name="page"', $html, 'a new size starts at page 1');
         $this->assertContains('<select name="per_page"><option value="10">10</option><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option></select>', $html, 'the choices, with the current one chosen');
         $this->assertContains('<button type="submit">Show</button>', $html, 'a button, since there is no script');

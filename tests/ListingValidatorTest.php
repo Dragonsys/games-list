@@ -33,7 +33,7 @@ final class ListingValidatorTest extends TestCase
     {
         $minimal = [
             'format' => 1, 'url' => self::ADDRESS, 'name' => 'A', 'description' => 'B', 'language' => 'en',
-            'engine' => ['key' => 'bnt-enhanced', 'name' => 'bnt-enhanced', 'version' => '1.2.3'],
+            'engine' => ['key' => 'bnt', 'name' => 'bnt-enhanced', 'version' => '1.2.3'],
             'signup_open' => false, 'players' => null, 'active_players' => null, 'updated_at' => '2026-12-17T10:00:00Z',
         ];
         $this->assertSame($minimal, (new ListingValidator())->validate($minimal, self::ADDRESS), 'no game, round, icon or extra');
@@ -143,7 +143,7 @@ final class ListingValidatorTest extends TestCase
 
     public function testTheEngineNeedsAKeyANameAndAVersion(): void
     {
-        $this->check(Fixtures::listing(['engine' => ['key' => 'bnt-enhanced', 'name' => 'x', 'version' => '10.20.30']]));
+        $this->check(Fixtures::listing(['engine' => ['key' => 'bnt', 'name' => 'x', 'version' => '10.20.30']]));
         $this->refused(Fixtures::listing(['engine' => 'realmforge']), 'must be a JSON object', 'engine a string');
         $this->refused(Fixtures::listing(['engine' => ['realmforge']]), 'must be a JSON object', 'engine a list');
         foreach (['RealmForge', 'real forge', 'real_forge', '-realmforge', str_repeat('a', 41), 'realm.forge', ''] as $key) {

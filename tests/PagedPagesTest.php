@@ -24,7 +24,7 @@ final class PagedPagesTest extends TestCase
             $this->site->now += 60;
             $this->site->addGame([
                 'name' => sprintf('Game %02d', $i), 'round' => null, 'language' => $odd ? 'en' : 'de',
-                'engine' => $odd ? ['key' => 'realmforge', 'name' => 'RealmForge', 'version' => '0.5.0'] : ['key' => 'bnt-enhanced', 'name' => 'bnt-enhanced', 'version' => '2.4.0'],
+                'engine' => $odd ? ['key' => 'realmforge', 'name' => 'RealmForge', 'version' => '0.5.0'] : ['key' => 'bnt', 'name' => 'bnt-enhanced', 'version' => '2.4.0'],
                 'game' => $odd ? ['key' => 'baronies', 'name' => 'Ashen Baronies'] : null,
             ], sprintf('https://game-%02d.example.org', $i));
         }

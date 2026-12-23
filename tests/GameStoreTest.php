@@ -93,15 +93,15 @@ final class GameStoreTest extends TestCase
         $this->save('https://old.example.org', $round('2026-01-01T00:00:00Z') + ['language' => 'en-GB'], 100);
         $this->save('https://new.example.org', $round('2026-12-01T00:00:00Z') + ['language' => 'de-AT', 'signup_open' => false], 100);
         $this->save('https://mid.example.org', $round('2026-06-01T00:00:00Z') + ['game' => ['key' => 'sovereign', 'name' => 'Sovereign']], 100);
-        $this->save('https://bnt.example.org', ['round' => null, 'game' => null, 'engine' => ['key' => 'bnt-enhanced', 'name' => 'bnt-enhanced', 'version' => '2.0.0']], 1_790_000_000);
-        $this->save('https://bnt-old.example.org', ['round' => null, 'game' => null, 'engine' => ['key' => 'bnt-enhanced', 'name' => 'bnt-enhanced', 'version' => '2.0.0']], 1_000);
+        $this->save('https://bnt.example.org', ['round' => null, 'game' => null, 'engine' => ['key' => 'bnt', 'name' => 'bnt-enhanced', 'version' => '2.0.0']], 1_790_000_000);
+        $this->save('https://bnt-old.example.org', ['round' => null, 'game' => null, 'engine' => ['key' => 'bnt', 'name' => 'bnt-enhanced', 'version' => '2.0.0']], 1_000);
 
         $this->assertSame(['https://new.example.org', 'https://bnt.example.org', 'https://mid.example.org', 'https://old.example.org', 'https://bnt-old.example.org'],
             $this->urls(new Filter()), 'newest round first; a game with no round counts from when it joined');
-        $this->assertSame(['https://bnt.example.org', 'https://bnt-old.example.org'], $this->urls(new Filter(engine: 'bnt-enhanced')), 'engine');
+        $this->assertSame(['https://bnt.example.org', 'https://bnt-old.example.org'], $this->urls(new Filter(engine: 'bnt')), 'engine');
         $this->assertSame(['https://mid.example.org'], $this->urls(new Filter(game: 'sovereign')), 'game');
         $this->assertSame(['https://mid.example.org'], $this->urls(new Filter(engine: 'realmforge', game: 'sovereign')), 'engine and game');
-        $this->assertSame([], $this->urls(new Filter(engine: 'bnt-enhanced', game: 'sovereign')), 'engine and game that do not go together');
+        $this->assertSame([], $this->urls(new Filter(engine: 'bnt', game: 'sovereign')), 'engine and game that do not go together');
         $this->assertSame(['https://new.example.org'], $this->urls(new Filter(language: 'de')), 'the first part of the language');
         $this->assertSame(['https://old.example.org'], $this->urls(new Filter(language: 'en', engine: 'realmforge', game: 'baronies', open: true)), 'all four');
         $this->assertTrue(!in_array('https://new.example.org', $this->urls(new Filter(open: true)), true), 'closed sign-up is left out');
@@ -138,9 +138,9 @@ final class GameStoreTest extends TestCase
         $this->setUpStore();
         $this->save('https://a.example.org', ['language' => 'de-AT']);
         $this->save('https://b.example.org', ['game' => ['key' => 'sovereign', 'name' => 'Sovereign Stars'], 'language' => 'en']);
-        $this->save('https://c.example.org', ['game' => null, 'engine' => ['key' => 'bnt-enhanced', 'name' => 'bnt-enhanced', 'version' => '2.0.0'], 'language' => 'en']);
+        $this->save('https://c.example.org', ['game' => null, 'engine' => ['key' => 'bnt', 'name' => 'bnt-enhanced', 'version' => '2.0.0'], 'language' => 'en']);
         $facets = $this->store->facets();
-        $this->assertSame(['bnt-enhanced' => 'bnt-enhanced', 'realmforge' => 'RealmForge'], $facets['engines'], 'engines');
+        $this->assertSame(['bnt' => 'bnt-enhanced', 'realmforge' => 'RealmForge'], $facets['engines'], 'engines');
         $this->assertSame([
             ['engine' => 'realmforge', 'key' => 'baronies', 'name' => 'Ashen Baronies'],
             ['engine' => 'realmforge', 'key' => 'sovereign', 'name' => 'Sovereign Stars'],
