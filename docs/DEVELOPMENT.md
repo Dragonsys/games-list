@@ -21,8 +21,8 @@ releases go to `main`. Versions follow Semantic Versioning 2.0.0 (`src/Version.p
 | `src/Listing/` | `ListingReader` (fetch, status, type, size, JSON) and `ListingValidator` (every field and limit of format 1); `ReadResult`, `Outcome` and `ListingProblem` carry the result. |
 | `src/Data/` | `GameStore` (the `games` table), `StoredGame` (a stored game) and `Row` (typed values out of a database row), `Filter`, `Paging` (the page and page size a visitor asks for, and the numbers worked out from them), `RateLimiter` (the `rate_limits` table). |
 | `src/Checker.php` | The hourly check: oldest read first, a time budget, one transaction per game, one run at a time. |
-| `src/Look/` | `Looks` finds a view's look and its files, with fallback and safe paths; `Look` is the result. |
-| `src/Web/` | `App` (routes, security headers, the cron trigger, and `/icon/<32 hex>.png`), `ListController`, `JoinController` and `RegisterController` (both put what they share in `Intake`: the rate limit, reading a game, saving it with its icon, taking it off), `Layout`, `PrivacyPage` (the privacy policy at `/privacy`; its numbers come from the configuration), `GameTable`, `FilterBar`, `Pager` (the page links and page-size form under the table), `Csrf`, `Html`, `Saved`, `RateLimited`. |
+| `src/Look/` | `Looks` finds a view's look and its files (including its logo), with fallback and safe paths; `Look` is the result. |
+| `src/Web/` | `App` (routes, security headers, the cron trigger, and `/icon/<32 hex>.png`), `ListController`, `JoinController` and `RegisterController` (both put what they share in `Intake`: the rate limit, reading a game, saving it with its icon, taking it off), `Layout`, `HomeText` (the All Games page's heading and introduction, from the `home` settings), `PrivacyPage` (the privacy policy at `/privacy`; its numbers come from the configuration), `GameTable`, `FilterBar`, `Pager` (the page links and page-size form under the table), `Csrf`, `Html`, `Saved`, `RateLimited`. |
 | `looks/` | The looks, see [LOOKS.md](LOOKS.md). Served only through `/look/...`. |
 | `config/` | `config.php` (defaults, committed) and `local.php` (this site's settings, never committed). |
 | `database/schema.sql` | The tables. `scripts/install.php` runs it. |
@@ -43,8 +43,8 @@ Then:
 
 ```sh
 php scripts/install.php --create      # creates the database (if the user may) and the tables
-php scripts/seed_demo.php             # seven demo games: four RealmForge rulesets, a logd game, a bnt-enhanced game with no
-                                      # "game", one not answering, hidden and single counts, several languages, escaping checks
+php scripts/seed_demo.php             # seven demo games: four RealmForge rulesets, two bnt-enhanced games and a logd game;
+                                      # one not answering, hidden and single counts, several languages, escaping checks
 php scripts/seed_demo.php --many      # the same, plus 60 plain games, so there are three pages to move between
 php -S 127.0.0.1:8080 -t public public/router.php
 ```
@@ -121,7 +121,12 @@ Releases deploy themselves to the cPanel server: see [DEPLOY.md](DEPLOY.md).
   language tag may have at most 35 characters. Control characters and text-direction overrides are refused in every text
   field (the description may keep its line breaks and tabs), and at most `max_games` (2000) games can be listed.
 - **The feed** (`/games.json`) is `{"format": 1, "games": [...]}`, and each entry is the stored listing plus
-  `checked_at` and `answering`. It is always the whole list, so it ignores `page` and `per_page`.
+  `checked_at` and `answering` (and `icon_local` when the list holds the game's icon). It is always the whole list, so
+  it ignores `page` and `per_page`.
+- **The All Games page's text.** `home.title` (1 to 120 characters) and `home.intro` (1 to 500) replace "Complete Games
+  List" and the sentence under it; a value that is empty, not text or too long counts as the default. `home.show_intro`
+  hides the introduction only when it is a real `false`. The title is also the page's title in the browser and the name
+  the privacy policy uses for the list. Engine and game pages are not touched: they take theirs from their look.
 - **Paging.** The list pages (the home page, an engine and a game) show one page of the filtered list, newest round
   first. `GameStore::countMatching()` counts the games and `GameStore::searchPage()` reads one page with `LIMIT` and
   `OFFSET`, both bound as integers, so the whole list is never loaded to be cut up in PHP. The query takes `page` (from
@@ -132,6 +137,7 @@ Releases deploy themselves to the cPanel server: see [DEPLOY.md](DEPLOY.md).
   view's address already holds (`/realmforge` has no `engine` in its links). The filter form and the page-size form both
   send the reader back to page 1. The pager shows when the list has more games than the smallest size, and only shows
   page links when there is more than one page.
+
 ## Registering and unregistering by a game
 
 The protocol itself, with every field and limit, is written up in [GAME_LIST.md](GAME_LIST.md); this section covers how the code
