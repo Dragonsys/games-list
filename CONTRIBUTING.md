@@ -66,8 +66,9 @@ database access goes through PDO with prepared statements. The tests (`php tests
 (`phpstan analyse`, level max) must pass, and each change gets tests of its own.
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) explains the setup, the test database and the layout.
 
-Please add a line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md), with a link to the issue, and update any docs
-your change touches in the same pull request.
+Please add a line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md)
+(add that heading at the top if the last release left it out), with a link to the issue, and update any docs your
+change touches in the same pull request.
 
 ## License
 
