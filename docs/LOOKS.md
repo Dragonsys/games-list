@@ -79,10 +79,11 @@ column with an unknown key is left out.
 ## Falling back
 
 A game's look falls back to its engine's for anything it leaves out, field by field. Its own `title`, `intro`,
-`show_title` and `columns` win, then the engine's, then the list's defaults. (The logo rule for `show_title` looks at the
-logo the view ends up with, so a game that takes its engine's logo hides its heading too.) The stylesheets stack: the plain look, then the engine's
-`style.css`, then the game's, so a game's `style.css` only has to change what differs from its engine's. A header picture,
-an icon and a logo come from the game's folder if it has one, and otherwise from the engine's.
+`show_title` and `columns` win, then the engine's, then the list's defaults. (The logo rule for `show_title` looks at
+the logo the view ends up with, so a game that takes its engine's logo hides its heading too.) The stylesheets stack:
+the plain look, then the engine's `style.css`, then the game's, so a game's `style.css` only has to change what differs
+from its engine's. A header picture, an icon and a logo come from the game's folder if it has one, and otherwise from
+the engine's.
 
 ## style.css
 
@@ -111,7 +112,8 @@ look can recolour everything by setting a few of them. These are the plain look'
 }
 ```
 
-Keep the page background at `#000a1e` so every view sits well with the logo, and keep every text and background pair at
+Keep the plain look's page background at `#000a1e` so it sits well with the list's logo (a look that brings a logo of
+its own, as the three below do, chooses a ground to suit that logo instead), and keep every text and background pair at
 a contrast ratio of 4.5:1 or more (3:1 for large text). In the plain look, the beige text measures 15.50 on the page,
 14.79 on an alternate row and 13.16 on a panel, and headings 17.95. Secondary text is 10.87 on the page and 9.24 on a
 panel. Links are 11.83 on the page, 11.29 on an alternate row and 10.05 on a panel (14.97 on hover), and button text and
@@ -130,24 +132,27 @@ above them. A look with a `logo.png` or `logo.webp` shows it in place of the sit
 well as `site-logo` (and no rounded corners). The link still goes to the list's front page and is named for the site
 for screen readers.
 
-The markup has the classes `site` (the header and the footer), `site-name`, `site-logo`, `look-logo`, `look-header`, `look-icon`,
-`visually-hidden` (a heading kept for screen readers only), `intro`, `count`, `admins`, `table-wrap`, `games` (the table), `col-<column key>` on each header and cell, `game-icon`
-(the game's icon, 24x24, before its name), `game-link`, `description`, `engine`, `variant`, `version`, `pill`
-(`pill-open` or `pill-closed`), `badge`, `not-answering` (a row), `round-name`, `round-starts`, `round-ends`, `extra`,
-`hidden-counts`, `none`, `filters`, `pager` (the block under the table), `pager-summary`, `pager-pages` (the page links),
-`pager-step` (Previous and Next), `current` (the page you are on, which is not a link), `ellipsis`, `per-page` (the page-size form), `copyright` (the footer's last line: the copyright, the version, the source link and the privacy policy link)
-and `privacy` (the privacy policy's text).
+The markup has the classes `site` (the header and the footer), `site-name`, `site-logo`, `look-logo`, `look-header`,
+`look-icon`, `visually-hidden` (a heading kept for screen readers only), `intro`, `count`, `admins`, `table-wrap`,
+`games` (the table), `col-<column key>` on each header and cell, `game-icon` (the game's icon, 24x24, before its name),
+`game-link`, `description`, `engine`, `variant`, `version`, `pill` (`pill-open` or `pill-closed`), `badge`,
+`not-answering` (a row), `round-name`, `round-starts`, `round-ends`, `extra`, `hidden-counts`, `none`, `filters`,
+`pager` (the block under the table), `pager-summary`, `pager-pages` (the page links), `pager-step` (Previous and Next),
+`current` (the page you are on, which is not a link), `ellipsis`, `per-page` (the page-size form), `copyright` (the
+footer's last line: the copyright, the version, the source link and the privacy policy link) and `privacy` (the
+privacy policy's text).
 
-See `looks/realmforge/`, `looks/bnt/` and `looks/logd/` for examples. `looks/bnt/` follows the
-game's Deep Space style: a near-black navy, `#030714`, with soft blue nebula light, text in `#e4eaf4` (16.64 on the
-page, 16.25 on its panel) and a blue accent, `#5b9dff` (7.38 and 7.21, and still 5.20 where the nebula is brightest). `looks/logd/` changes the ground as well, to the game's blue-black `#0d1117`,
-and uses a gold accent, `#d9a84e` (8.71 and 7.86); the beige text measures 14.83 and 13.40 there. `looks/realmforge/`
-goes further and takes on the charcoal and amber of RealmForge's admin pages, with its own text colours too: the
-text `#e6e3dc` measures 14.13 on the page and 12.58 on the panel, the muted `#9a9890` 6.27 and 5.58, the accent
-`#d9a441` 8.05 and 7.17, and the border of the form controls `#6a707c` 3.64 and 3.24.
+See `looks/realmforge/`, `looks/bnt/` and `looks/logd/` for examples. `looks/bnt/` follows the game's Deep Space
+style: a near-black navy, `#030714`, with soft blue nebula light, text in `#e4eaf4` (16.64 on the page, 16.25 on its
+panel) and a blue accent, `#5b9dff` (7.38 and 7.21, and still 5.20 where the nebula is brightest). `looks/logd/`
+changes the ground as well, to the game's blue-black `#0d1117`, and uses a gold accent, `#d9a84e` (8.71 and 7.86); the
+beige text measures 14.83 and 13.40 there. `looks/realmforge/` goes further and takes on the charcoal and amber of
+RealmForge's admin pages, with its own text colours too: the text `#e6e3dc` measures 14.13 on the page and 12.58 on the
+panel, the muted `#9a9890` 6.27 and 5.58, the accent `#d9a441` 8.05 and 7.17, and the border of the form controls
+`#6a707c` 3.64 and 3.24.
 
-The RealmForge, bnt and Legend of the Green Dragon looks use their logos this way, all generated by Dragonsys. A wide logo with a clear background suits it best; a
-photo or a scene fits the header picture better.
+The RealmForge, bnt and Legend of the Green Dragon looks all use a logo this way, generated by Dragonsys. A wide logo
+with a clear background suits it best; a photo or a scene fits the header picture better.
 
 To use a picture, name it from `style.css` with a relative address, which resolves inside the folder that holds the
 stylesheet:

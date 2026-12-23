@@ -284,7 +284,9 @@ The list follows no redirects, and reads give up after 10 seconds.
 
 - **https://games.dragonsys.org** is the "Complete Games List". Every listed game is one row of a table, with the newest
   round first (a game with no round start counts from when it joined), and there are filters for engine, game, language
-  and whether sign-up is open. The filters are plain GET forms, and the pages use no script.
+  and whether sign-up is open. The filters are plain GET forms, and the pages use no script. Whoever runs the list can
+  change this page's heading and the sentence under it, or leave the sentence off (the `home.title`, `home.intro` and
+  `home.show_intro` settings); the engine and game pages take theirs from their look.
 - **https://games.dragonsys.org/<engine key>** shows the same for one engine (for example `/realmforge`), in that
   engine's own look (see [Styling a game's own page](#styling-a-games-own-page)).
 - **https://games.dragonsys.org/<engine key>/<game key>** shows the listings of one game within an engine (for example
@@ -300,8 +302,8 @@ Each listed game can link to the list, either to the whole list or to its own en
 The three pages show their table a page at a time, 25 games to a page unless the list's `per_page` setting says
 otherwise. Under the table, a line says which games you are looking at ("Games 26-50 of 112"), with Previous and Next
 links, numbered page links, and a small form to choose 10, 25, 50 or 100 games a page. In the address, `page` picks the
-page and `per_page` the size. The filters and the page size carry over as a reader moves from page to page.
-
+page and `per_page` the size. The filters and the page size carry over as a reader moves from page to page. All of this
+appears only when the list has more games than the smallest page size.
 
 The table has one row per game. The columns are the game (its name as a link, with the icon before it, the description
 under it in small text, and a "not answering" mark when it fails), the engine and game with the engine's version,
@@ -330,11 +332,12 @@ Every file in it is optional.
 
 | File | What it does |
 |------|--------------|
-| `look.json` | The view's `title` (up to 80 characters), a short `intro` (up to 1000 characters of plain text, escaped), and the `columns`: the table's columns in order, each with a `key` and a `label` (the header text, up to 40 characters). Over 16 KB, it is ignored. |
+| `look.json` | The view's `title` (up to 80 characters), a short `intro` (up to 1000 characters of plain text, escaped), `show_title` (`true` or `false`: whether the heading shows) and the `columns`: the table's columns in order, each with a `key` and a `label` (the header text, up to 40 characters). Over 16 KB, it is ignored. |
 | `style.css` | The view's stylesheet. It loads after the list's own, so it only has to change what differs. |
 | `header.png` (or `.jpg`, `.webp`) | A picture across the top of the view. |
 | `background.png` (or `.jpg`, `.webp`) | A picture behind the page, which `style.css` uses. |
 | `icon.png` | The view's icon, in the browser tab and beside the title. |
+| `logo.png` (or `.webp`) | The view's logo, which replaces the list's own at the top of the page. A view with a logo hides its heading unless `show_title` is `true`. |
 
 ```json
 {
@@ -379,8 +382,9 @@ h1, .game-link { font-family: Georgia, serif; }
 ```
 
 [LOOKS.md](LOOKS.md) lists more properties (for the "Open" and "Closed" pills, the "not answering" badge and form
-borders) along with the markup's class names. Keep the page background at `#000a1e` so every view sits well with the
-list's logo, and keep every text and background pair at a contrast ratio of at least 4.5:1 (3:1 for large text).
+borders) along with the markup's class names. Unless the look brings a logo of its own, keep the page background at
+`#000a1e` so the view sits well with the list's logo. Either way, keep every text and background pair at a contrast
+ratio of at least 4.5:1 (3:1 for large text).
 
 **Pictures.** Refer to them from `style.css` with a path relative to the look's folder:
 
@@ -394,14 +398,15 @@ script. The list serves the files from `/look/<engine key>/<file>` and `/look/<e
 nothing else in the folder is served.
 
 **Fallback.** A game's look falls back to its engine's for anything it leaves out, field by field. Its own `title`,
-`intro` and `columns` win, then the engine's, then the list's plain defaults. The stylesheets stack in the same way: the
-plain look first, then the engine's `style.css`, then the game's, so a game's `style.css` only changes what differs
-from its engine's. A header picture and an icon come from the game's folder if it has one and from the engine's
-otherwise. A view with no look folder uses the plain look. A `look.json` that is not valid is ignored, and a column with
+`intro`, `show_title` and `columns` win, then the engine's, then the list's plain defaults. The stylesheets stack in the
+same way: the plain look first, then the engine's `style.css`, then the game's, so a game's `style.css` only changes
+what differs from its engine's. A header picture, an icon and a logo come from the game's folder if it has one and from
+the engine's otherwise. A view with no look folder uses the plain look. A `look.json` that is not valid is ignored, and a column with
 an unknown key is left out.
 
 **Trying it.** Run the list locally, as [DEVELOPMENT.md](DEVELOPMENT.md) explains. Set up the database, run
-`php scripts/seed_demo.php` (seven demo games: four RealmForge rulesets, two bnt-enhanced games and a Legend of the Green Dragon one), then start
+`php scripts/seed_demo.php` (seven demo games: four RealmForge rulesets, two bnt-enhanced games and a Legend of the
+Green Dragon one; add `--many` for 60 more, enough to try the page links), then start
 `php -S 127.0.0.1:8080 -t public public/router.php` and open `http://127.0.0.1:8080/realmforge/baronies`. Edit the files
 and reload.
 
