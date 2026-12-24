@@ -2,7 +2,7 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0](https://semver.org/).
 
-## [Unreleased]
+## [0.7.0] - 2026-12-24
 
 ### Added
 
@@ -11,7 +11,11 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
   a link back to the list and a Games menu comes from one shared script, `games/header.js`. The index always shows it,
   and a game page shows it only when the visit came from the index or another game page, so a game page opened
   straight from a link or a bookmark looks just as it was made. A folder with its own `index.html` is now served as
-  that page, with the slash added first, both by the `.htaccess` rules and by `public/router.php` (#85).
+  that page, with the slash added first, both by the `.htaccess` rules and by `public/router.php`
+  ([#85](https://github.com/Dragonsys/games-list/issues/85)).
+- The game pages' fonts are served by the site itself, from `public/games/fonts/` with each family's SIL Open Font
+  License, so like the rest of the site they load nothing from other sites, as the privacy policy promises
+  ([#88](https://github.com/Dragonsys/games-list/issues/88)).
 
 ## [0.6.0] - 2026-12-23
 
@@ -206,7 +210,8 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
   - The PHP extension `gd` is required. `scripts/install.php` adds the new columns to an existing `games` table, so run
     it after updating, and `scripts/seed_demo.php` gives four demo games placeholder icons.
 
-[Unreleased]: https://github.com/Dragonsys/games-list/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/Dragonsys/games-list/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.6.0
 [0.5.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.4.0

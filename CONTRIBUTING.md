@@ -17,7 +17,8 @@ covers your problem, add what you know there instead of opening another. Then ch
 - A problem inside a game, or in how a game sends its listing, belongs to that game's engine, for example
   [RealmForge](https://github.com/Dragonsys/realmforge/issues) or
   [bnt-enhanced](https://github.com/Dragonsys/bnt-enhanced/issues).
-- Anything about the list's pages, the feed, joining, leaving, registering, the hourly check or the looks belongs here.
+- Anything about the list's pages, the game pages under `/games/`, the feed, joining, leaving, registering, the hourly
+  check or the looks belongs here.
 
 Please keep to one problem or one idea per issue. Two separate things are easier to track as two issues.
 
