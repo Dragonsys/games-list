@@ -60,22 +60,52 @@ jobs:
         include:
           # what the site's server runs: PHP 8.5 and MariaDB 10.11
           - php: '8.5'
-            db: { name: 'MariaDB 10.11', image: 'public.ecr.aws/docker/library/mariadb:10.11', health: 'healthcheck.sh --connect --innodb_initialized' }
-    services:
-      db:
-        image: ${{ matrix.db.image }}
-        env:
-          MYSQL_ROOT_PASSWORD: gameslist
-          MARIADB_ROOT_PASSWORD: gameslist
-        ports: ['3306:3306']
-        options: >-
-          --health-cmd "${{ matrix.db.health }}" --health-interval 5s --health-timeout 5s --health-retries 30
+            db: { name: 'MariaDB 10.11', image: 'mariadb:10.11', health: 'healthcheck.sh --connect --innodb_initialized' }
     env:
       GL_TEST_DB_HOST: 127.0.0.1
       GL_TEST_DB_PORT: '3306'
       GL_TEST_DB_USER: root
       GL_TEST_DB_PASS: gameslist
     steps:
+      - name: Start the database
+        env:
+          DB_IMAGE: ${{ matrix.db.image }}
+          DB_HEALTH: ${{ matrix.db.health }}
+        run: |
+          # The database runs in a step rather than as a service container, because a service gets one registry and
+          # no real retries, and the free mirrors sometimes refuse a pull ("Data limit exceeded"). This takes the
+          # Docker Official Image from Google's mirror of Docker Hub, then Amazon's, then Docker Hub itself.
+          image=''
+          for registry in mirror.gcr.io/library public.ecr.aws/docker/library docker.io/library; do
+            for try in 1 2 3; do
+              if docker pull --quiet "$registry/$DB_IMAGE"; then
+                image="$registry/$DB_IMAGE"
+                break 2
+              fi
+              sleep $((try * 5))
+            done
+            echo "::warning::$registry would not send $DB_IMAGE, trying the next registry"
+          done
+          if [ -z "$image" ]; then
+            echo "::error::No registry would send $DB_IMAGE"
+            exit 1
+          fi
+          docker run --detach --name db --publish 3306:3306 --env MARIADB_ROOT_PASSWORD="$GL_TEST_DB_PASS" \
+            --health-cmd "$DB_HEALTH" --health-interval 5s --health-timeout 5s --health-retries 30 "$image"
+          for i in $(seq 1 60); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' db)
+            if [ "$status" = healthy ]; then
+              echo "$image is up"
+              exit 0
+            fi
+            if [ "$status" = unhealthy ]; then
+              break
+            fi
+            sleep 5
+          done
+          docker logs db
+          echo "::error::The database container did not become healthy"
+          exit 1
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
