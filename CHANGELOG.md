@@ -2,6 +2,15 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `/games` and a game page's address without its closing slash now redirect to `/games/` and `/games/bnt/`, not
+  to `/public/games/`. The rule in `public/.htaccess` built the new address from the request after the top `.htaccess`
+  had already rewritten it into `public/`. The Apache checks now test where a redirect goes, not just that it happens
+  ([#92](https://github.com/Dragonsys/games-list/issues/92)).
+
 ## [0.7.0] - 2026-12-24
 
 ### Added
