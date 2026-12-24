@@ -17,7 +17,9 @@ The subdomain's document root is the folder the deploy fills (`CPANEL_PATH`), wh
 `/home/<account>/public_html/domains/games`. The `.htaccess` in it sends every request to
 `public/` and keeps the app's own folders (`src/`, `config/`, `scripts/`, `database/`, `looks/`, `storage/`, `tests/`,
 `docs/`, `art/`), dot files and the top-level notes (`README.md`, `CHANGELOG.md`,
-`SECURITY.md`, `CONTRIBUTING.md`, `LICENSE`) from being read directly.
+`SECURITY.md`, `CONTRIBUTING.md`, `LICENSE`) from being read directly. A folder in `public/` that has its own
+`index.html`, such as the game pages in `public/games/`, is served as that page, and an address that lacks the closing
+slash is first sent on to the one that has it.
 It leaves `/.well-known/acme-challenge/` (and `pki-validation/`) alone, so certificate renewals keep working. It answers
 only to `games.dragonsys.org`: a request with any other host name gets 403, because the folder (such as
 `public_html/domains/games`) also sits inside the main domain's folder. `public/.htaccess` checks the same, since a
@@ -28,7 +30,8 @@ let the web server see only `public/`. Keep the deploy folder outside `public_ht
 `/home/<user>/games.dragonsys.org`, which is then the `CPANEL_PATH`), and in cPanel's **Domains** set the subdomain's
 **Document Root** to that folder plus `/public`. The code and `config/local.php` then stay out of reach even if an
 `.htaccess` file is ever skipped. In that setup the top `.htaccess` is never read, so only `public/.htaccess` applies. It
-has the host check and sends every request that is not a file to the app, so nothing else changes. The deploy keeps
+has the host check, serves a folder that has its own `index.html`, and sends every other request that is not a file
+to the app, so nothing else changes. The deploy keeps
 cPanel's own lines in `public/.htaccess`, where the PHP version is then written, and it leaves cPanel's `.well-known/`
 and `cgi-bin/` alone in `public/` too.
 
@@ -152,6 +155,7 @@ game that was removed or did not answer, and then a summary; with `> /dev/null`,
 ```sh
 curl -sI https://games.dragonsys.org/ | head -n 1                  # HTTP/2 200
 curl -s https://games.dragonsys.org/games.json                     # {"format":1,"games":[]}
+curl -s -o /dev/null -w '%{http_code}\n' https://games.dragonsys.org/games/            # 200 (the game pages)
 curl -s -o /dev/null -w '%{http_code}\n' https://games.dragonsys.org/src/Version.php   # 403 (not served)
 curl -s -o /dev/null -w '%{http_code}\n' -X POST https://games.dragonsys.org/cron/check # 404 (no key) or 403 (a key, none sent)
 ```

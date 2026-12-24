@@ -4,7 +4,8 @@ Thank you for helping keep the games list and its visitors safe.
 
 ## What this covers
 
-This policy covers the list site at https://games.dragonsys.org and the code in this repository: the pages, `/join`,
+This policy covers the list site at https://games.dragonsys.org and the code in this repository: the pages (the static
+game pages under `/games/` too), `/join`,
 `/leave`, `/register` and `/unregister`, the hourly check, how the list reads a game's listing file and icon, the rate
 limit, and the looks.
 

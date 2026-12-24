@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Glass Falcon</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light dark;
+--paper:light-dark(#f2f7fa,#0e2126);
+--ink:light-dark(#122437,#e6f0f2);
+--muted:light-dark(#42566a,#a9bfc5);
+--glass:light-dark(#dcebf5,#143037);
+--moss:light-dark(#dcebe0,#112c27);
+--clay:light-dark(#f8e1d8,#2f2528);
+--cobalt:light-dark(#1f5fa8,#164767);
+--deep:light-dark(#1b3a33,#08191c);
+--card:light-dark(#ffffff,#183840);
+--line:light-dark(#b4c9da,#2d5560);
+--accent:light-dark(#1f5fa8,#8fd3ec);
+--accentink:light-dark(#ffffff,#0b1d22);
+--warm:light-dark(#b0432f,#f0a08a);
+--focus:light-dark(#b0432f,#ffd2bf);
+--sk1:light-dark(#8ec9e3,#0f3140);--sk2:light-dark(#fadcc8,#86554f);
+--sun:light-dark(#fff4de,#f6c9ad);--halo:light-dark(#fff0d8,#f0b59a);--cl:light-dark(#f6f9fc,#2c5666);
+--m1:light-dark(#9dbbd4,#2a4b57);--m2:light-dark(#7ba5b2,#1f3f48);--keep:light-dark(#4f7c8a,#15303a);
+--f1:light-dark(#6aa583,#1d4a3d);--f2:light-dark(#82b893,#27594a);--fg:light-dark(#2e6a53,#123129);
+--tree:light-dark(#245a46,#0d2a22);--cot:light-dark(#e9d8c6,#6b5a52);--roof:light-dark(#b0432f,#a64e3f);
+--lamp:light-dark(#ffd9a8,#f2b27d);
+--g1:light-dark(#d3f1fb,#c6f3ff);--g2:light-dark(#2c72bb,#3b8fd6);
+--h1:light-dark(#8cc6e8,#78bde0);--h2:light-dark(#1b4a8c,#1e5f9e);
+--gout:light-dark(#17497f,#d7f4ff);--beak:light-dark(#d8604a,#f0907a);--eye:light-dark(#10243a,#0b1c26);}
+[data-theme=light]{color-scheme:light}
+[data-theme=dark]{color-scheme:dark}
+html{scroll-padding-top:64px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Alegreya Sans",system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;line-height:1.12;margin:0 0 .5em;font-weight:800}
+h1{font-size:clamp(38px,9vw,52px)}
+h2{font-size:clamp(32px,6.5vw,46px)}
+h3{font-size:22px;margin-bottom:.3em}
+p{margin:0 0 1em;max-width:64ch}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+section{padding:64px 0}
+.lead{font-size:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:999px;font:700 18px/1 "Alegreya Sans",sans-serif;text-decoration:none;border:2px solid transparent}
+.btn.p{background:var(--accent);color:var(--accentink)}
+.btn.s{border-color:var(--ink);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+nav{position:sticky;top:0;z-index:10;background:var(--sk1)}
+nav .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{font:800 21px Alegreya,Georgia,serif;text-decoration:none;white-space:nowrap}
+nav ul{display:flex;gap:2px;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto;scrollbar-width:thin}
+nav li a{display:flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;white-space:nowrap}
+nav li a:hover{text-decoration:underline}
+@media(max-width:640px){nav .wrap{flex-wrap:wrap;gap:0;padding-top:6px}nav ul{margin:0;flex:1 1 100%}nav li a{padding:0 10px}}
+.hero{background:var(--sk1);padding:0}
+.hero .wrap{padding-top:24px;padding-bottom:22px}
+.hero p{font-size:20px;margin-bottom:0}
+.hero-art{display:block;width:100%;height:clamp(240px,46vh,480px)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.split{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card p{margin:0 0 .6em;max-width:none}
+.card p:last-child{margin-bottom:0}
+.ic{width:36px;height:36px;fill:none;stroke:var(--warm);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:8px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 1em;padding:0}
+.chips li{padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:16px}
+#game{background:var(--paper)}
+#round{background:var(--moss)}
+#peoples{background:var(--glass)}
+#spells{background:var(--cobalt);--ink:#f4faff;--muted:#d3e4f5;--card:light-dark(#2a68b2,#1d5679);--line:light-dark(#6a97cb,#41778f);--warm:#ffd0bd;--focus:#ffd2bf}
+#pacts{background:var(--paper)}
+#prize{background:var(--clay)}
+#play{background:var(--cobalt);--ink:#f4faff;--accent:#ffffff;--accentink:#123a66;--focus:#ffd2bf}
+#play .btn.p{background:#fff;color:#123a66}
+#spells,#play{color:var(--ink)}
+.steps .card h3{font-size:20px}
+.ring{width:min(100%,280px);display:block;margin:0 auto}
+.ring path{fill:var(--accent)}
+.rt{font:700 22px Alegreya,Georgia,serif;fill:var(--ink)}
+.ladder{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.ladder li{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 3em;gap:12px;align-items:center}
+.ladder small{display:block;color:var(--muted);font-size:14px;line-height:1.2}
+.bar{width:100%;height:12px;display:block}
+.bt{fill:var(--line)}
+.bf{fill:var(--accent)}
+.pc b{font-weight:700}
+.pc .tr{color:var(--muted);font-size:16px}
+.books h3{display:flex;align-items:center;gap:10px}
+.books h3 .ic{margin:0;width:30px;height:30px}
+.books ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.books li{font-size:16px;line-height:1.45}
+.books li b{font-weight:700}
+.rn{color:var(--muted);margin-left:6px}
+.far{margin-top:20px}
+.big{display:flex;flex-wrap:wrap;gap:16px 36px;margin:8px 0 20px}
+.big div{font:800 clamp(36px,8vw,52px)/1 Alegreya,Georgia,serif}
+.big span{display:block;font:500 17px/1.3 "Alegreya Sans",sans-serif;margin-top:4px;color:var(--muted)}
+.eye{width:min(100%,360px);display:block;margin:0 auto}
+footer{background:var(--deep);color:#dbe9ea;padding:36px 0;font-size:16px}
+footer p{margin:0}
+.hero-art .sk1{stop-color:var(--sk1)}.hero-art .sk2{stop-color:var(--sk2)}
+.hero-art .gl1{stop-color:var(--g1)}.hero-art .gl2{stop-color:var(--g2)}
+.hero-art .gr1{stop-color:var(--h1)}.hero-art .gr2{stop-color:var(--h2)}
+.eye .gl1{stop-color:var(--g1)}.eye .gl2{stop-color:var(--g2)}
+.sky{fill:url(#gSky)}.halo{fill:var(--halo);fill-opacity:.35}.sunc{fill:var(--sun)}
+.cl{fill:var(--cl);fill-opacity:.85}
+.m1{fill:var(--m1)}.m2{fill:var(--m2)}.keep{fill:var(--keep)}.flag{fill:var(--warm)}
+.f1{fill:var(--f1)}.f2{fill:var(--f2)}.fg{fill:var(--fg)}.tree{fill:var(--tree)}
+.cot{fill:var(--cot)}.roof{fill:var(--roof)}.lamp{fill:var(--lamp)}
+.wl{fill:url(#gGlassL)}.wr{fill:url(#gGlassR)}
+.fs{stroke:var(--gout);stroke-width:2.5;stroke-linejoin:round}
+.fx{fill:none;stroke:var(--gout);stroke-width:1.5;stroke-opacity:.55;stroke-linecap:round}
+.beak{fill:var(--beak);stroke:var(--gout);stroke-width:1.5;stroke-linejoin:round}
+.eyeb{fill:var(--eye)}.glint{fill:#fff}
+.brow{fill:none;stroke:var(--eye);stroke-width:3;stroke-linecap:round}
+.aura{fill:var(--halo);fill-opacity:.2}
+.eo{fill:url(#gEye);stroke:var(--gout);stroke-width:3;stroke-linejoin:round}
+.ei{fill:var(--paper);fill-opacity:.25}
+@media (prefers-reduced-motion:no-preference){
+.bob{animation:bob 8s ease-in-out infinite}
+.tw{animation:tw 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-9px)}}
+@keyframes tw{50%{opacity:.35}}
+}
+@media (max-width:520px){
+section{padding:48px 0}
+.ladder li{grid-template-columns:minmax(0,7.5em) 1fr 2.6em;gap:8px}
+}
+.hero-art{object-fit:cover;object-position:50% 12%}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:36px;height:36px;border-radius:50%}
+.pc .por{display:block;width:96px;height:96px;border-radius:50%;object-fit:cover;margin-bottom:10px;background:var(--line)}
+.chips .av{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px}
+.chips li.wa{display:flex;align-items:center;padding:4px 14px 4px 4px}
+.books li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:0 12px;align-items:start}
+.books li img{grid-row:span 3;width:56px;height:56px;border-radius:10px;object-fit:cover}
+.far{display:grid;grid-template-columns:72px minmax(0,1fr);gap:0 14px;align-items:center}.far img{grid-row:span 2;width:72px;height:72px;border-radius:12px}
+.att{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}.att figure{margin:0;text-align:center;font-size:15px}.att img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;margin-bottom:6px}
+.big .ri{width:44px;height:44px;border-radius:50%;display:block;margin:0 auto 6px}
+.prize-art{display:block;width:min(100%,380px);height:auto;margin:0 auto}
+</style>
+</head>
+<body>
+<script src="../header.js"></script>
+<nav aria-label="Sections">
+<div class="wrap">
+<a class="brand" href="#top"><img class="logo" src="assets/logo.webp" alt="" width="36" height="36">The Glass Falcon</a>
+<ul>
+<li><a href="#game">The game</a></li>
+<li><a href="#round">A round</a></li>
+<li><a href="#peoples">Peoples</a></li>
+<li><a href="#spells">Spells</a></li>
+<li><a href="#prize">The prize</a></li>
+<li><a href="#play">Play</a></li>
+</ul>
+</div>
+</nav>
+
+<header class="hero" id="top">
+<div class="wrap">
+<h1>The Glass Falcon</h1>
+<p>Lead a fantasy county, master its spells and hold the gaze of the Glass Falcon.</p>
+<div class="row">
+<a class="btn p" href="#play">Join the next round</a>
+<a class="btn s" href="#round">See how a round works</a>
+</div>
+</div>
+<img class="hero-art" src="assets/banner.webp" alt="The Glass Falcon, a great bird of blue glass, spreads its wings over a fantasy county." width="1600" height="600">
+</header>
+
+<section id="game">
+<div class="wrap">
+<h2>A county of your own to run</h2>
+<p class="lead">You begin with 100 acres, 100 people, 15,000 silver, 2,000 bushels of grain, 200 hewn stone, 400 arms, 25 runes and 100 levies. For your first 20 months the county is protected, so you can lay out fields and workshops before anyone comes knocking.</p>
+<div class="grid" id="dos"></div>
+<h3 style="margin-top:40px">Seven trades, and what one worker makes in a month</h3>
+<p>At full skill, one worker in each trade turns out this much. A worker makes skill divided by ten of that, and skill runs from 5.0 to 10.0. Scholars’ lore trims every upkeep in the county by 1% for each point per acre, up to 25%.</p>
+<ul class="chips" id="trades"></ul>
+</div>
+</section>
+
+<section id="round">
+<div class="wrap">
+<h2>How a round works</h2>
+<div class="split">
+<div>
+<p class="lead">Each day you get 8 turns, and each turn is one month in your county. A real day is a year of eight months. Turns you don’t use are lost, but how you spend the eight is up to you.</p>
+<p>A new county can also be laid down again: a ruler may abdicate and found a fresh one at once, once a round. A county nobody has played for 7 days is cleared from the round.</p>
+</div>
+<svg class="ring" viewBox="0 0 240 240" role="img" aria-label="A ring of eight segments, one for each month of a year, which is one real day.">
+<g id="ringg"></g>
+<text class="rt" x="120" y="118" text-anchor="middle">one day</text>
+<text class="rt" x="120" y="144" text-anchor="middle">one year</text>
+</svg>
+</div>
+<h3 style="margin-top:40px">What happens in a month</h3>
+<div class="grid steps" id="steps"></div>
+<div class="split" style="margin-top:44px">
+<div>
+<h3>Approval sets how your army fights</h3>
+<p>Approval starts at 50% and drifts two points a month toward 70%. A hungry month costs 10 points and an unpaid one 5. Below 40% your people work less, down to half as hard at 0%. Each acre holds 20 people at 50% approval, half that at 0% and half again as many at 100%.</p>
+</div>
+<div>
+<p style="margin:0"><b>Troops fight at this share of their strength</b></p>
+<ul class="ladder" id="ladder"></ul>
+</div>
+</div>
+</div>
+</section>
+
+<section id="peoples">
+<div class="wrap">
+<h2>Twenty peoples, twenty ways to play</h2>
+<p class="lead">You choose a people when you raise your county. Each one works some trades better than others, draws its own wage, fields two troops of its own, and a few carry something no one else has. A percentage is how well a trade works for them, with 100% as the plain rate. Troops are written attack/defence.</p>
+<div class="grid" id="peopleCards"></div>
+<p style="margin-top:28px"><b>And eleven more to try:</b></p>
+<ul class="chips" id="others"></ul>
+</div>
+</section>
+
+<section id="spells">
+<div class="wrap">
+<h2>Five books of spells</h2>
+<p class="lead">Mages cast spells with runes, and a spell works when your mages per acre outmatch the target’s. Cast the same spell again within a year and it costs three times as much. A year is one real day.</p>
+<div class="grid books" id="books"></div>
+<div class="card far"><img src="assets/op-scry.webp" alt="" width="72" height="72" loading="lazy"><h3>Far sight, 50 runes</h3><p>The first spell most rulers learn to use. It shows you a rival’s county before you decide what to do about it.</p></div>
+</div>
+</section>
+
+<section id="pacts">
+<div class="wrap">
+<h2>Pacts, leagues and the market</h2>
+<div class="split" style="align-items:start">
+<div>
+<p class="lead">Counties make pacts with their neighbours, and each kind has its own limit.</p>
+<div class="grid" id="pactCards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))"></div>
+</div>
+<div>
+<p>Counties can also band into leagues of any size. Up to four counties of a league can pool their armies against one target, whether to seize land, carry off people or plunder stores. The rest of the league has four hours to add its troops, and the group marches when the time is up, or sooner if the ruler who opened it sends it off with at least two counties in. Each county keeps four fifths of its share of the spoils. What a group takes is less than the same armies would in one hand, and what it buys is safety in numbers.</p>
+<div class="att"><figure><img src="assets/attack-seize.webp" alt="" loading="lazy">Seize land</figure><figure><img src="assets/attack-abduct.webp" alt="" loading="lazy">Carry off people</figure><figure><img src="assets/attack-plunder.webp" alt="" loading="lazy">Plunder the stores</figure></div>
+<p>Acres come from a market shared by every county, at 545 silver each. It opens with 20,000 acres and gains 2,000 a day. The common market sells grain at 3.50 silver, stone at 4.50, arms at 6.50 and runes at 4.50, and buys at half. Counties also trade with each other in deals that wait 72 hours for an answer.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="prize">
+<div class="wrap">
+<div class="split">
+<div>
+<h2>The prize the falcon hands out</h2>
+<p class="lead">Every day, the county with the highest score holds the Glass Falcon’s gaze and receives a gift.</p>
+<div class="big"><div><img class="ri" src="assets/resource-silver.webp" alt="">5,000<span>silver</span></div><div><img class="ri" src="assets/resource-runes.webp" alt="">100<span>runes</span></div></div>
+<p>That is a third of what a new county starts with in silver, and four times its runes. The score counts land at 10 points an acre, every person at 1, every improvement at 25, and each soldier at the average of its attack and defence, so a levy is worth 2. Wide, crowded, well built and well armed all count, and the Hall of the Falcon also names the widest county, the mightiest army and the county with the most people.</p>
+</div>
+<img class="prize-art" src="assets/prize.webp" width="512" height="512" alt="The Glass Falcon perched on an open chest of silver coins and glowing blue runes.">
+</div>
+</div>
+</section>
+
+<section id="play">
+<div class="wrap">
+<h2>Play it in your browser</h2>
+<p class="lead">Rounds open on the RealmForge game server, and it’s free to play in any browser. There’s no public game address yet; it will appear here when a round is ready to join.</p>
+<p>The Glass Falcon is still in its first build and hasn’t had a test round, so some numbers on this page may shift before it opens. The server can seat computer rulers that play through the same actions you do, so a young round has neighbours to trade with and fight. On the Preferences page you pick a colour theme: Heraldry, deep blue and heraldic gold, or Glass, pale glass and cobalt.</p>
+<div class="row"><a class="btn p" href="#play">Join the next round</a></div>
+</div>
+</section>
+
+<footer>
+<div class="wrap"><p>The Glass Falcon runs on RealmForge · CC BY-NC-SA 4.0 · Dragonsys</p></div>
+</footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const I = {
+  wheat: 'M16 29V6M16 11C12 11 9 8 9 4c4 0 7 3 7 7M16 11c4 0 7-3 7-7-4 0-7 3-7 7M16 19c-4 0-7-3-7-7 4 0 7 3 7 7M16 19c4 0 7-3 7-7-4 0-7 3-7 7',
+  tower: 'M7 29V13h18v16M5 13h22M9 13V8h4v5M19 13V8h4v5M14 29v-7h4v7',
+  sword: 'M6 26L26 6M26 6h-6M26 6v6M11 15l6 6M6 26l-2 2',
+  shield: 'M16 4l11 4v8c0 7-5 11-11 13C10 27 5 23 5 16V8z',
+  spark: 'M16 3l3 10 10 3-10 3-3 10-3-10L3 16l10-3z',
+  heart: 'M16 27C6 19 4 13 8 9c3-3 7-1 8 2 1-3 5-5 8-2 4 4 2 10-8 18z',
+  eye: 'M3 16c4-7 8-10 13-10s9 3 13 10c-4 7-8 10-13 10S7 23 3 16zM16 12a4 4 0 100 8 4 4 0 000-8z',
+  leaf: 'M6 26C6 12 14 6 27 5c0 13-6 21-19 21M6 26L18 14',
+  drop: 'M16 4C10 12 7 16 7 20a9 9 0 0018 0c0-4-3-8-9-16z',
+  moon: 'M22 4A12 12 0 1 0 28 22A10 10 0 0 1 22 4Z',
+  bolt: 'M5 6l9 8-6 3 11 5-7 4 10 3'
+};
+const ic = k => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="${I[k]}"/></svg>`;
+
+const dos = [
+  ['wheat', 'Everyone works', 'There is no tax. Silver comes from your trades, and every worker draws 15 silver a month, so each hire is a small bet. Skill climbs a quarter point a month, and a month spent hiring moves a tenth of your people into the trade you choose.'],
+  ['tower', 'Build from nearly sixty improvements', 'Learning, trade, the army, industry, faith, the land and pastimes each grow in a branch, every step needing the one before. Some choices shut others out: a shrine or a chapel, a keep and palace or a bastion and citadel.'],
+  ['sword', 'Arm your people', 'Armourers forge the arms. Levies cost 4 of them, and every people has two troops of its own at 10 and 20 arms, each with its own attack and defence. Troops eat like everyone else, so a large army wants a full granary.'],
+  ['shield', 'Go to war when you choose', 'War has to be declared first. After that you have 7 attacks a day and none costs a turn. Seize a tenth of a rival’s land, carry off a tenth of its people, or plunder 15% of its stores.'],
+  ['spark', 'Cast spells', 'Your mages spend runes on spells that help your county or ruin a rival’s, from a bountiful harvest to a pestilence. Five books of them wait to be learned.'],
+  ['heart', 'Keep your people content', 'Approval decides how many people live with you and how hard they work. A painters’ gallery, a playhouse or a moot hall will lift it, and a hungry month will drag it down.']
+];
+$('#dos').innerHTML = dos.map(([i, t, p]) => `<article class="card">${ic(i)}<h3>${t}</h3><p>${p}</p></article>`).join('');
+
+const trades = [['Farmers', '1 bushel of grain'], ['Armourers', '1 arm'], ['Masons', '1 hewn stone'], ['Alchemists', '100 silver'], ['Merchants', '60 silver'], ['Scholars', '1 lore'], ['Rune-carvers', '1 rune']];
+$('#trades').innerHTML = trades.map(([n, o]) => `<li><b>${n}</b> ${o}</li>`).join('');
+
+const steps = [
+  ['The trades produce', 'Every trade and improvement brings in its share of grain, arms, stone, silver, lore and runes.'],
+  ['Wages are drawn', 'Each worker takes 15 silver, unless their people ask for more or less.'],
+  ['Upkeep is paid', 'Land costs 2 silver an acre a month, and improvements and troops have their keep too.'],
+  ['Everyone eats', 'People and troops each eat 0.075 bushels of grain.'],
+  ['The people grow', 'They grow 10% a month toward the room your land gives them.'],
+  ['Stores spoil', 'Some food, arms and runes go bad in storage, unless a granary, barracks or rune vault protects them.'],
+  ['Approval moves', 'It drifts toward its resting point, and hunger or an empty purse knocks it down.'],
+  ['Skill grows', 'Every worker becomes a little better at the job.']
+];
+$('#steps').innerHTML = steps.map(([t, p]) => `<article class="card"><h3>${t}</h3><p>${p}</p></article>`).join('');
+
+$('#ringg').innerHTML = Array.from({ length: 8 }, (_, i) => {
+  const a0 = (i * 45 - 88) * Math.PI / 180, a1 = ((i + 1) * 45 - 92) * Math.PI / 180, R = 112, r = 74, c = 120;
+  const p = (rad, a) => `${(c + rad * Math.cos(a)).toFixed(1)} ${(c + rad * Math.sin(a)).toFixed(1)}`;
+  return `<path d="M${p(R, a0)}A${R} ${R} 0 0 1 ${p(R, a1)}L${p(r, a1)}A${r} ${r} 0 0 0 ${p(r, a0)}Z" fill-opacity="${(0.3 + i * 0.1).toFixed(2)}"/>`;
+}).join('');
+
+const ladder = [['Content', 'from 60% approval', 100], ['Uneasy', 'from 45%', 95], ['Restless', 'from 30%', 85], ['In revolt', 'below 30%', 70]];
+$('#ladder').innerHTML = ladder.map(([n, t, v]) => `<li><span>${n}<small>${t}</small></span><svg class="bar" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><rect class="bt" width="100" height="12" rx="3"/><rect class="bf" width="${v}" height="12" rx="3"/></svg><b>${v}%</b></li>`).join('');
+
+const RACE = {"Humans": "human", "Dwarves": "dwarf", "Elves": "elf", "The Fey": "fey", "Shades": "shade", "Ghouls": "ghoul", "Wolfkin": "wolfkin", "Aerie-folk": "aerie", "Minotaurs": "minotaur", "Reavers": "reaver", "Centaurs": "centaur", "Goblins": "goblin", "Halflings": "halfling", "Merfolk": "merfolk", "Ogres": "ogre", "Orcs": "orc", "Mannikins": "mannikin", "Sprites": "sprite", "Trolls": "troll", "The Risen": "risen"};
+const peoples = [
+  ['Humans', 'No gifts and no failings. A steady hand for a first round.', '', 'Sentinels 6/3, bannerets 8/8'],
+  ['Dwarves', 'Farmers at 110%, and no improvement ever costs them a stone.', 'Mages at 80%, rune-carvers at 85%, wages at 110%.', 'Delvers 4/4, ram riders 6/9'],
+  ['Elves', 'Rune-carvers and mages at 110%.', 'Armourers, scholars and farmers at 90%, wages at 110%.', 'Bladesingers 7/5, spellwards 5/8'],
+  ['The Fey', 'Rune-carvers at 130%, and a glade and wellspring standing from the first day.', 'Armourers at 80%, farmers at 85%, wages at 110%.', 'Wisps 4/2, thorn knights 10/10'],
+  ['Shades', 'Mages at 150%, rune-carvers at 120%, and a hall of whispers of their own.', 'Armourers, masons and scholars at 90%.', 'Wraiths 6/3, veils 1/12'],
+  ['Ghouls', 'No wages at all, and mages at 115%.', 'Scholars at 75%, armourers and farmers at 80%, masons at 85%.', 'Gnawers 4/1, duskhunters 6/10'],
+  ['Wolfkin', 'Wages at half, armourers at 125% and farmers at 120%.', 'Scholars at 90%, and they can build nothing.', 'Howlers 4/3, pack lords 5/7'],
+  ['Aerie-folk', 'Armourers and masons at 110%, and a sky hold that hides four people in five from capture.', 'Rune-carvers at 85%, farmers at 90%.', 'Windguards 2/10, skylancers 12/4'],
+  ['Minotaurs', 'Armourers at 120%, and the Maze, an improvement that raises maze lords.', 'Alchemists, masons and scholars at 90%.', 'Hornguards 6/10, maze lords 10/6']
+];
+$('#peopleCards').innerHTML = peoples.map(([n, up, down, tr]) => `<article class="card pc"><img class="por" src="assets/race-${RACE[n]}.webp" alt="" width="96" height="96" loading="lazy"><h3>${n}</h3><p><b>Gifts.</b> ${up}</p>${down ? `<p><b>Failings.</b> ${down}</p>` : ''}<p class="tr">${tr}</p></article>`).join('');
+$('#others').innerHTML = ['Reavers', 'Centaurs', 'Goblins', 'Halflings', 'Merfolk', 'Ogres', 'Orcs', 'Mannikins', 'Sprites', 'Trolls', 'The Risen'].map(n => `<li class="wa"><img class="av" src="assets/race-${RACE[n]}.webp" alt="" width="28" height="28" loading="lazy">${n}</li>`).join('');
+
+const OP = {"Silver wind": "pilfer", "Hex": "hex", "Gather power": "focus", "Bountiful harvest": "bounty", "Summon tempest": "tempest", "Draught of vigour": "vigour", "Shake the earth": "quake", "Warding": "ward", "Kindle hope": "cheer", "Splendour": "splendour", "Rot": "blight", "Pestilence": "plague", "Stupor": "stupor", "Gloom": "gloom", "Night terrors": "dread", "Siphon runes": "siphon", "Silver to cinders": "cinders"};
+const books = [
+  ['eye', 'Sorcery', 'Steal silver, hex a rival’s upkeep and gather power for your own casting.', [['Silver wind', 60, 'Steals a twentieth of a rival’s silver.'], ['Hex', 40, 'Raises a rival’s upkeep by a tenth for a day.'], ['Gather power', 80, 'Makes your own spells a quarter stronger for a day.']]],
+  ['leaf', 'Nature', 'Harvests, storms, a draught for your troops and the earth itself.', [['Bountiful harvest', 40, 'Doubles your grain for 3 hours.'], ['Summon tempest', 60, 'Halves a rival’s grain for 9 hours.'], ['Draught of vigour', 50, 'Your troops attack 15% harder for 9 hours.'], ['Shake the earth', 150, 'Brings down a tenth of a rival’s improvements, one earthquake a year on any county.']]],
+  ['drop', 'Life', 'Wards, hope and splendour for your own county.', [['Warding', 50, 'Your defence is 20% stronger for 9 hours.'], ['Kindle hope', 40, 'Your people grow half as fast again for 9 hours.'], ['Splendour', 100, 'Every trade turns out a tenth more for 9 hours.']]],
+  ['moon', 'Death', 'Rot, pestilence, stupor and a gloom that leaves less room to live.', [['Rot', 50, 'Spoils a fifth of a rival’s grain.'], ['Pestilence', 80, 'Halves a rival’s growth for 12 hours.'], ['Stupor', 90, 'A rival’s army attacks 20% weaker for two days.'], ['Gloom', 150, 'Leaves a rival 20% less room for people for three days.']]],
+  ['bolt', 'Chaos', 'The cheapest and easiest books to cast, and the nastiest.', [['Night terrors', 30, 'Cuts a rival’s growth by a quarter for 9 hours.'], ['Siphon runes', 30, 'Drains 30% of a rival’s runes.'], ['Silver to cinders', 40, 'Burns a tenth of a rival’s silver.']]]
+];
+$('#books').innerHTML = books.map(([i, n, d, s]) => `<article class="card"><h3>${ic(i)}${n}</h3><p>${d}</p><ul>${s.map(([a, c, e]) => `<li><img src="assets/op-${OP[a]}.webp" alt="" width="56" height="56" loading="lazy"><b>${a}</b><span class="rn">${c} runes</span><span>${e}</span></li>`).join('')}</ul></article>`).join('');
+
+const pacts = [['Peace', 'No limit'], ['Open markets', 'Up to 3, and upkeep falls'], ['Kinship', 'Up to 3, and growth rises'], ['Protector’s oath', 'One, and the protector lends a fifth of its defence'], ['Alliance of arms', 'Up to 2, and each lends a fifth of its army'], ['Pledge of no war', 'No limit']];
+$('#pactCards').innerHTML = pacts.map(([n, d]) => `<article class="card"><h3>${n}</h3><p>${d}</p></article>`).join('');
+}
+</script>
+</body>
+</html>

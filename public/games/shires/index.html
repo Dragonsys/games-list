@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shires of Arcady</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:light dark;scroll-padding-top:12px}
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
+img{max-width:100%;height:auto;display:block}
+body{margin:0;font-family:"Alegreya Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.55;
+  background:light-dark(#eef3e3,#11160d);color:light-dark(#1f2a14,#e9eed9);overflow-wrap:break-word}
+h1,h2,h3,p,ul{margin:0}
+h1,h2,h3{font-weight:800;line-height:1.12}
+h1{font-size:clamp(36px,8vw,52px)}
+h2{font-size:clamp(32px,5.5vw,44px);margin-bottom:14px}
+h3{font-size:21px;margin-bottom:6px}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* bands: each sets its own colours */
+.band{background:var(--b);color:var(--t);padding:64px 0}
+.band .lead{max-width:62ch;color:var(--t);font-size:18px;margin-bottom:28px}
+.sage{--b:light-dark(#e1ebcb,#161e11);--t:light-dark(#1f2a14,#e9eed9);--m:light-dark(#4a5a39,#b3bd9c);--c:light-dark(#fbfdf5,#1f2918);--ct:var(--t);--cl:light-dark(#b9c99b,#34432a)}
+.leaf{--b:light-dark(#2f5a1f,#0d1a09);--t:#f1f6e2;--m:#d3e0ba;--c:light-dark(#3b6b29,#16280f);--ct:#f1f6e2;--cl:light-dark(#5d8a47,#2c4220)}
+.meadow{--b:light-dark(#eef3e3,#11160d);--t:light-dark(#1f2a14,#e9eed9);--m:light-dark(#4a5a39,#b3bd9c);--c:light-dark(#fbfdf5,#1d2616);--ct:var(--t);--cl:light-dark(#c3d1a8,#35432a)}
+.wheat{--b:light-dark(#f0d98a,#2b2510);--t:light-dark(#2b2206,#f3e6b5);--m:light-dark(#54451a,#cdbd84);--c:light-dark(#fbf0c4,#383015);--ct:var(--t);--cl:light-dark(#cbb258,#51461f)}
+.stone{--b:light-dark(#d3d9cd,#1c211b);--t:light-dark(#1f2619,#e4e9dc);--m:light-dark(#46513d,#aab59f);--c:light-dark(#eef2e8,#262d24);--ct:var(--t);--cl:light-dark(#aab69d,#3a4437)}
+.apple{--b:light-dark(#8e2b21,#4a1511);--t:#fdf0ec;--m:#f3d3cc;--c:light-dark(#a53a2f,#5e1f19);--ct:#fdf0ec;--cl:light-dark(#c4655a,#7a3029)}
+.loam{--b:light-dark(#1d2412,#080b06);--t:#dfe6cb;--m:#b9c3a1}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:4px}
+
+/* nav */
+.nav{background:light-dark(#1f3d14,#070b05);color:#eef4dc}
+.nav .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px}
+.brand{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:800;font-size:19px;text-decoration:none}
+.brand img{width:32px;height:32px}
+.nav ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:0 4px}
+.nav li a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 10px;text-decoration:none;font-weight:700;border-radius:6px}
+.nav li a:hover{background:rgba(255,255,255,.14)}
+@media (min-width:760px){.nav{position:sticky;top:0;z-index:5}}
+
+/* hero */
+.banner{width:100%;height:clamp(260px,42vh,460px);object-fit:cover;object-position:55% 50%}
+.hero{padding:0 0 44px}
+.hero .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-start}
+.crest{width:112px;height:112px;margin-top:-56px;position:relative;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.hero h1{margin-top:20px}
+.hero .tag{font-size:21px;margin-top:10px;max-width:34ch;color:var(--m)}
+.hero .sub{margin-top:8px;max-width:52ch}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:8px;font-weight:800;font-size:18px;text-decoration:none;border:2px solid #f0d98a}
+.btn.main{background:#f0d98a;color:#2b2206}
+.btn.alt{color:#f1f6e2;border-color:#d3e0ba}
+.btn:hover{filter:brightness(1.08)}
+.hero .text{flex:1 1 320px}
+
+/* cards */
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.grid.five{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.grid.wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.card{background:var(--c);color:var(--ct);border:1px solid var(--cl);border-radius:12px;padding:20px}
+.card p{font-size:17px}
+.card .meta{color:var(--m);font-weight:700;margin-bottom:6px}
+.art{width:120px;height:120px;border-radius:16px;background:#f7f5e6;padding:6px;margin-bottom:12px}
+.note{margin-top:24px;max-width:62ch;font-size:18px}
+
+/* stats */
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));margin-bottom:24px}
+.stat{border:1px solid var(--cl);border-radius:12px;padding:14px;background:var(--c)}
+.stat b{display:block;font-size:34px;line-height:1.1;font-weight:800}
+.stat span{font-size:16px;color:var(--m)}
+
+/* troops */
+.bar{display:grid;grid-template-columns:70px 1fr 24px;align-items:center;gap:8px;margin-top:8px;font-size:16px}
+.bar b{text-align:right}
+progress{appearance:none;-webkit-appearance:none;width:100%;height:10px;border:0;border-radius:5px;background:var(--cl);overflow:hidden;color:var(--bar)}
+progress::-webkit-progress-bar{background:var(--cl)}
+progress::-webkit-progress-value{background:var(--bar)}
+progress::-moz-progress-bar{background:var(--bar)}
+.atk{--bar:light-dark(#a8392a,#e27a62)}
+.def{--bar:light-dark(#2f6d2a,#8fcf7a)}
+.feature{display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin:28px 0}
+.feature .art{width:150px;height:150px;margin:0}
+.tt{margin-top:10px}
+.feature p{flex:1 1 280px;max-width:62ch;font-size:18px}
+.lab{font-weight:800}
+
+/* play + footer */
+.play .lead{max-width:56ch}
+.play .big{font-size:21px;font-weight:700;max-width:46ch;margin-bottom:16px}
+.play .back{display:inline-flex;align-items:center;min-height:44px;font-weight:700;margin-top:18px}
+footer.band{padding:32px 0;font-size:16px}
+footer.band p+p{margin-top:6px;color:var(--m)}
+
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .card,.btn,.nav li a{transition:transform .2s ease,filter .2s ease,background-color .2s ease}
+  .card:hover{transform:translateY(-3px)}
+}
+@media (max-width:480px){.band{padding:48px 0}.band.hero{padding:0 0 36px}.crest{width:96px;height:96px;margin-top:-48px}.btn{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<script src="../header.js"></script>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/logo.webp" width="32" height="32" alt="">Shires of Arcady</a>
+    <ul>
+      <li><a href="#day">Your day</a></li>
+      <li><a href="#round">A round</a></li>
+      <li><a href="#land">Land</a></li>
+      <li><a href="#war">War</a></li>
+      <li><a href="#play">Play</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header id="top">
+  <img class="banner" src="assets/banner.webp" width="1536" height="512" alt="Rolling green hills with a village of thatched cottages, a stone tower, sheep in a meadow and a ripe wheat field, seen past an apple tree in blossom">
+  <div class="band leaf hero">
+    <div class="wrap">
+      <img class="crest" src="assets/logo.webp" width="512" height="512" alt="Round emblem of a flowering apple tree in a bronze rim">
+      <div class="text">
+        <h1>Shires of Arcady</h1>
+        <p class="tag">Steward a medieval shire one day at a time, month after month.</p>
+        <p class="sub">A browser game of land, grain, silver and the occasional siege, with a single choice to make each day.</p>
+        <div class="btns">
+          <a class="btn main" href="#play">Join the next round</a>
+          <a class="btn alt" href="#round">See how a round runs</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="band sage" id="day">
+  <div class="wrap">
+    <h2>What you do with a day</h2>
+    <p class="lead">You steward a shire in the green country of Arcady. Every acre of it holds one building, and you decide which: cottages for your folk, grain fields, silver mines, market stalls or stone keeps. After that it comes down to your days, and each day you get to do one thing.</p>
+    <div class="grid" id="days"></div>
+    <p class="note">Days you leave unplayed are never lost. Your people spend them for you, on the fields when the grain won't last a day and in the mines otherwise.</p>
+  </div>
+</section>
+
+<section class="band leaf" id="round">
+  <div class="wrap">
+    <h2>A month passes every real day</h2>
+    <p class="lead">In Arcady a real day is a month of 20 days for every shire, and a day lets you do one thing. Here is how a shire begins and what keeps happening around you while you decide.</p>
+    <div class="stats" id="start"></div>
+    <div class="grid" id="rounds"></div>
+  </div>
+</section>
+
+<section class="band meadow" id="land">
+  <div class="wrap">
+    <h2>Every acre holds one building</h2>
+    <p class="lead">A building needs a free acre, and scouting is the only way to find more besides war. So the shape of your shire is a long string of small bargains, and every one of them is priced in silver an acre.</p>
+    <div class="grid five" id="buildings"></div>
+  </div>
+</section>
+
+<section class="band wheat" id="war">
+  <div class="wrap">
+    <h2>Take land, or wreck what was built</h2>
+    <p class="lead">You can declare war on any shire and march on it. Troops eat nothing and cost nothing to keep, so what holds you back is the silver they cost and the two days an attack takes. Morale multiplies both armies' strength, and hungry troops fight at four fifths.</p>
+    <div class="grid five" id="troops"></div>
+    <div class="feature">
+      <img class="art" src="assets/attack-bombard.webp" width="256" height="256" alt="A stone keep with a boulder sailing in and chunks flying off its wall">
+      <p>Stone keeps raise your defence by five times their share of your acres, up to half again, but only against an open assault. The four special attacks go round them, and each one strikes 40% harder at the troops it is aimed at. That is how a siege engine ends up beating a wall.</p>
+    </div>
+    <div class="grid wide" id="attacks"></div>
+  </div>
+</section>
+
+<section class="band stone" id="together">
+  <div class="wrap">
+    <h2>Fellowships, informers and pacts</h2>
+    <p class="lead">Nobody rules Arcady alone. Shires band together, whisper in the dark and sign agreements they may or may not keep.</p>
+    <div class="grid" id="together-cards"></div>
+  </div>
+</section>
+
+<section class="band apple play" id="play">
+  <div class="wrap">
+    <h2>Rounds open on the RealmForge game server</h2>
+    <p class="big">Shires of Arcady is free to play, in any browser, with nothing to install.</p>
+    <p class="lead">There is no public game address yet, so for now this page is as far as the road goes. When your round opens you will have 100 acres, 1,000 silver, 20 militia and 60 days of protection, and a first day that is entirely yours to spend.</p>
+    <a class="back" href="#top">Back to the top</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="band loam">
+  <div class="wrap">
+    <p>Shires of Arcady runs on RealmForge · CC BY-NC-SA 4.0 · Dragonsys</p>
+    <p>Art generated by Dragonsys.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const put = (id, items, fn) => { document.getElementById(id).innerHTML = items.map(fn).join(''); };
+
+  const days = [
+    ['Scout the wilds', 'Your scouts mark out 10 new acres beyond the hedgerows, free to build on. It is the only way to grow without a war.'],
+    ['Work the fields', 'Every grain field yields 25 bushels. Fields give nothing on any other day, so you choose when the harvest comes.'],
+    ['Work the mines', 'Every silver mine yields 50 silver, and only on the day you send your people down.'],
+    ['Rouse the folk', 'Ride out among the shire and lift spirits. Morale rises 5% more than the day would bring anyway.'],
+    ['Study', 'Husbandry, mining, building, commerce or the armoury. A day of study is a point of that learning, worth 1% and capped at 50%: bigger harvests, richer mines, roomier cottages, a higher income ceiling or cheaper troops.'],
+    ['March to war', 'An attack takes two days. Militia, lancers, bowmen and trebuchets ride out to take land from a neighbour or wreck what they built.'],
+    ['Send an informer', 'A spy mission takes a day. Look over a rival, coax its militia away, torch its cottages.'],
+    ['Leave it to the shire', 'Skip a day and the shire plays it for you. It works the fields or the mines, and the reeve still collects the taxes.']
+  ];
+  put('days', days, d => `<article class="card"><h3>${d[0]}</h3><p>${d[1]}</p></article>`);
+
+  const start = [['100', 'acres'], ['100', 'folk, taxed at 15%'], ['1,000', 'silver'], ['50', 'bushels of grain'], ['20', 'militia'], ['60', 'days of protection']];
+  put('start', start, s => `<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`);
+
+  const rounds = [
+    ['You settle a shire', 'You begin with 100 acres: 35 of cottages, 15 of fields, 5 of mines, 5 of markets and 40 still free to build on. Your folk are taxed at 15% and morale starts full.'],
+    ['Three months of peace', 'A new shire is protected for its first 60 days, which is three of those months. Build, scout and study with nobody at your gate.'],
+    ['The shire keeps moving', 'Whatever you do, the reeve gathers taxes, the shire eats a twentieth of a bushel a head, folk grow toward the room in your cottages, and morale comes back 1%.'],
+    ['Taxes and bread', 'Taxes are your folk times the income per head times the tax rate, and your markets raise the ceiling on that income. Folk grow 3% a day at a 15% tax, more slowly as you raise it, and not at all at 40%. A famine day costs you folk.'],
+    ['If you step away', 'A shire that nobody has played for 7 days is cleared from the round. A lord who has had enough can abdicate and take up a new shire at once, once a round.'],
+    ['Neighbours', 'Other lords tend the shires around you, and the server can run computer lords too. They build fields and cottages first, train militia and bowmen, trade and attack.']
+  ];
+  put('rounds', rounds, r => `<article class="card"><h3>${r[0]}</h3><p>${r[1]}</p></article>`);
+
+  const buildings = [
+    ['building-cottage.webp', 'A thatched cottage with a vegetable patch', 'Cottages', '150 silver an acre', 'Room for 5 folk each. More folk means more taxes.'],
+    ['building-field.webp', 'A square of ripe wheat with a sheaf and a sickle', 'Grain fields', '500 silver an acre', '25 bushels on a harvest day, and the shire eats every day.'],
+    ['building-mine.webp', 'A mine mouth in a mossy hill with a loaded cart', 'Silver mines', '1,000 silver an acre', '50 silver on a digging day.'],
+    ['building-market.webp', 'A market stall with a basket of apples and a set of scales', 'Market stalls', '1,000 silver an acre', 'Raise the income each person can reach.'],
+    ['building-keep.webp', 'A square stone keep flying a green pennant', 'Stone keeps', '4,000 silver an acre', 'Strengthen the shire against an assault.']
+  ];
+  put('buildings', buildings, b => `<article class="card"><img class="art" src="assets/${b[0]}" width="256" height="256" alt="${b[1]}"><h3>${b[2]}</h3><p class="meta">${b[3]}</p><p>${b[4]}</p></article>`);
+
+  const troops = [
+    ['Militia', 30, 2, 2, 'Cheap and even. You start with 20.'],
+    ['Lancers', 60, 6, 3, 'Built to attack.'],
+    ['Bowmen', 60, 3, 6, 'Built to defend.'],
+    ['Trebuchets', 100, 12, 4, 'The hardest hitters in the shire.'],
+    ['Informers', 25, 0, 0, 'They are for spying, not fighting.']
+  ];
+  const bar = (cls, name, v) => `<div class="bar ${cls}"><span>${name}</span><progress max="12" value="${v}" aria-label="${name} ${v}"></progress><b>${v}</b></div>`;
+  put('troops', troops, t => `<article class="card"><h3>${t[0]}</h3><p class="meta">${t[1]} silver</p>${bar('atk', 'Attack', t[2])}${bar('def', 'Defence', t[3])}<p class="tt">${t[4]}</p></article>`);
+
+  const attacks = [
+    ['Open assault', 'Everyone against everyone.', 'A win takes a tenth of the land, and a tenth of each building on it is wrecked.'],
+    ['Raid the markets and mines', 'Lancers against militia and lancers, 40% harder.', 'A win wrecks a tenth of the markets and mines.'],
+    ['Harry the countryside', 'Bowmen against lancers and bowmen, 40% harder.', 'A win wrecks a tenth of the markets and cottages.'],
+    ['Fire the cottages', 'Militia against militia, 40% harder.', 'A win burns a tenth of the cottages.'],
+    ['Bombard the keeps', 'Trebuchets against bowmen and trebuchets, 40% harder.', 'A win knocks down a tenth of the keeps.']
+  ];
+  put('attacks', attacks, a => `<article class="card"><h3>${a[0]}</h3><p><span class="lab">Who fights:</span> ${a[1]}</p><p><span class="lab">On a win:</span> ${a[2]}</p></article>`);
+
+  const together = [
+    ['Fellowships and wardens', 'Shires may band into fellowships. The members vote for a warden, who serves for a week and speaks for them to the others: declaring war on another fellowship, or offering a truce or a pact. A motion of no confidence calls a new poll.'],
+    ['Group attacks', 'Up to five shires of a fellowship can pool their troops in a single attack. The rest of the fellowship has four hours to join before the group rides. A shire keeps seven tenths of its share of the spoils, which is the price of safety in numbers.'],
+    ['Informers', 'Informers succeed by how many you have for each acre against the target\'s. They report on a shire, coax its militia away, spread dismay, talk folk into leaving, fire its granaries, torch its cottages and hunt its informers.'],
+    ['Pacts', 'A truce, with no limit. A fair-day pact for 5% more taxes, up to 2. A shield pact, up to 2, where a fifth of your ally\'s army helps defend you. A pact to stand aside, up to 3. Shires that share a pact may not attack each other.'],
+    ['The crier and the roll', 'The crier posts the news, letters pass between lords, and the shire roll ranks everyone. The Hall of Stewards honours the broadest lands, the strongest host and the most folk.'],
+    ['Meadow or Hearthside', 'The game comes in two colour themes. Meadow is cream and meadow green. Hearthside is dark loam and spring green. You pick on the Preferences page.']
+  ];
+  put('together-cards', together, c => `<article class="card"><h3>${c[0]}</h3><p>${c[1]}</p></article>`);
+}
+</script>
+</body>
+</html>

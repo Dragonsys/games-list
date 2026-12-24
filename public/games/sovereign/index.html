@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sovereign Stars</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{
+  --ink:#081019; --deep:#0f2229; --moss:#11302d; --rust:#4a2420; --bone:#ece3d0;
+  --coral:#ee8a6f; --sea:#8fd6c0; --text:#e8ece4; --muted:#b2c2c0; --cream:#f5ecda;
+  --head:'Unbounded','Trebuchet MS',system-ui,sans-serif;
+  --body:'Figtree','Segoe UI',system-ui,sans-serif;
+  --gut:clamp(16px,5vw,40px);
+}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:dark;background:#081019;scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:#081019;color:var(--text);font:400 17px/1.65 var(--body);-webkit-text-size-adjust:100%;overflow-wrap:break-word}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.15;margin:0}
+h2{font-size:clamp(32px,5.2vw,46px);letter-spacing:-.01em}
+h3{font-size:clamp(19px,2.6vw,22px);line-height:1.25}
+p{margin:0}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 var(--gut)}
+.band{padding:clamp(56px,9vw,104px) 0}
+.band .lead{font-size:18px;max-width:62ch;margin-top:18px}
+:focus-visible{outline:3px solid var(--sea);outline-offset:3px;border-radius:4px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:10;background:#081019;border-bottom:1px solid rgba(143,214,192,.18)}
+.nav .wrap{display:flex;align-items:center;gap:8px;min-height:56px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 15px var(--head);min-height:44px;flex:none}
+.brand img{width:36px;height:36px}
+.brand span{display:none}
+.links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links a{display:flex;align-items:center;min-height:44px;padding:0 9px;font-size:15px;font-weight:600;text-decoration:none;color:var(--muted);border-radius:8px;white-space:nowrap}
+.links a:hover{color:var(--cream);background:rgba(255,255,255,.07)}
+.links a.join{background:var(--coral);color:#1a0d0a;margin-left:4px}
+.links a.join:hover{background:#f6a38b;color:#1a0d0a}
+@media(min-width:620px){.brand span{display:inline}.links a{padding:0 14px}}
+
+/* hero */
+.hero{background:#081019}
+.banner{position:relative;height:46vh;min-height:260px;max-height:520px;overflow:hidden}
+.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:12% 50%;max-width:none}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#081019 4%,rgba(8,16,25,.78) 38%,rgba(8,16,25,0) 75%)}
+.banner .wrap{position:absolute;left:0;right:0;bottom:0;z-index:1;padding-bottom:22px}
+.banner h1{font-size:clamp(34px,9vw,52px);color:var(--cream);text-shadow:0 2px 18px rgba(0,0,0,.7)}
+.banner .tag{font-size:clamp(17px,2.6vw,20px);margin-top:10px;max-width:34ch;color:#f1f4ec;text-shadow:0 1px 12px rgba(0,0,0,.8)}
+.hero-cta{padding-top:22px;padding-bottom:clamp(40px,7vw,72px);display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.hero-cta p{flex:1 1 320px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:999px;background:var(--coral);color:#1a0d0a;font:700 16px var(--body);text-decoration:none;border:2px solid var(--coral);transition:transform .15s,background .15s}
+.btn:hover{background:#f6a38b;border-color:#f6a38b;transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--cream);border-color:rgba(245,236,218,.45)}
+.btn.ghost:hover{background:rgba(255,255,255,.08);border-color:var(--cream)}
+
+/* what you do */
+.do{background:var(--deep)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:36px}
+.stat{background:rgba(255,255,255,.05);border:1px solid rgba(143,214,192,.2);border-radius:14px;padding:16px 14px}
+.stat b{display:block;font:700 clamp(24px,6vw,34px)/1.1 var(--head);color:var(--sea)}
+.stat span{display:block;margin-top:8px;font-size:15px;color:var(--muted);line-height:1.4}
+.do .two{display:grid;gap:28px;margin-top:36px}
+.do .two p{color:var(--text)}
+@media(min-width:800px){.do .two{grid-template-columns:1fr 1fr;gap:48px}}
+
+/* worlds */
+.worlds{background:var(--bone);color:#1b2428}
+.worlds h2{color:#0f1c20}
+.worlds .lead{color:#33424a}
+.grid{display:grid;gap:14px;margin-top:36px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.world{background:#f8f2e4;border:1px solid #cdbfa3;border-radius:14px;padding:18px}
+.world h3{color:#0f1c20;font-size:19px}
+.world p{margin-top:8px;font-size:16px;color:#33424a;line-height:1.5}
+.worlds .note{margin-top:28px;max-width:70ch;color:#33424a}
+
+/* round */
+.round{background:var(--rust);color:var(--cream)}
+.round .lead{color:#ecd9c9}
+.round .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.step{background:rgba(0,0,0,.24);border-radius:14px;padding:20px}
+.step h3{color:#ffd9c9}
+.step p{margin-top:10px;font-size:16px;color:#f1e3d6;line-height:1.55}
+.ladder{margin:40px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.ladder li{padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.28);font-size:15px;font-weight:600;line-height:1.3}
+.ladder li:first-child{background:var(--sea);color:#0b1d1a}
+.round .after{margin-top:16px;max-width:70ch;color:#ecd9c9}
+
+/* highlights */
+.hl{background:var(--moss)}
+.hl .lead{color:var(--muted)}
+.rows{display:grid;gap:clamp(36px,6vw,64px);margin-top:48px}
+.row{display:grid;gap:22px;align-items:center}
+.plate{background:var(--bone);border-radius:24px;padding:14px;width:min(100%,280px)}
+.row h3{font-size:clamp(22px,3.4vw,28px)}
+.row p{margin-top:12px;color:var(--text)}
+.row .kick{margin-top:12px;color:var(--sea);font-weight:600;font-size:16px}
+@media(min-width:760px){
+  .row{grid-template-columns:280px 1fr;gap:48px}
+  .row:nth-child(even){grid-template-columns:1fr 280px}
+  .row:nth-child(even) .plate{order:2;justify-self:end}
+}
+
+/* more */
+.more{background:var(--deep)}
+.more .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.more .card{background:rgba(255,255,255,.05);border:1px solid rgba(143,214,192,.2);border-radius:14px;padding:20px}
+.more .card p{margin-top:10px;font-size:16px;color:var(--muted);line-height:1.55}
+
+/* play */
+.play{background:var(--coral);color:#1a0d0a;text-align:center}
+.play .wrap{display:flex;flex-direction:column;align-items:center}
+.play img{width:112px;height:112px}
+.play h2{margin-top:18px;max-width:20ch}
+.play p{margin-top:18px;max-width:56ch;font-size:18px}
+.play :focus-visible{outline-color:#1a0d0a}
+.play .btn{margin-top:28px;background:#1a0d0a;border-color:#1a0d0a;color:var(--cream)}
+.play .btn:hover{background:#34201b;border-color:#34201b}
+
+/* footer */
+footer{background:#081019;padding:36px 0 44px;color:var(--muted);font-size:15px;text-align:center}
+footer p+p{margin-top:8px}
+
+@media(prefers-reduced-motion:no-preference){
+  .plate img{animation:drift 7s ease-in-out infinite}
+  .row:nth-child(even) .plate img{animation-delay:-3s}
+  @keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<script src="../header.js"></script>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Sovereign Stars, back to top"><img src="assets/logo.webp" width="36" height="36" alt=""><span>Sovereign Stars</span></a>
+    <nav class="links" aria-label="Sections">
+      <a href="#do">Empire</a>
+      <a href="#worlds">Worlds</a>
+      <a href="#round">Round</a>
+      <a href="#highlights">War</a>
+      <a class="join" href="#play">Play</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <div class="banner">
+    <img src="assets/banner.webp" width="2172" height="724" alt="Planets, a sun and a small fleet of warships across a field of stars">
+    <div class="wrap">
+      <h1>Sovereign Stars</h1>
+      <p class="tag">Settle planets, run a star empire and send fleets across the void.</p>
+    </div>
+  </div>
+  <div class="wrap hero-cta">
+    <p>A browser game of planets, tax and tempers, played five years at a time. Keep your people fed and calm, and your fleet ready for a rival or a pirate band.</p>
+    <a class="btn" href="#play">Join the next round</a>
+  </div>
+</section>
+
+<section class="band do" id="do">
+  <div class="wrap">
+    <h2>Every planet has a job, and you pick which</h2>
+    <p class="lead">You begin with 27 worlds already humming: mines, resorts, cities, academies, and a farm, a laboratory and a capitol to hold it together. From there the empire is yours to shape.</p>
+    <div class="stats" id="stats"></div>
+    <div class="two">
+      <p>Tax your people, and watch how far you can push them. Feed them from your own farm worlds or from the food market, pay the bills that come due every year, and keep order on your worlds before murmurs turn into riots. Planets come from a market every empire shares. It opens with 300 and gains 100 a day, so the early buyers get first pick.</p>
+      <p>When your treasury and your people are in good shape, turn outward. Build marines, strikecraft, orbital forts and battlecruisers, and take planets from your rivals. Send operatives into the shadows. Sign accords with the empires you trust. Somewhere out there nine pirate bands are sitting on loot that has your name on it.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band worlds" id="worlds">
+  <div class="wrap">
+    <h2>Ten kinds of world, one job each</h2>
+    <p class="lead">What you build decides what your empire is good at. Mines pay out no matter what, while resorts pay more but depend on a calm populace.</p>
+    <div class="grid" id="worldgrid"></div>
+    <p class="note">Bombs can leave a world in ruins, which shelters no one and costs nothing to hold. Reclaiming ruined worlds turns them back into any kind of planet for 600 credits each, up to 300 at a time, without spending a turn.</p>
+  </div>
+</section>
+
+<section class="band round" id="round">
+  <div class="wrap">
+    <h2>Every turn is a year, and you get five a day</h2>
+    <p class="lead">Turns you leave unused are lost, so the best empires check in each day. A new empire is protected for its first 30 years, six days, which is long enough to find its feet before the pirates come looking.</p>
+    <div class="grid" id="steps"></div>
+    <ul class="ladder" id="ladder" aria-label="The ladder of unrest, from calm to a military junta"></ul>
+    <p class="after">A hungry year pushes an empire two steps down the ladder, unpaid bills one, and a tax above 50% one. A quiet year lifts it one. Resorts earn less at every step and nothing under a junta, and from armed uprisings down, civil war eats into your planets and people.</p>
+  </div>
+</section>
+
+<section class="band hl" id="highlights">
+  <div class="wrap">
+    <h2>Fleets, labs and a bomb you can only buy</h2>
+    <p class="lead">You may attack 20 times a day. How you do it, and who you do it to, is the game.</p>
+    <div class="rows" id="rows"></div>
+  </div>
+</section>
+
+<section class="band more" id="more">
+  <div class="wrap">
+    <h2>Shadows, accords and a bank</h2>
+    <p class="lead">Not every fight happens in orbit.</p>
+    <div class="grid" id="morecards"></div>
+  </div>
+</section>
+
+<section class="band play" id="play">
+  <div class="wrap">
+    <img src="assets/logo.webp" width="112" height="112" alt="A planet circled by a glowing ring">
+    <h2>Your first year is waiting</h2>
+    <p>Rounds open on the RealmForge game server, and it is free to play in any browser. When the next round opens, you will start with 27 planets, 40 million people and 10,000 credits.</p>
+    <a class="btn" href="#top">Back to the top</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Sovereign Stars runs on RealmForge · CC BY-NC-SA 4.0 · Dragonsys</p>
+    <p>Art generated by Dragonsys</p>
+  </div>
+</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const stats = [
+    ['27', 'planets on day one'],
+    ['40', 'million people, taxed at 23%'],
+    ['10,000', 'credits in the treasury'],
+    ['30', 'years of protection, which is six days']
+  ];
+  const worlds = [
+    ['Mining world', 'Pays 2,555 credits a year, whatever happens.'],
+    ['Resort world', 'Visitors bring 2,920 credits, less with unrest and pollution.'],
+    ['Fuel world', 'Earns more the scarcer fuel gets across the whole galaxy, and adds a point of pollution.'],
+    ['Farm world', 'Grows 53 megatons of food a year.'],
+    ['City world', 'Brings 210 credits of trade and 4.2 million births.'],
+    ['Academy world', 'Draws 17 million new arrivals, fewer as the worlds fill and as tax rises above 23%.'],
+    ['Laboratory world', 'Builds a frigate every year, lifts every world’s output, and may make a discovery.'],
+    ['Capitol world', 'Houses 50 commanders or 300 operatives. With one capitol for every 10 planets, unpaid bills do not stir unrest.'],
+    ['Shipyard world', 'Turns out 15 units’ worth of craft, split across six kinds as you set the shipyards.'],
+    ['Scrubber world', 'Clears 4 points of pollution.']
+  ];
+  const steps = [
+    ['Harvest', 'Your worlds yield credits and food, each laboratory builds a frigate, and your people pay tax. Each million people pays 3 credits for every percent of tax.'],
+    ['Bills', 'Every planet costs 980 credits to keep and every craft 1% of its price. Past 27 planets, craft cost 0.4% more and every bill 0.2% more for each extra world.'],
+    ['Mouths', 'Your people and your marines eat. People are born, arrive, die and leave, and unrest cuts births and arrivals while it drives more of them away.'],
+    ['Order', 'Calm holds, or it does not. Each year your empire may slide down the ladder of unrest, or climb back up it.']
+  ];
+  const ladder = ['Calm', 'Murmurs of dissent', 'Scattered riots', 'Mass protests', 'Open factional strife', 'Armed uprisings', 'Revolution', 'A military junta'];
+  const rows = [
+    ['land-tourism', 'A resort world pays 2,920 credits a year', 'Visitors are generous only when things are calm. Unrest and pollution eat into a resort’s take, and under a military junta it earns nothing at all.', 'Keep your people content and your skies clean.'],
+    ['land-research', 'Laboratories keep surprising you', 'Each laboratory world has a 0.4% chance every year of a discovery: four new frigates, a better harvest of 300 megatons, a trade secret worth 15,000 credits, or, once in ten finds, a mothership. No empire can hold more than one.', 'The mothership is never found twice.'],
+    ['unit-heavy', 'Battlecruisers, and a flagship that grows on its own', 'A battlecruiser costs 966 credits and strikes and defends at 6. Your flagship grows 5% a year by itself, and when it is complete it doubles the strength of your battlecruisers.', 'Frigates get five rounds of fire before anything fires back.'],
+    ['attack-invasion', 'An invasion is fought on three fronts', 'Marines meet marines, strikecraft meet orbital forts, and battlecruisers and frigates meet the same. Win two of three and you take a tenth of the target’s planets and credits. A front where you send nothing is lost, so marines alone can never take a planet.', 'Marines need a commander for every 50, strikecraft a tender for every 100.'],
+    ['attack-hunt', 'Nine pirate bands, from the Dust Jackals to the Redmoon Syndicate', 'Hunting a band takes half its loot and planets, even while you are under protection, and it does not count against your day’s attacks. The bands hit back: each day one may strike an empire out of protection for 3% to 10% of its credits, food and planets, and a band remembers who hunted it last.', 'Spying on a band costs nothing.'],
+    ['attack-nova', 'Superweapons, if you can find a broker', 'A nova bomb lays waste to a quarter of the target’s planets, 300 at most, and kills a tenth of its people. Nothing stops it, but one in ten is a dud. You cannot build one. An empire with more operatives than planets may be offered one now and then, for 600,000 credits.', 'Toxin bombs and mind bombs are on the same black market.']
+  ];
+  const more = [
+    ['Operatives', 'For 2,047 credits each, they gather intelligence, read a rival’s accords, arm the rebels, sow desertion among marines, break an army’s spirit, bribe staff, burn food stores and seize hostages for ransom.'],
+    ['Accords', 'A non-aggression accord, an open lanes accord worth 3% more income, a mutual aid pact, a full defence pact, a marine defence pact, a battlecruiser screen, and a chosen pact whose share both sides set. Each binds for three days unless the proposer picks one to ten.'],
+    ['The counting house', 'Credits turned into deposits can’t be taken by any attack, pirate or bomb, and they earn 1% a day. A bond is a five-day holding that pays 10% at the end, and more as the overseer’s fund grows.'],
+    ['The overseer', 'A faceless overseer answers to no empire and takes 3% of everyone’s upkeep on top of their bills. Each day 30% of the fund goes back out, shared by how calm each empire is.'],
+    ['Passing freighters', 'Freighters hail your empire with offers that stay open a day. A grain freighter sells 100 megatons of food for 2,500 credits, half the market price, and a merchant convoy lifts your tax and credits by 5% for a day.'],
+    ['Daily titles', 'Three titles go out each day, for the top score, the most planets and the highest net worth. The day’s leading empire receives the Sovereign’s Purse of 25,000 credits.']
+  ];
+  $('stats').innerHTML = stats.map(s => `<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+  $('worldgrid').innerHTML = worlds.map(w => `<article class="world"><h3>${w[0]}</h3><p>${w[1]}</p></article>`).join('');
+  $('steps').innerHTML = steps.map(s => `<article class="step"><h3>${s[0]}</h3><p>${s[1]}</p></article>`).join('');
+  $('ladder').innerHTML = ladder.map(l => `<li>${l}</li>`).join('');
+  $('rows').innerHTML = rows.map(r => `<article class="row"><div class="plate"><img src="assets/${r[0]}.webp" width="256" height="256" alt="" loading="lazy"></div><div><h3>${r[1]}</h3><p>${r[2]}</p><p class="kick">${r[3]}</p></div></article>`).join('');
+  $('morecards').innerHTML = more.map(m => `<article class="card"><h3>${m[0]}</h3><p>${m[1]}</p></article>`).join('');
+}
+</script>
+</body>
+</html>

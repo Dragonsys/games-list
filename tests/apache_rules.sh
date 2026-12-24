@@ -54,6 +54,15 @@ expect 200 8088 "$g" /realmforge
 expect 200 8088 "$g" /assets/default.css
 expect 200 8088 "$g:443" /
 expect 200 8088 GAMES.DragonSys.org /
+# A folder with its own index.html (the game pages) gets that page, after a redirect that adds the slash.
+expect 200 8088 "$g" /games/
+expect 200 8088 "$g" /games/bnt/
+expect 200 8088 "$g" /games/bnt/assets/logo.webp
+expect 200 8088 "$g" /games/header.js
+expect 200 8088 "$g" /games/fonts/fonts.css
+expect 301 8088 "$g" /games
+expect 301 8088 "$g" /games/bnt
+expect 403 8088 example.com /games/
 # The app's own folders and files never are.
 expect 403 8088 "$g" /config/
 expect 403 8088 "$g" /src/autoload.php

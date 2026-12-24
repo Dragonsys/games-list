@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dragonsys games</title>
+<meta name="description" content="Free browser games from Dragonsys: strategy worlds on the RealmForge engine, a space trading game and a fantasy role-playing game. Pick one and see what it's like.">
+<link rel="icon" href="hearthvale/assets/logo.webp">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#10151f;--card:#18202e;--line:#2c3850;--text:#e8e4da;--muted:#a9b0bf;--gold:#e0a84a}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 "Alegreya Sans",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 28px}
+h1{font:700 clamp(34px,6vw,54px)/1.1 Alegreya,serif;margin:0 0 10px}
+header p{margin:0;max-width:52ch;color:var(--muted);font-size:19px}
+section{padding:12px 0 40px}
+section>h2{font:700 28px/1.2 Alegreya,serif;margin:0 0 4px}
+section>p{margin:0 0 18px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:22px}
+a.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--gold)}
+.card img{display:block;width:100%;aspect-ratio:3/1;object-fit:cover}
+.card div{padding:16px 18px 20px}
+.card h3{font:700 24px/1.2 Alegreya,serif;margin:0 0 6px}
+.card p{margin:0;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--muted);font-size:15px}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<script src="header.js"></script>
+<div class="wrap">
+<header>
+  <h1>Worlds to rule</h1>
+  <p>Free games you play in your browser, a little each day. Pick one to see what it's like.</p>
+</header>
+<main>
+<section id="realmforge" aria-labelledby="realmforge-title">
+  <h2 id="realmforge-title">RealmForge worlds</h2>
+  <p>Strategy games played over a round of a few weeks, all on the RealmForge engine. Rounds aren't open to the public yet.</p>
+  <div class="grid">
+    <a class="card" href="hearthvale/"><img src="hearthvale/assets/banner.webp" alt="" loading="lazy"><div><h3>Hearthvale</h3><p>A small valley realm to farm, build, trade and raid, and the friendliest place to start.</p></div></a>
+    <a class="card" href="baronies/"><img src="baronies/assets/banner.webp" alt="" loading="lazy"><div><h3>Ashen Baronies</h3><p>Rival barons carving new lands out of the wasteland, one region at a time.</p></div></a>
+    <a class="card" href="sovereign/"><img src="sovereign/assets/banner.webp" alt="" loading="lazy"><div><h3>Sovereign Stars</h3><p>Settle planets, run a star empire and send fleets across the void.</p></div></a>
+    <a class="card" href="shires/"><img src="shires/assets/banner.webp" alt="" loading="lazy"><div><h3>Shires of Arcady</h3><p>Steward a medieval shire one day at a time, month after month.</p></div></a>
+    <a class="card" href="glassfalcon/"><img src="glassfalcon/assets/banner.webp" alt="" loading="lazy"><div><h3>The Glass Falcon</h3><p>Fantasy counties with twenty peoples, books of spells and a prize handed out every day.</p></div></a>
+    <a class="card" href="seventh/"><img src="seventh/assets/banner.webp" alt="" loading="lazy"><div><h3>Seventh Day</h3><p>Rise as a young god, win followers with miracles, and be the last one still worshipped.</p></div></a>
+    <a class="card" href="cornerkings/"><img src="cornerkings/assets/banner.webp" alt="" loading="lazy"><div><h3>Corner Kings</h3><p>Run the best food stand in the city, hire the best cooks, and buy out the famous diner.</p></div></a>
+  </div>
+</section>
+<section id="more" aria-labelledby="more-title">
+  <h2 id="more-title">More games</h2>
+  <p>Two classic browser games, brought up to date and open to play now.</p>
+  <div class="grid">
+    <a class="card" href="bnt/"><img src="bnt/assets/background.webp" alt="" loading="lazy"><div><h3>BlackNova Traders</h3><p>Buy low and sell high between ports, settle planets, build an alliance and fight for control of the galaxy.</p></div></a>
+    <a class="card" href="lotgd/"><img src="lotgd/assets/village.webp" alt="" loading="lazy"><div><h3>Legend of the Green Dragon</h3><p>Hunt in the forest, train with the masters, swap insults at the tavern, and one day walk into the dragon's cave.</p></div></a>
+  </div>
+</section>
+</main>
+<footer>Every game here is free to play in any browser. To find a server running one, head back to the <a href="/">game list</a>.</footer>
+</div>
+</body>
+</html>
