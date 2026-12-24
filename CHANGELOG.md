@@ -2,6 +2,17 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The site now serves a page for each game under `/games/`, with an index of them all. The seven RealmForge worlds
+  have a section of their own, and BlackNova Traders and Legend of the Green Dragon sit in a second one. A header with
+  a link back to the list and a Games menu comes from one shared script, `games/header.js`. The index always shows it,
+  and a game page shows it only when the visit came from the index or another game page, so a game page opened
+  straight from a link or a bookmark looks just as it was made. A folder with its own `index.html` is now served as
+  that page, with the slash added first, both by the `.htaccess` rules and by `public/router.php` (#85).
+
 ## [0.6.0] - 2026-12-23
 
 ### Added

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ashen Baronies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..800;1,400..500&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ece8e1,#1d1512);
+  --band:light-dark(#ddd5c9,#281b16);
+  --card:light-dark(#f7f4ef,#32231d);
+  --tint:light-dark(#d3c8b9,#3d2a22);
+  --line:light-dark(#c2b8aa,#4a352c);
+  --text:light-dark(#231f1b,#efe6da);
+  --muted:light-dark(#5b5248,#bcae9f);
+  --accent:light-dark(#9c3b12,#ee7d48);
+  --btn:light-dark(#9c3b12,#ee7d48);
+  --btn-text:light-dark(#fff8ef,#1d1512);
+  --rust:light-dark(#8c3510,#3a1c13);
+  --foot:light-dark(#cfc4b5,#130d0b);
+  --ring:light-dark(#1d1512,#fff4e6);
+  --ring-2:light-dark(#fff4e6,#1d1512);
+  --serif:"Alegreya",Georgia,"Times New Roman",serif;
+}
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 var(--serif);-webkit-text-size-adjust:100%}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:800;line-height:1.1;margin:0}
+h1{font-size:clamp(2.25rem,7.5vw,3.25rem)}
+h2{font-size:clamp(2rem,5.5vw,2.75rem);margin-bottom:.5em}
+h3{font-size:1.3rem;margin-bottom:.35em}
+p{margin:0 0 1em}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px;box-shadow:0 0 0 6px var(--ring-2)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+section{scroll-margin-top:12px}
+.band{padding:56px 0}
+.rust{background:var(--rust);color:#f8efe4}
+.rust .lede,.rust p{color:#f1e4d4}
+.lede{font-size:1.15rem;max-width:44rem}
+.muted{color:var(--muted)}
+
+/* nav */
+.nav{background:var(--foot);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px}
+.brand{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font-weight:800;font-size:1.1rem}
+.brand img{width:32px;height:32px}
+.nav ul{display:flex;flex-wrap:wrap;gap:0 2px;list-style:none;margin:0;padding:0}
+.nav li a{display:flex;align-items:center;min-height:44px;padding:0 7px;text-decoration:none;font-size:.95rem}
+.nav li a:hover{color:var(--accent);text-decoration:underline}
+
+/* hero */
+.hero{position:relative;min-height:clamp(300px,46svh,520px);display:flex;align-items:flex-end;overflow:hidden;background:#1d1512;color:#f8efe4}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%;animation:drift 30s ease-in-out infinite alternate}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(20,11,8,.92) 0%,rgba(20,11,8,.55) 45%,rgba(20,11,8,.05) 80%)}
+.hero .wrap{position:relative;z-index:1;padding-top:32px;padding-bottom:28px;width:100%}
+.hero p{font-size:1.2rem;max-width:34rem;margin:.5em 0 1em;color:#f5e8d8}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.05)}}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:6px;background:var(--btn);color:var(--btn-text);font:800 1.05rem var(--serif);text-decoration:none;border:2px solid var(--btn)}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:transparent;color:#f8efe4;border-color:#f8efe4}
+.btn.ghost:hover{background:rgba(255,255,255,.12)}
+.hero :focus-visible{outline-color:#fff4e6;box-shadow:0 0 0 6px #1d1512}
+
+/* what you do */
+.split{display:grid;gap:28px;align-items:center}
+.art{background:var(--tint);border-radius:10px;padding:20px;display:grid;place-items:center}
+.art img{width:100%;max-width:260px}
+figure.art{margin:0}
+.cap{margin-top:8px;font-size:.95rem}
+h3.gap{margin-top:36px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:28px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.stat b{display:block;font-size:2rem;line-height:1.1;font-weight:800;color:var(--accent)}
+.stat span{font-size:1rem;color:var(--muted)}
+.regions{display:grid;gap:12px;margin-top:20px}
+.region{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.region h3{font-size:1.15rem}
+.region p{margin:0;font-size:1rem;color:var(--muted)}
+
+/* round */
+.phases{display:grid;gap:14px;margin-top:28px}
+.phase{background:rgba(0,0,0,.22);border-radius:8px;padding:18px 20px}
+.phase p{margin:0}
+
+/* highlights */
+.band2{background:var(--band)}
+.feature{display:grid;gap:22px;align-items:center;padding:32px 0}
+.feature+.feature{border-top:1px solid var(--line)}
+.feature h3{font-size:clamp(1.6rem,4.5vw,2rem)}
+.feature p:last-child{margin-bottom:0}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:1rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800}
+td small{display:block;font-size:.875rem;color:var(--muted);line-height:1.35}
+td.n,th.n{text-align:right}
+.more{display:grid;gap:14px;margin-top:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.card p{margin:0;font-size:1rem}
+
+/* play */
+.play{text-align:center}
+.play img{width:140px;height:140px;margin:0 auto 12px}
+.play .lede{margin:0 auto 1em}
+
+footer{background:var(--foot);padding:28px 0;font-size:1rem;text-align:center}
+footer p{margin:.25em 0}
+
+@media (min-width:720px){
+  .wrap{padding:0 28px}
+  .nav li a{padding:0 10px;font-size:1rem}
+  .band{padding:72px 0}
+  .split,.feature{grid-template-columns:1fr 1fr;gap:44px}
+  .feature:nth-child(even) .art{order:2}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .regions{grid-template-columns:repeat(2,1fr)}
+  .phases{grid-template-columns:repeat(2,1fr)}
+  .more{grid-template-columns:repeat(2,1fr)}
+  .nav{position:sticky;top:0;z-index:5}
+}
+@media (min-width:980px){
+  .more{grid-template-columns:repeat(3,1fr)}
+  .phases{grid-template-columns:repeat(4,1fr)}
+  .stats{grid-template-columns:repeat(6,1fr)}
+  .regions{grid-template-columns:repeat(4,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .hero>img{animation:none}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body id="top">
+<script src="../header.js"></script>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/logo.webp" alt="" width="32" height="32">Ashen Baronies</a>
+    <ul>
+      <li><a href="#do">What you do</a></li>
+      <li><a href="#round">A round</a></li>
+      <li><a href="#highlights">Highlights</a></li>
+      <li><a href="#play">Play</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <img src="assets/banner.webp" alt="A walled keep with a watchtower and a torn red banner stands on scorched ground under a burning orange sky, with the ruins of a domed city on the horizon." width="2172" height="724">
+  <div class="wrap">
+    <h1>Ashen Baronies</h1>
+    <p>Rebuild a barony from the ashes and take what your neighbours cannot hold.</p>
+    <div class="btns">
+      <a class="btn" href="#play">Join the next round</a>
+      <a class="btn ghost" href="#do">See how it plays</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="do" class="band">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <h2>Scratch a holding out of the ash</h2>
+        <p class="lede">Long after the fall, barons are still carving new lands out of the wasteland, and now you are one of them. You buy regions from a market shared by every baron, decide what each one becomes, and then guard what you have built from the neighbours who would rather own it.</p>
+        <p class="lede">Regions are the whole economy. Each one pays for itself within a year, so the land you can get is the only thing holding you back.</p>
+      </div>
+      <figure class="art"><img src="assets/land-ridge.webp" alt="Jagged ore ridges split by a glowing seam of heat." width="256" height="256"><figcaption class="muted cap">Ore ridges: iron under the ash</figcaption></figure>
+    </div>
+
+    <h3 class="gap">Where every baron starts</h3>
+    <div class="stats" id="stats"></div>
+    <p class="muted">You also begin with a hundred million people to feed and a 15% tithe to collect from them.</p>
+
+    <h3 class="gap">Eight kinds of region, each one your call</h3>
+    <p>Every region costs 913 gold a year to hold and shelters 10,000,000 people, so you are always weighing what to buy against what you can afford to keep.</p>
+    <div class="regions" id="regions"></div>
+  </div>
+</section>
+
+<section id="round" class="band rust">
+  <div class="wrap">
+    <h2>How a round works</h2>
+    <p class="lede">A round lasts four to eight weeks. Inside the game, time is counted in years: one turn is one year, and you get eight turns a day.</p>
+    <div class="phases" id="phases"></div>
+  </div>
+</section>
+
+<section id="highlights" class="band band2">
+  <div class="wrap">
+    <h2>What the wasteland has in store</h2>
+    <div id="features"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>And a few more things out in the dust</h2>
+    <div class="more" id="more"></div>
+  </div>
+</section>
+
+<section id="play" class="band rust play">
+  <div class="wrap">
+    <img src="assets/logo.webp" alt="A cracked, rusted shield bearing a ruined tower against an orange sun." width="140" height="140" loading="lazy">
+    <h2>Join the next round</h2>
+    <p class="lede">Rounds open on the RealmForge game server, and the game is free to play in any browser. Gather up to five barons into a compact, or go it alone and see how long your walls hold.</p>
+    <p class="lede">The game is new and its balance is still being tuned, so some of the numbers on this page may shift before your first round.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Ashen Baronies runs on RealmForge · CC BY-NC-SA 4.0 · Dragonsys</p>
+    <p class="muted">Art generated by Dragonsys.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+
+  const stats = [
+    ['15', 'regions'],
+    ['100', 'infantry'],
+    ['2,000', 'gold'],
+    ['1,000', 'rations'],
+    ['20', 'years of protection'],
+    ['8', 'turns a day']
+  ];
+
+  const regions = [
+    ['Salt coasts', '4,330 gold a year from visitors, falling to 70%, 40% and 10% as your people lose heart.'],
+    ['Ore ridges', '3,750 gold, and your foundries turn out 1% more troops for every 1% of your land in ridges, up to 25%.'],
+    ['Sun flats', '4,390 gold, rising and falling with the weather.'],
+    ['Farmland', '301 rations, which is what keeps your people and troops fed.'],
+    ['River valleys', '3,125 gold or 750 rations, depending on how you split the harvest.'],
+    ['Foundries', 'Infantry, jets, turrets and tanks as you set the mix, with the rest paid out as gold.'],
+    ['Cities', 'Shelter for three times as many people as any other region.'],
+    ['Labs', 'A tech point each. Every point lifts output, tithes, attack and defence by 0.05%, and trims upkeep.']
+  ];
+
+  const phases = [
+    ['Each turn, a year passes', 'Your regions produce and your people pay their tithes. Every region and every soldier is paid for, everyone eats, the people grow toward the shelter you have given them, and 5% of the rations spoil.'],
+    ['Each day, eight turns', 'Any turn you skip is gone for good. Attacking costs no turns, and neither does spying, so the fighting is never rationed.'],
+    ['Across the round', 'The weather turns about three times a week, and the wasteland market gains 1,000 regions every day. The baron with the highest net worth leads, and the Hall of Barons honours the widest barony, the mightiest army and the most people.'],
+    ['When a barony falls', 'A baron with no troops left to defend it who loses a battle for land is overrun, and every region goes to the attacker. The barony lies in ashes below the living in the rankings, and a fresh one may be founded the next day, once a round.']
+  ];
+
+  const troops = [
+    ['Infantry', '280', '1', '1', 'cheap, but they eat the most'],
+    ['Jets', '343', '2', '0', 'attack only'],
+    ['Turrets', '376', '0', '2', 'defend only'],
+    ['Tanks', '2,231', '4', '4', 'do both, and are cheap to keep'],
+    ['Bombers', '1,100', '6', '0', 'fly only as far as carriers take them'],
+    ['Carriers', '2,800', '0', '2', 'each takes 5 bombers into battle']
+  ];
+
+  const troopTable = `<table>
+    <thead><tr><th>Troop</th><th class="n">Gold</th><th class="n">Attack</th><th class="n">Defence</th></tr></thead>
+    <tbody>${troops.map(t => `<tr><td>${t[0]}<small>${t[4]}</small></td><td class="n">${t[1]}</td><td class="n">${t[2]}</td><td class="n">${t[3]}</td></tr>`).join('')}</tbody>
+  </table>`;
+
+  const features = [
+    {
+      img: 'land-desert.webp',
+      alt: 'Rusted solar panels on cracked ground in front of a low orange sun.',
+      title: 'Sun flats that gamble with the sky',
+      body: `<p>Sun flats pay 4,390 gold a year, but the weather has a say. About three times a week the sky turns for the whole round at once. A heatwave lifts the flats' gold by 30% and clear skies by 15%. Overcast takes 15% away, and a dust storm takes 35%.</p>
+        <p>The news and your notices tell you when it turns. Plan around it, or curse it, but it hits every baron the same way.</p>`
+    },
+    {
+      img: 'land-foundry.webp',
+      alt: 'A brick foundry with a glowing furnace and a smoking chimney.',
+      title: 'Foundries that run on your word',
+      body: `<p>You decide what the foundries make. Give each kind of troop a share of their work, whether infantry, jets, turrets or tanks, and whatever you leave over comes out as gold.</p>
+        <p>Shift the mix and it takes hold next year, so a baron who sees war coming has to think ahead.</p>`
+    },
+    {
+      img: 'attack-siege.webp',
+      alt: 'A heavy wooden siege engine with a ram, ready against a rock wall.',
+      title: 'Three ways to take land',
+      body: `<p>Declare war, then attack up to ten times a day, though no barony takes more than three hits. An <b>assault</b> takes a fifth of the target's regions. A <b>lightning strike</b> fights at 110% for half that and is over sooner. A <b>siege</b> fights at 85% for a quarter and goes on longer.</p>
+        <p>Up to five barons of a compact can pool their troops into one group attack. The price of safety in numbers is a smaller haul for each of them.</p>`
+    },
+    {
+      img: 'unit-tank.webp',
+      alt: 'A patched, rusty tank with a smoking exhaust.',
+      title: 'An army with a shape',
+      body: `<p>Every troop has a job. Jets only attack, turrets only defend, and the tank does both for a price that makes you think twice. Troops sell back for a third of what they cost.</p>${troopTable}`
+    },
+    {
+      img: 'op-sabotage.webp',
+      alt: 'A broken wooden crate of grain and coins with a lit fuse.',
+      title: 'War by other means',
+      body: `<p>Spies cost gold, not turns. You can <b>scout</b> a rival for 5,000, <b>stir unrest</b> for 25,000 to cut their tithes by 15% and halve their growth for a day, or <b>buy deserters</b> for 80,000 to walk off 5% of their infantry.</p>
+        <p>For 80,000 you can <b>sow dread</b> so their troops fight at 85% for a day. For 100,000 you can <b>sabotage the stores</b> and burn 5% of their gold and rations. A mission works when your spies per region outmatch theirs.</p>`
+    }
+  ];
+
+  const more = [
+    ['Raider gangs', 'The Ash Gang, the Dust Riders and the Iron Warband belong to no baron. Each sits on loot and land, and each has a 10 to 15% chance a day of hitting a baron out of protection. Hunt one to take half its loot and land, or scout it first for 3,000 gold.'],
+    ['Missiles', 'A cinder missile costs 120,000 gold and lays waste to 8% of a rival\'s regions, but the world condemns the launch and your tithes fall 10% for a day. Turrets can shoot it down, and the waste it leaves can be cleared for 500 gold a region.'],
+    ['Treaties and compacts', 'Sign a toll pact, guarded trade, open roads, a watch pact, a works pact or a shield pact, and up to five barons can bind themselves into a compact.'],
+    ['Keep your people fed', 'Popular support runs from loyal down through uneasy and rioting to civil war, and your army\'s morale rides with it. A year of hunger or unpaid upkeep costs you dearly, but a feast or a bounty for 10,000 gold wins back 10 points.'],
+    ['The common fund and the bank', 'Five percent of every baron\'s tithes goes into a common fund, and half of it is shared out evenly each day. The bank pays 1% a day on deposits that no attack takes and no spy steals.'],
+    ['Quiet rounds, busy map', 'Where the server runs them, computer barons buy, train, trade, raid and attack through the same actions you use, so the wasteland is never empty.']
+  ];
+
+  $('stats').innerHTML = stats.map(s => `<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+  $('regions').innerHTML = regions.map(r => `<div class="region"><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('');
+  $('phases').innerHTML = phases.map(p => `<div class="phase"><h3>${p[0]}</h3><p>${p[1]}</p></div>`).join('');
+  $('features').innerHTML = features.map(f => `<article class="feature">
+    <div class="art"><img src="assets/${f.img}" alt="${f.alt}" width="256" height="256" loading="lazy"></div>
+    <div><h3>${f.title}</h3>${f.body}</div>
+  </article>`).join('');
+  $('more').innerHTML = more.map(m => `<div class="card"><h3>${m[0]}</h3><p>${m[1]}</p></div>`).join('');
+}
+</script>
+</body>
+</html>

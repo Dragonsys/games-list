@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legend of the Green Dragon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400&family=Alegreya+Sans:wght@400;500;700&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0D1117;--head:#111722;--panel:#151C28;--raised:#1C2433;--line:#2E3A50;--ink:#E4EAF4;--muted:#9AA8BF;--gold:#D9A84E;--gold2:#F0C46E;--green:#9CCB8A;--foe:#C9553D}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Alegreya Sans',system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:var(--gold)}a:hover{color:var(--gold2)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gold2);outline-offset:3px;border-radius:4px}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.08;margin:0;color:var(--ink)}
+h1{font-size:clamp(34px,5.4vw,54px);letter-spacing:.01em}
+h2{font-size:clamp(28px,3.8vw,40px)}
+h3{font-size:20px;font-weight:500;color:var(--gold)}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.band{padding-block:clamp(40px,6vw,88px)}
+.story{font-family:Alegreya,Georgia,serif;font-size:19px;color:#cfd7e6}
+
+nav{position:sticky;top:0;z-index:5;background:rgba(17,23,34,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap}
+nav img{height:44px;width:auto}
+nav .links{display:flex;gap:18px;margin-inline-start:auto;flex-wrap:wrap;align-items:center}
+nav .links a{color:var(--muted);text-decoration:none;font-weight:500}
+nav .links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:6px;font-weight:700;text-decoration:none;font-size:17px}
+.btn.main{background:var(--gold);color:#1a1206}.btn.main:hover{background:var(--gold2);color:#1a1206}
+.btn.alt{border:1px solid var(--gold);color:var(--gold)}.btn.alt:hover{color:var(--gold2);border-color:var(--gold2)}
+nav .btn{min-height:40px;padding:0 16px;font-size:16px}
+@media(max-width:620px){nav .links a:not(.btn){display:none}}
+
+.hero{position:relative;background:#06090d}
+.hero figure{margin:0;position:relative}
+.hero figure img{width:100%;height:clamp(300px,52vh,560px);object-fit:cover;object-position:center 40%}
+.hero figure::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,17,23,0) 35%,rgba(13,17,23,.85) 80%,var(--bg))}
+.hero .text{position:relative;margin-top:clamp(-210px,-18vw,-120px);z-index:1;padding-bottom:clamp(36px,5vw,64px)}
+.hero h1{max-width:16ch}
+.hero .story{max-width:58ch;margin-top:18px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.hero .note{margin-top:14px;color:var(--muted);font-size:15px}
+
+.day{background:var(--head);border-block:1px solid var(--line)}
+.day .intro{max-width:62ch;margin-top:14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px;margin-top:36px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.step img{aspect-ratio:3/1;object-fit:cover;width:100%}
+.step div{padding:18px 20px 22px}
+.step p{margin-top:8px;color:#cbd3e1}
+.step .n{font-family:Cinzel,serif;color:var(--muted);font-size:14px}
+
+.new{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,64px);align-items:start}
+@media(max-width:860px){.new{grid-template-columns:minmax(0,1fr)}}
+.new .lead p{margin-top:14px}
+.new .lead img{border-radius:10px;margin-top:26px;border:1px solid var(--line)}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:26px 30px}
+.feat h3{font-size:18px}
+.feat p{margin-top:6px;color:#cbd3e1}
+
+.gallery{background:var(--head);border-block:1px solid var(--line)}
+.ghead{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ghead p{color:var(--muted);margin-top:8px}
+.arrows{display:flex;gap:10px}
+.arrows button{width:46px;height:46px;border-radius:50%;border:1px solid var(--gold);background:transparent;color:var(--gold);font-size:22px;cursor:pointer}
+.arrows button:hover{color:var(--gold2);border-color:var(--gold2)}
+.strip{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:28px;padding-bottom:12px;scrollbar-color:var(--line) transparent}
+.strip figure{flex:0 0 min(86%,620px);margin:0;scroll-snap-align:start}
+.strip img{border-radius:10px;aspect-ratio:3/1;object-fit:cover;width:100%;border:1px solid var(--line)}
+.strip figcaption{margin-top:10px;font-family:Cinzel,serif;color:var(--ink)}
+.strip figcaption span{display:block;font-family:'Alegreya Sans',sans-serif;color:var(--muted);font-size:15px}
+
+.join{text-align:center}
+.join .story{max-width:54ch;margin:16px auto 0}
+.join .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+
+footer{border-top:1px solid var(--line);background:#0a0e13;color:var(--muted);font-size:14px}
+footer .wrap{padding-block:30px;display:grid;gap:10px}
+footer a{color:var(--muted)}footer a:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+<script src="../header.js"></script>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a href="#top" aria-label="Legend of the Green Dragon, back to top"><img src="assets/banner-2x.webp" alt="Legend of the Green Dragon" width="287" height="88"></a>
+    <div class="links">
+      <a href="#day">How a day goes</a>
+      <a href="#new">What's new</a>
+      <a href="#gallery">The realm</a>
+      <a class="btn main" href="https://lotgd.dragonroost.org/">Play free</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <figure><img src="assets/dragon.webp" alt="The mouth of the Green Dragon's lair, a dark cave lit by green light"></figure>
+  <div class="wrap text">
+    <h1>The Green Dragon is waiting in its cave</h1>
+    <p class="story">Legend of the Green Dragon is a browser role-playing game you play a little each day. Hunt in the forest, train with the masters, trade insults at the tavern, and when you're strong enough, walk into the cave and face the dragon that has been taking villagers for longer than anyone remembers.</p>
+    <div class="cta">
+      <a class="btn main" href="https://lotgd.dragonroost.org/create.php">Create a character</a>
+      <a class="btn alt" href="https://lotgd.dragonroost.org/">Sign in</a>
+    </div>
+    <p class="note">Free to play in any browser, on a computer or a phone. Nothing to install.</p>
+  </div>
+</header>
+
+<section class="day band" id="day" aria-labelledby="day-h">
+  <div class="wrap">
+    <h2 id="day-h">How a day goes</h2>
+    <p class="story intro">Every game day hands you a fresh set of forest turns. Spend them how you like, then come back when the new day breaks. A few minutes a day is enough, and you can play as long as your turns last.</p>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<section class="band" id="new" aria-labelledby="new-h">
+  <div class="wrap new">
+    <div class="lead">
+      <h2 id="new-h">Played it years ago? Come back and look</h2>
+      <p class="story">This is the game you remember, with its creatures, masters and village banter kept from version 1.1.2. What changed is everything around them: a new interface, original art, and a lot of small fixes that make each day smoother.</p>
+      <p class="story">If you never played it, all of this just means the classic game, in good shape.</p>
+      <img src="assets/contracts.webp" alt="The contract board in the village square, covered in pinned notices" loading="lazy">
+    </div>
+    <div class="feats" id="feats"></div>
+  </div>
+</section>
+
+<section class="gallery band" id="gallery" aria-labelledby="gal-h">
+  <div class="wrap">
+    <div class="ghead">
+      <div>
+        <h2 id="gal-h">Walk the realm</h2>
+        <p>Every place in the game has its own scene. Here are a few of them.</p>
+      </div>
+      <div class="arrows">
+        <button type="button" id="prev" aria-label="Previous picture">&#8249;</button>
+        <button type="button" id="next" aria-label="Next picture">&#8250;</button>
+      </div>
+    </div>
+    <div class="strip" id="strip" tabindex="0" aria-label="Scenes from the game"></div>
+  </div>
+</section>
+
+<section class="join band" aria-labelledby="join-h">
+  <div class="wrap">
+    <h2 id="join-h">Your first forest fight is a click away</h2>
+    <p class="story">Pick a name and a race, step into the village square, and see how far you get before the new day.</p>
+    <div class="cta">
+      <a class="btn main" href="https://lotgd.dragonroost.org/create.php">Create a character</a>
+      <a class="btn alt" href="https://lotgd.dragonroost.org/">Visit the village</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Legend of the Green Dragon was written by Eric Stevens and JT Traub, with the DragonPrime team. This game runs Resurrection Enhanced, based on <a href="https://github.com/jimlunsford/legend-of-the-green-dragon-resurrection">Resurrection</a> by <a href="https://phoenix233.com">Phoenix 2:33 LLC</a> and <a href="https://jimlunsford.com">Jim Lunsford</a>. It is not endorsed by the original authors or by DragonPrime.</p>
+    <p>The game is shared under CC BY-NC-SA 2.0 and is free to play. Scene art and the banner by Dragonsys, CC BY-SA 4.0.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const steps = [
+    ['forest', 'The forest', 'Spend your turns hunting. Each fight pays gold and experience, and now and then the forest throws something stranger at you.'],
+    ['train', 'The training ground', 'Gain enough experience and challenge your master. Win, and you go up a level and hit harder tomorrow.'],
+    ['darkhorse', 'The village', 'Buy better weapons and armor, bank your gold, heal up, chat at the tavern, and catch up on the daily news. Other players live here too.'],
+    ['shades', 'If you fall', 'Death is not the end. You wander the Land of the Shades until the new day, or earn your way back through the Ritual of Resurrection.'],
+    ['dragon', 'The Green Dragon', 'Reach the top level and enter the cave. Slay the dragon and your name goes into the chronicle. Then you start again, a little stronger.']
+  ];
+  const feats = [
+    ['Daily contracts', 'A board in the village sets a few goals each day. Each one pays gold and experience, and finishing the lot earns a gem.'],
+    ['Bounties', 'Beat another player and a bounty goes up on Dag\'s board. Collect it, or check who is wanted next.'],
+    ['Original art', 'A scene for every place in the realm, plus portraits for the races, the masters and the creatures you meet.'],
+    ['One clear interface', 'One dark fantasy look in place of the old skins. It works on a phone, with a single column and a nav bar.'],
+    ['Faster fights', 'Fewer clicks to get into the forest, a battle log that folds long runs of plain rounds, and your buffs added up in the side panel.'],
+    ['Kinder to the fallen', 'A short summary tells you how you died, and the panel shows plainly what a shade can still do.'],
+    ['More villages', 'Extra towns with their own roads, journeys and the odd ambush along the way.'],
+    ['The record of your deeds', 'The Hall of Fame, the warriors list, the daily news and a chronicle of every Green Dragon slain.']
+  ];
+  const scenes = [
+    ['village', 'The village square', 'Where every day begins'],
+    ['forest', 'The forest', 'Where most of your turns go'],
+    ['road', 'The road', 'Between the villages, not always safe'],
+    ['stables', 'Merick\'s stables', 'A mount carries you further'],
+    ['dag', 'Dag\'s bounty board', 'Who is wanted, and for how much'],
+    ['hof', 'The Hall of Fame', 'The names worth remembering'],
+    ['news', 'The daily news', 'Everything that happened today'],
+    ['shades', 'The Land of the Shades', 'Where the fallen wait']
+  ];
+  const $ = id => document.getElementById(id);
+  $('steps').innerHTML = steps.map(([img, h, p], i) =>
+    `<article class="step"><img src="assets/${img}.webp" alt="" loading="lazy"><div><span class="n">Step ${i + 1}</span><h3>${h}</h3><p>${p}</p></div></article>`).join('');
+  $('feats').innerHTML = feats.map(([h, p]) => `<div class="feat"><h3>${h}</h3><p>${p}</p></div>`).join('');
+  $('strip').innerHTML = scenes.map(([img, h, s]) =>
+    `<figure><img src="assets/${img}.webp" alt="${h}" loading="lazy"><figcaption>${h}<span>${s}</span></figcaption></figure>`).join('');
+  const strip = $('strip');
+  const go = dir => {
+    const w = strip.firstElementChild.getBoundingClientRect().width + 18;
+    strip.scrollBy({left: dir * w, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  };
+  $('prev').addEventListener('click', () => go(-1));
+  $('next').addEventListener('click', () => go(1));
+  strip.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+  });
+}
+</script>
+</body>
+</html>
