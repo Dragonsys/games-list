@@ -2,6 +2,14 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- CI no longer fails when a registry refuses to send the MariaDB image. The Tests job now starts the database itself,
+  pulling the official image from Google's mirror of Docker Hub, then Amazon's, then Docker Hub, with a few tries at
+  each ([#97](https://github.com/Dragonsys/games-list/issues/97)).
+
 ## [0.7.1] - 2026-12-24
 
 ### Fixed
