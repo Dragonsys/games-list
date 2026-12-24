@@ -47,6 +47,18 @@ expect() {
     fi
 }
 
+# Checks that a redirect sends the browser to the given address, not just that it redirects.
+redirects_to() {
+    local want=$1 port=$2 host=$3 path=$4 got
+    got=$(curl -s -o /dev/null -w '%{redirect_url}' -H "Host: $host" "http://127.0.0.1:$port$path")
+    if [ "$got" = "$want" ]; then
+        echo "ok    -> $want  $host$path"
+    else
+        echo "FAIL  $host$path redirected to '$got', expected $want"
+        fail=1
+    fi
+}
+
 g=games.dragonsys.org
 # The list's own host name: pages go to public/index.php, files in public/ are served.
 expect 200 8088 "$g" /
@@ -62,6 +74,9 @@ expect 200 8088 "$g" /games/header.js
 expect 200 8088 "$g" /games/fonts/fonts.css
 expect 301 8088 "$g" /games
 expect 301 8088 "$g" /games/bnt
+redirects_to "http://$g/games/" 8088 "$g" /games
+redirects_to "http://$g/games/bnt/" 8088 "$g" /games/bnt
+redirects_to "http://$g/games/bnt/?from=list" 8088 "$g" "/games/bnt?from=list"
 expect 403 8088 example.com /games/
 # The app's own folders and files never are.
 expect 403 8088 "$g" /config/
