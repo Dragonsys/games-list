@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Checks the rules in the two .htaccess files on a real Apache: CI runs it in the "Apache rules" job. It needs apache2
-# with mod_rewrite, and sudo. It serves a copy of the repository twice, without PHP, so only the status codes count:
+# with mod_rewrite, and sudo. It serves a copy of the repository twice, without PHP, so only the status codes and redirect
+# addresses count:
 #   127.0.0.1:8088  the subdomain, whose document root is the deploy folder;
 #   127.0.0.1:8089  the main domain, with the deploy folder inside it at /domains/games/, as on the cPanel server.
 set -euo pipefail

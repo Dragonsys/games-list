@@ -53,7 +53,7 @@ checked), gives up after 10 seconds and ignores anything over 16 KB.
 
 ## State
 
-Version 0.7.0 is the current release; 0.1.0 was the first. It builds the whole of format 1 of the protocol, with tests:
+Version 0.7.1 is the current release; 0.1.0 was the first. It builds the whole of format 1 of the protocol, with tests:
 reading and checking a game's listing, joining and leaving, games registering and unregistering themselves, the hourly
 check, the pages with their paging and the feed, the privacy policy page, the static game pages at `/games/`, and
 looks for RealmForge, bnt-enhanced and Legend of the Green Dragon. The site answers only to games.dragonsys.org, and any
