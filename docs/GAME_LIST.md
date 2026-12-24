@@ -284,7 +284,7 @@ The list follows no redirects, and reads give up after 10 seconds.
 
 - **https://games.dragonsys.org** is the "Complete Games List". Every listed game is one row of a table, with the newest
   round first (a game with no round start counts from when it joined), and there are filters for engine, game, language
-  and whether sign-up is open. The filters are plain GET forms, and the pages use no script. Whoever runs the list can
+  and whether sign-up is open. The filters are plain GET forms, and these pages use no script. Whoever runs the list can
   change this page's heading and the sentence under it, hide the heading (it keeps its space), or leave the sentence off
   (the `home.title`, `home.intro`, `home.show_title` and `home.show_intro` settings); the engine and game pages take
   theirs from their look.
@@ -297,6 +297,11 @@ The list follows no redirects, and reads give up after 10 seconds.
   same filters as query parameters. It is never paged. Each entry is the game's listing as last read, plus `checked_at`
   (the last successful read), `answering` (`true` or `false`) and, when the list holds a copy of the game's icon,
   `icon_local` (the list's own path to it; `icon` stays the game's address).
+
+- **https://games.dragonsys.org/games/** is an index of the Dragonsys games themselves, with a page for each one (for
+  example `/games/bnt/`). These are ready-made pages that describe the games, not entries of the list, and nothing in a
+  listing changes them. A header with a link back to the list and a menu of the games shows on the index, and on a game
+  page only when the reader came from the index or from another game page.
 
 Each listed game can link to the list, either to the whole list or to its own engine's view.
 
