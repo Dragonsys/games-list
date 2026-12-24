@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Checks the rules in the two .htaccess files on a real Apache: CI runs it in the "Apache rules" job. It needs apache2
-# with mod_rewrite, and sudo. It serves a copy of the repository twice, without PHP, so only the status codes count:
+# with mod_rewrite, and sudo. It serves a copy of the repository twice, without PHP, so only the status codes and redirect
+# addresses count:
 #   127.0.0.1:8088  the subdomain, whose document root is the deploy folder;
 #   127.0.0.1:8089  the main domain, with the deploy folder inside it at /domains/games/, as on the cPanel server.
 set -euo pipefail
@@ -47,6 +48,19 @@ expect() {
     fi
 }
 
+# Checks that a redirect sends the browser to the given path (and query), not just that it redirects. Only the path is
+# compared, because Apache puts the test server's port into the address.
+redirects_to() {
+    local want=$1 port=$2 host=$3 path=$4 got
+    got=$(curl -s -o /dev/null -w '%{redirect_url}' -H "Host: $host" "http://127.0.0.1:$port$path" | sed -E 's#^https?://[^/]*##')
+    if [ "$got" = "$want" ]; then
+        echo "ok    -> $want  $host$path"
+    else
+        echo "FAIL  $host$path redirected to '$got', expected $want"
+        fail=1
+    fi
+}
+
 g=games.dragonsys.org
 # The list's own host name: pages go to public/index.php, files in public/ are served.
 expect 200 8088 "$g" /
@@ -62,6 +76,9 @@ expect 200 8088 "$g" /games/header.js
 expect 200 8088 "$g" /games/fonts/fonts.css
 expect 301 8088 "$g" /games
 expect 301 8088 "$g" /games/bnt
+redirects_to /games/ 8088 "$g" /games
+redirects_to /games/bnt/ 8088 "$g" /games/bnt
+redirects_to "/games/bnt/?from=list" 8088 "$g" "/games/bnt?from=list"
 expect 403 8088 example.com /games/
 # The app's own folders and files never are.
 expect 403 8088 "$g" /config/

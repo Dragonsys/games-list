@@ -75,8 +75,10 @@ For static analysis, run `phpstan analyse` (level max, `phpstan.neon.dist`).
 [.github/workflows/check.yml](../.github/workflows/check.yml) runs on every push to `main` and `dev`, on every pull
 request and on manual runs. It checks PHP and JSON syntax, and it runs PHPStan and the tests on what the site's server
 runs (PHP 8.5 and MariaDB 10.11). The "Apache rules" job (`tests/apache_rules.sh`) checks the `.htaccess` rules on a
-real Apache, and confirms that only `games.dragonsys.org` is answered, that a game page's folder is served (after a
-redirect that adds the slash) and that the app's own folders and files are refused; it needs `apache2` and `sudo`, so it runs only in CI. The last step is a SonarQube Cloud scan (organization
+real Apache, and confirms that only `games.dragonsys.org` is answered, that a game page's folder is served after a
+redirect that adds the slash, that the redirect lands on the right address (`/games` goes to `/games/`, with any
+query kept), and that the app's own folders and files are refused. It needs `apache2` and `sudo`, so it runs only in
+CI. The last step is a SonarQube Cloud scan (organization
 `dragonsys`, project `Dragonsys_games-list`, Automatic Analysis off), which is skipped with a notice while the
 `SONAR_TOKEN` secret is missing.
 
