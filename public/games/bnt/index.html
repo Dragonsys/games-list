@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlackNova Traders: Enhanced Edition</title>
+<meta name="description" content="The classic browser space trading game, brought up to date. Trade between ports, settle planets, build alliances and fight for the galaxy. Free, in your browser.">
+<meta property="og:title" content="BlackNova Traders: Enhanced Edition">
+<meta property="og:description" content="The classic browser space trading game, brought up to date. Free, in your browser.">
+<meta property="og:image" content="assets/logo.webp">
+<style>
+  :root {
+    --bg: #030714;
+    --panel: rgba(8, 16, 36, .78);
+    --line: #1b2740;
+    --line-strong: #2a3a5c;
+    --text: #e4eaf4;
+    --muted: #8a96ab;
+    --accent: #5b9dff;
+    --accent-2: #ffb04a;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+    font-size: 17px;
+  }
+  a { color: var(--accent); }
+  img { max-width: 100%; height: auto; display: block; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    min-height: 92vh;
+    display: flex;
+    align-items: center;
+    text-align: center;
+    background:
+      radial-gradient(ellipse 60% 45% at 18% 10%, rgba(44, 104, 214, .38), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 85% 95%, rgba(34, 86, 196, .30), transparent 70%),
+      linear-gradient(rgba(3, 7, 20, .35), rgba(3, 7, 20, .92)),
+      url('assets/background.webp') center / cover no-repeat;
+    padding: 80px 0 64px;
+  }
+  .hero .logo { width: min(720px, 92vw); margin: 0 auto 28px; filter: drop-shadow(0 12px 40px rgba(0, 0, 0, .6)); }
+  .hero h1 { font-size: clamp(1.6rem, 3.6vw, 2.5rem); font-weight: 700; letter-spacing: -.01em; margin-bottom: 14px; }
+  .hero p.lead { font-size: clamp(1.05rem, 1.8vw, 1.25rem); color: #c9d3e4; max-width: 700px; margin: 0 auto 34px; }
+  .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 14px 30px; border-radius: 999px; font-weight: 700; text-decoration: none;
+    font-size: 1.05rem; transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn-primary { background: linear-gradient(135deg, #5b9dff, #3a6fe0); color: #fff; box-shadow: 0 10px 30px rgba(58, 111, 224, .45); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(58, 111, 224, .6); }
+  .btn-ghost { border: 1px solid var(--line-strong); color: var(--text); background: rgba(5, 11, 26, .55); }
+  .btn-ghost:hover { border-color: var(--accent); }
+  .hero small { display: block; margin-top: 18px; color: var(--muted); font-size: .92rem; }
+
+  /* Sections */
+  section { padding: 88px 0; }
+  .eyebrow { color: var(--accent-2); text-transform: uppercase; letter-spacing: .14em; font-size: .8rem; font-weight: 700; margin-bottom: 10px; }
+  h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.25; margin-bottom: 18px; letter-spacing: -.01em; }
+  .intro { max-width: 760px; color: #c9d3e4; }
+  .intro p + p { margin-top: 14px; }
+
+  .split { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; }
+  .split img { border-radius: var(--radius); max-height: 440px; width: 100%; object-fit: contain; }
+  .glow { filter: drop-shadow(0 20px 50px rgba(44, 104, 214, .35)); }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px;
+    backdrop-filter: blur(6px);
+  }
+  .card h3 { font-size: 1.15rem; margin-bottom: 8px; }
+  .card p { color: #b8c3d6; font-size: .98rem; }
+  .card .icon { font-size: 1.6rem; margin-bottom: 12px; display: block; }
+
+  .band {
+    background:
+      linear-gradient(rgba(3, 7, 20, .82), rgba(3, 7, 20, .92)),
+      url('assets/sector-nebula.webp') center / cover no-repeat;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+
+  .ships { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 40px; }
+  .ship { text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 14px 22px; }
+  .ship img { height: 150px; width: 100%; object-fit: contain; margin-bottom: 12px; }
+  .ship h3 { font-size: 1.05rem; }
+  .ship p { color: var(--muted); font-size: .92rem; }
+
+  .modes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .chip { border: 1px solid var(--line-strong); border-radius: 999px; padding: 8px 16px; font-size: .95rem; background: rgba(5, 11, 26, .6); }
+
+  .new-list { list-style: none; margin-top: 26px; display: grid; gap: 16px; }
+  .new-list li { padding-left: 30px; position: relative; color: #c9d3e4; }
+  .new-list li::before { content: '\2726'; position: absolute; left: 0; color: var(--accent-2); }
+  .new-list strong { color: var(--text); }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; counter-reset: step; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(91, 157, 255, .16); color: var(--accent); font-weight: 700; margin-bottom: 14px;
+  }
+  .step h3 { font-size: 1.1rem; margin-bottom: 6px; }
+  .step p { color: #b8c3d6; font-size: .98rem; }
+
+  .final { text-align: center; }
+  .final .intro { margin: 0 auto 30px; }
+
+  footer { border-top: 1px solid var(--line); padding: 34px 0 44px; color: var(--muted); font-size: .9rem; text-align: center; }
+  footer p + p { margin-top: 6px; }
+
+  @media (max-width: 900px) {
+    .split { grid-template-columns: 1fr; gap: 32px; }
+    .grid, .steps { grid-template-columns: 1fr 1fr; }
+    .ships { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    section { padding: 64px 0; }
+    .grid, .steps { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+<script src="../header.js"></script>
+
+<header class="hero">
+  <div class="wrap">
+    <img class="logo" src="assets/logo.webp" width="1200" height="403" alt="BlackNova Traders: Enhanced Edition">
+    <h1>The classic space trading game, back and better than ever.</h1>
+    <p class="lead">Buy low, sell high, settle planets, build an alliance and fight for control of the galaxy. All of it in your browser, free, and at your own pace.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://bnt.dragonroost.org/">Play free now</a>
+      <a class="btn btn-ghost" href="#features">See what's inside</a>
+    </div>
+    <small>No download, no app store. Sign up and you're flying in a minute.</small>
+  </div>
+</header>
+
+<main>
+
+  <section id="about">
+    <div class="wrap split">
+      <div class="intro">
+        <p class="eyebrow">Classic, now enhanced</p>
+        <h2>The BlackNova Traders you remember, rebuilt for today.</h2>
+        <p>If you played BlackNova Traders back in the day, you'll feel at home right away. The ports, the trade runs, the late-night planet raids and the alliances that fell apart over one betrayal are all still here.</p>
+        <p>What's new is everything around them. Rounds now end and someone wins. NPC factions fly the same lanes you do. A galaxy newspaper reports every big trade and every kill. The whole game has been rebuilt from the ground up, so it runs smoothly on a phone as well as a desktop.</p>
+      </div>
+      <img class="glow" src="assets/station-orbital.webp" width="1157" height="1254" alt="An orbital trading station" loading="lazy">
+    </div>
+  </section>
+
+  <section id="features" class="band">
+    <div class="wrap">
+      <p class="eyebrow">What you'll do</p>
+      <h2>Every captain plays their own way.</h2>
+      <div class="grid">
+        <div class="card"><span class="icon" aria-hidden="true">&#x1F4E6;</span><h3>Trade</h3><p>Find the routes where ore, organics and goods pay best, let the autopilot fly them, and watch for scarce ports and booming markets.</p></div>
+        <div class="card"><span class="icon" aria-hidden="true">&#x2694;&#xFE0F;</span><h3>Fight</h3><p>Upgrade your beams, shields and fighters, hunt rivals or claim bounties, and repair the damage before someone comes looking for you.</p></div>
+        <div class="card"><span class="icon" aria-hidden="true">&#x1FA90;</span><h3>Settle planets</h3><p>Colonise, build a base, and grow credits and defences while you're offline. Just don't neglect a planet, or it may declare independence.</p></div>
+        <div class="card"><span class="icon" aria-hidden="true">&#x1F91D;</span><h3>Join an alliance</h3><p>Team up with other captains, work toward the same goals and win the round together. Messages, contact lists and a bounty board keep the politics lively.</p></div>
+        <div class="card"><span class="icon" aria-hidden="true">&#x2696;&#xFE0F;</span><h3>Pick a side</h3><p>Every captain falls somewhere between Paragon and Pirate. Play honest and the Federation protects you. Go rogue and the Police come hunting.</p></div>
+        <div class="card"><span class="icon" aria-hidden="true">&#x1F3C6;</span><h3>Win the round</h3><p>Rounds have an end and a winner. The best captains and teams are remembered in the Hall of Fame, then the galaxy starts fresh.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ships">
+    <div class="wrap">
+      <p class="eyebrow">Choose your ship</p>
+      <h2>Six classes, six ways to play.</h2>
+      <p class="intro">Your ship class shapes the whole game: what you can carry, how hard you hit, how fast you run, and how far you can upgrade. Earn Trading, Combat, Engineering and Leadership skills as you go.</p>
+      <div class="ships">
+        <div class="ship"><img src="assets/ship-merchant.webp" width="1238" height="926" alt="Merchant ship" loading="lazy"><h3>Merchant</h3><p>Huge holds, better margins.</p></div>
+        <div class="ship"><img src="assets/ship-warship.webp" width="1252" height="1069" alt="Warship" loading="lazy"><h3>Warship</h3><p>Built to win fights.</p></div>
+        <div class="ship"><img src="assets/ship-scout.webp" width="1162" height="1111" alt="Scout ship" loading="lazy"><h3>Scout</h3><p>Fast, cheap jumps, sees far.</p></div>
+        <div class="ship"><img src="assets/ship-phantom.webp" width="1209" height="1013" alt="Phantom ship" loading="lazy"><h3>Phantom</h3><p>Stealth for the patient.</p></div>
+      </div>
+      <p class="intro" style="margin-top:22px">The Balanced and Seeker classes, the jack-of-all-trades and the hunter who sees through cloaks, are waiting for you in the game.</p>
+    </div>
+  </section>
+
+  <section id="galaxy" class="band">
+    <div class="wrap split">
+      <img class="glow" src="assets/planet-npc.webp" width="1254" height="1254" alt="A planet held by an NPC faction" loading="lazy">
+      <div>
+        <p class="eyebrow">A living galaxy</p>
+        <h2>The galaxy doesn't wait for you.</h2>
+        <ul class="new-list">
+          <li><strong>NPC factions that really play.</strong> Merchant Guild traders, the Federation Police, Xenobe Raiders and Free Captains follow the same rules you do, and they even settle planets of their own.</li>
+          <li><strong>The Galactic Courier.</strong> An in-game journalist writes up the round's biggest trades, battles and captures. Ports sell rumours too, though not all of them are true.</li>
+          <li><strong>Galactic events.</strong> Plagues, storms, meteor swarms, pirate raids, trade booms and turn surges keep every round different.</li>
+          <li><strong>Missions and the lottery.</strong> Chase long-term goals for credit rewards, or buy a ticket for the weekly draw and the monthly mega pot.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="modes">
+    <div class="wrap">
+      <p class="eyebrow">Game modes</p>
+      <h2>Not just one kind of round.</h2>
+      <p class="intro">Every universe has its own mode, map layout and twists, so the next round never plays like the last one.</p>
+      <div class="modes">
+        <span class="chip">Standard</span>
+        <span class="chip">Blitz</span>
+        <span class="chip">Citadel Control</span>
+        <span class="chip">Xenobe Swarm</span>
+        <span class="chip">Cold War</span>
+        <span class="chip">Pirate Havens</span>
+        <span class="chip">Asymmetric Factions</span>
+        <span class="chip">Ironman</span>
+        <span class="chip">Blind Navigation</span>
+        <span class="chip">Smuggling</span>
+        <span class="chip">Scarcity</span>
+        <span class="chip">Wreck Fields</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="start" class="band">
+    <div class="wrap">
+      <p class="eyebrow">Getting started</p>
+      <h2>From sign-up to your first trade in minutes.</h2>
+      <div class="steps">
+        <div class="step"><h3>Sign up</h3><p>Pick a captain name and a ship class. It's free, and all you need is a browser.</p></div>
+        <div class="step"><h3>Make your first run</h3><p>New captains are protected while they learn the ropes, and the player guide is built right into the game.</p></div>
+        <div class="step"><h3>Come back daily</h3><p>Turns build up while you're away, so a few minutes a day is plenty. Your planets keep working while you're gone.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <img src="assets/planet-player.webp" width="1254" height="1254" alt="" loading="lazy" class="glow" style="width:200px;margin:0 auto 26px">
+      <h2>Your ship is fuelled and waiting.</h2>
+      <p class="intro">The galaxy is open, the ports are trading, and somebody out there already has their eye on your first planet.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://bnt.dragonroost.org/">Play free now</a>
+        <a class="btn btn-ghost" href="https://games.dragonsys.org/bnt">Find another server</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>BlackNova Traders: Enhanced Edition is a free, open-source rewrite of the classic browser game <a href="https://sourceforge.net/projects/blacknova/">BlackNova Traders</a>.</p>
+    <p>Run your own server: <a href="https://github.com/Dragonsys/bnt-enhanced">the code is on GitHub</a>.</p>
+  </div>
+</footer>
+
+</body>
+</html>

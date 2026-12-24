@@ -1,7 +1,8 @@
-# public/ is the web root. A request for a file gets the file; any other request goes to the app.
+# public/ is the web root. A request for a file gets the file, a folder with an index.html gets that page, and any
+# other request goes to the app.
 
 Options -Indexes
-DirectoryIndex index.php
+DirectoryIndex index.php index.html
 
 # router.php is only for running the list locally with PHP's built-in server.
 <Files "router.php">
@@ -16,6 +17,15 @@ RewriteEngine On
 # name. To run the list under another name, change it here and in the top .htaccess.
 RewriteCond %{HTTP_HOST} !^games\.dragonsys\.org(:[0-9]+)?$ [NC]
 RewriteRule ^ - [F]
+
+# A folder with its own index.html (the game pages in games/) is served as it is, with the slash added first so the
+# page's own links work.
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_FILENAME}/index.html -f
+RewriteRule [^/]$ %{REQUEST_URI}/ [R=301,L]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_FILENAME}/index.html -f
+RewriteRule ^ - [L]
 
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^ index.php [L]

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seventh Day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark}
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
+:root{
+  --bg:light-dark(#f7f1e1,#241a3e);
+  --band:light-dark(#ece4f8,#2f2250);
+  --deep:light-dark(#3f2c86,#1a1030);
+  --ondeep:#fbf5e6;
+  --ink:light-dark(#231a45,#f6f0df);
+  --muted:light-dark(#574d7c,#c9bfe3);
+  --accent:light-dark(#5b3fa8,#f2a9c9);
+  --onaccent:light-dark(#ffffff,#2a1038);
+  --card:light-dark(#fffbf0,#3a2a63);
+  --line:light-dark(#d6cbe8,#4d3d80);
+  --peach:#ffd2bd;
+  --ondeepmuted:#d9cdf2;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Alegreya",Georgia,"Times New Roman",serif;font-size:17px;line-height:1.55}
+img{max-width:100%;display:block}
+h1,h2,h3{font-weight:700;line-height:1.12;margin:0 0 .5em}
+h1{font-size:clamp(40px,8vw,52px)}
+h2{font-size:clamp(32px,5vw,44px)}
+h3{font-size:22px}
+p{margin:0 0 1em}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.band{padding:64px 0;background:var(--bg)}
+.band.alt{background:var(--band)}
+.band.deep{background:var(--deep);color:var(--ondeep)}
+.band.deep p{color:var(--ondeepmuted)}
+.lead{font-size:19px;max-width:660px;color:var(--muted)}
+.band.deep .lead{color:var(--ondeepmuted)}
+section[id]{scroll-margin-top:56px}
+
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none;min-height:44px}
+.brand img{width:36px;height:36px}
+nav ul{display:flex;gap:0;list-style:none;margin:0;padding:0}
+nav li a{display:flex;align-items:center;min-height:44px;padding:0 9px;font-size:16px;color:var(--ink);text-decoration:none;border-radius:8px}
+nav li a:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.deep a:focus-visible{outline-color:var(--peach)}
+
+.banner{background:var(--deep)}
+.banner img{width:100%;height:clamp(230px,42svh,500px);object-fit:cover;object-position:28% 50%}
+.hero{text-align:center;padding:36px 0 44px}
+.hero h1{margin-bottom:.3em}
+.hero .tag{font-size:21px;max-width:640px;margin:0 auto 1.1em;color:var(--ondeep)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;font-family:inherit;font-size:18px;font-weight:700;text-decoration:none;background:var(--accent);color:var(--onaccent);border:2px solid var(--accent);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.deep .btn{background:var(--peach);color:#2a1038;border-color:var(--peach)}
+.btn.ghost{background:transparent;color:var(--ondeep);border-color:var(--ondeepmuted)}
+.band:not(.deep) .btn.ghost{color:var(--ink);border-color:var(--accent)}
+
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{margin-bottom:.35em}
+.card p{margin:0;color:var(--muted)}
+.card .cost{display:block;margin-top:10px;font-size:15px;font-weight:500;color:var(--ink)}
+
+.stats{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin:28px 0}
+.stat{padding:4px 0}
+.stat b{display:block;font-size:44px;line-height:1;color:var(--accent);font-weight:700}
+.deep .stat b{color:var(--peach)}
+.stat span{display:block;margin-top:6px;color:var(--muted)}
+.deep .stat span{color:var(--ondeepmuted)}
+
+.stages{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:12px}
+.stages h3{margin-bottom:.3em}
+.stages p{margin:0;color:var(--muted)}
+
+.holds{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:28px}
+.hold{text-align:center}
+.hold img{width:132px;height:132px;object-fit:contain;margin:0 auto 8px}
+.hold p{color:var(--muted);margin:0}
+
+.ladder{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin:28px 0 20px}
+.rung{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.rung small{display:block;font-size:15px;color:var(--muted)}
+.rung strong{display:block;font-size:22px;margin:2px 0 6px}
+.rung span{display:block;font-size:16px}
+
+.play{text-align:center}
+.play img{width:150px;height:150px;object-fit:contain;margin:0 auto 12px}
+.play p{max-width:600px;margin-left:auto;margin-right:auto}
+.play .btns{margin-top:20px}
+
+footer{background:var(--deep);color:var(--ondeep);padding:32px 0;text-align:center;font-size:16px}
+footer p{margin:0 0 .4em;color:var(--ondeepmuted)}
+footer p:first-child{color:var(--ondeep)}
+
+@media (max-width:520px){
+  .brand span{display:none}
+  .wrap{padding:0 16px}
+  .band{padding:48px 0}
+  nav li a{padding:0 8px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body id="top">
+<script src="../header.js"></script>
+
+<nav aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/logo.webp" alt=""><span>Seventh Day</span></a>
+    <ul>
+      <li><a href="#gods">Gods</a></li>
+      <li><a href="#round">Round</a></li>
+      <li><a href="#miracles">Miracles</a></li>
+      <li><a href="#play">Play</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header>
+  <div class="banner">
+    <img src="assets/banner.webp" width="2172" height="724" alt="Young gods in pale robes raise their arms on a grassy hilltop as the sun rises over a newly made world of rivers, mountains and clouds.">
+  </div>
+  <div class="band deep hero">
+    <div class="wrap">
+      <h1>Seventh Day</h1>
+      <p class="tag">Rise as a young god, win followers with miracles, and be the last one still worshipped.</p>
+      <div class="btns">
+        <a class="btn" href="#play">Join the next round</a>
+        <a class="btn ghost" href="#round">See how a round runs</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="gods">
+  <div class="wrap">
+    <h2>A new world, and a crowd of gods with nothing to their name yet</h2>
+    <p class="lead">You begin with 250 followers, a full measure of energy and one point of respect. Followers are your strength and your score, and most of what you do moves them from one god to another. Each day you have ten actions to spend however you like.</p>
+    <div class="grid" id="actions"></div>
+  </div>
+</section>
+
+<section class="band alt" id="round">
+  <div class="wrap">
+    <h2>How a round runs</h2>
+    <p class="lead">There is no economy to manage and nothing to build. A round is a long, slow contest of nerve, favours and timing.</p>
+    <div class="stats" id="roundStats"></div>
+    <div class="stages" id="stages"></div>
+  </div>
+</section>
+
+<section class="band deep" id="final">
+  <div class="wrap">
+    <h2>It ends with a final battle</h2>
+    <p class="lead">When only two gods are left in play, the world stops watching the others. The last two gods face each other for three days, and whoever the world worships at the end has won the round.</p>
+    <div class="stats" id="finalStats"></div>
+    <p>If a third god returns while the battle is on, the battle is called off and the contest opens up again. If only one god is left in play, it wins at once.</p>
+  </div>
+</section>
+
+<section class="band" id="holds">
+  <div class="wrap">
+    <h2>Three things a god holds</h2>
+    <p class="lead">Together they decide your strength, and your strength decides every banishing and the final battle: your followers, times 1 plus 2% for each respect and 4% for each miracle you have devised.</p>
+    <div class="holds" id="holdList"></div>
+  </div>
+</section>
+
+<section class="band alt" id="miracles">
+  <div class="wrap">
+    <h2>Twenty-five miracles, from a cool breeze to an everlasting dawn</h2>
+    <p class="lead">You learn them strictly in order, as your following grows. Tier n needs 100 times n squared followers, so the first asks for 100 and the last for 62,500. A miracle costs 5 energy plus 2 for each tier to work, and a god holds at most 100.</p>
+    <div class="ladder" id="ladder"></div>
+    <p>A miracle's power is its tier times the square root of your followers, give or take a fifth. Your enemy loses that many followers, and a share of them comes over to you: 25% plus 1% for each tier. Take a rival's last follower and that god is struck down. Let your own following slip below half its best and you start forgetting your greatest miracle instead.</p>
+  </div>
+</section>
+
+<section class="band play" id="play">
+  <div class="wrap">
+    <img src="assets/logo.webp" width="512" height="512" alt="">
+    <h2>Join the next round</h2>
+    <p>Rounds open on the RealmForge game server, and Seventh Day is free to play in any browser. There is no public game address yet, so this page can't send you straight in.</p>
+    <p>The game is still in development and hasn't had its first test round, so some numbers on this page may be tuned before it opens. If the heavens are quiet, the server can seat computer gods such as Sunwake, Lumen and Nyx to keep the rivalry going.</p>
+    <div class="btns">
+      <a class="btn" href="#gods">Read what a god does</a>
+      <a class="btn ghost" href="#top">Back to the top</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Seventh Day runs on RealmForge &middot; CC BY-NC-SA 4.0 &middot; Dragonsys</p>
+    <p>Art generated by Dragonsys.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const actions = [
+    ['Let time pass', 'Followers grow by 2% to 4% and 10 more, and your energy comes back by 25.', 'Costs 1 action'],
+    ['Devise a miracle', 'Learn the next of the 25 miracles as soon as your following can pay for it.', 'Costs 1 action'],
+    ['Work a miracle', 'Turn a miracle you know on an enemy you have named. It takes their followers, and some come over to you.', 'Costs 1 action and energy'],
+    ['Name an enemy', 'Name up to 10 rivals. Miracles work only on them, and the world hears you have a quarrel.', 'Costs 1 action'],
+    ['Name an ally', 'You are allies once each of you has named the other. Work together and you both gain 3% of your own followers, once a day.', 'Costs 1 action'],
+    ['Show respect', 'Bow to a stronger god. It gains respect, you gain 2% of your followers, and its miracles cannot touch you for 24 hours.', 'Costs 1 action'],
+    ['Banish a god', 'Send away a god with fewer than 100 followers and win over a quarter to a half of what it had. Fail, and you are cast into Hell yourself.', 'Costs 1 action'],
+    ['End a god', 'A god with no followers left can be ended for good, three times in four. Otherwise it is you who goes to Hell.', 'Costs 1 action']
+  ];
+  $('actions').innerHTML = actions.map(a =>
+    `<div class="card"><h3>${a[0]}</h3><p>${a[1]}</p><span class="cost">${a[2]}</span></div>`).join('');
+
+  const roundStats = [
+    ['10', 'fresh actions arrive for every god at 00:00 UTC. Any you leave unspent are lost.'],
+    ['250', 'followers to start with, alongside 100 energy and 1 respect.'],
+    ['14', 'days away and your god is struck down, though it may rise again.']
+  ];
+  $('roundStats').innerHTML = roundStats.map(s => `<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+
+  const stages = [
+    ['Rise', 'Gods who found their faith in the first three days of a round start with 250 followers. Those who arrive later start with 100, so a late arrival is not far behind an early one.'],
+    ['Fall, and rise again', 'A god whose last follower is taken by a miracle starts again with 100 followers and keeps its energy, miracles, enemies and ally. A god cast into Hell for a failed banishing returns with 1,000. There is no limit on fresh starts, but a god that was ended for good never returns.'],
+    ['Thin the field', 'The weak can be banished, the empty can be ended, and the strong collect respect. The round closes to new gods once fewer than 5 are left.'],
+    ['Two remain', 'The final battle begins, and the whole round is told how it ends.']
+  ];
+  $('stages').innerHTML = stages.map(s => `<div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+
+  const finalStats = [
+    ['3 days', 'of battle, one day for each daily run. It ends early if a god runs out of followers.'],
+    ['25%', 'of its followers is what a god loses in a day when the two are evenly matched. The weaker god loses more.'],
+    ['Most', 'followers left wins the round. A tie goes to the god with more respect, then to the older of the two.']
+  ];
+  $('finalStats').innerHTML = finalStats.map(s => `<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+
+  const holds = [
+    ['resource-followers.webp', 'Followers', 'Your strength and your score. Every new god starts with 250.'],
+    ['resource-energy.webp', 'Energy', 'The price of a miracle. It starts full at 100 and rises by 25 each time you let time pass.'],
+    ['resource-respect.webp', 'Respect', 'Given by gods who bow to you. You start with 1, and each point adds 2% to your strength.']
+  ];
+  $('holdList').innerHTML = holds.map(h =>
+    `<div class="hold"><img src="assets/${h[0]}" width="256" height="256" alt=""><h3>${h[1]}</h3><p>${h[2]}</p></div>`).join('');
+
+  const ladder = [[1, 'Cool breeze'], [3, 'Shaft of sunlight'], [6, 'Soft rain'], [11, 'Peal of thunder'], [13, 'Falling stars'], [16, 'Trembling earth'], [20, 'Blazing comet'], [25, 'Everlasting dawn']];
+  const fmt = n => n.toLocaleString('en-US');
+  $('ladder').innerHTML = ladder.map(m =>
+    `<div class="rung"><small>Tier ${m[0]}</small><strong>${m[1]}</strong><span>${fmt(100 * m[0] * m[0])} followers to devise, ${5 + 2 * m[0]} energy to work</span></div>`).join('');
+}
+</script>
+</body>
+</html>

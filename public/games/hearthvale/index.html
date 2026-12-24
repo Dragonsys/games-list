@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearthvale</title>
+<link rel="icon" href="assets/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark;--ink:#f6ecd8;--mute:#d0d7e8;--abyss:#0f1830;--night:#141f38;--dusk:#1f3157;--forest:#1c3b31;--hearth:#2a221b;--roof:#8c3a30;--amber:#e0a23a;--moon:#f6ecc4;--line:rgba(246,236,216,.18);--panel:rgba(246,236,216,.07)}
+html{scroll-behavior:smooth;scroll-padding-top:8px;background:#141f38}
+body{margin:0;background:#141f38;color:var(--ink);font:400 17px/1.6 "Alegreya Sans",system-ui,sans-serif}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;line-height:1.15;margin:0}
+h1{font-size:clamp(40px,9vw,52px);font-weight:700}
+h2{font-size:clamp(32px,6vw,44px);font-weight:700;margin-bottom:16px;max-width:22ch}
+h3{font-size:22px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px}
+a{color:var(--moon)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.band{padding:56px 0}
+.lede{font-size:18px;color:var(--mute);max-width:62ch;margin-bottom:28px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.card p:last-child{margin-bottom:0}
+.slim{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:999px;background:var(--amber);color:#1b1612;font-weight:700;font-size:17px;text-decoration:none;border:2px solid var(--amber)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--moon)}
+.btn:hover{background:var(--moon);border-color:var(--moon);color:#1b1612}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--moon);outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+
+nav{background:var(--abyss);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:52px;font:700 22px Alegreya,Georgia,serif;color:var(--ink);text-decoration:none}
+.brand img{width:32px;height:32px;border-radius:6px}
+.links{display:flex;flex-wrap:wrap;gap:0 4px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:var(--mute);text-decoration:none;font-weight:500}
+.links a:hover{color:var(--moon);text-decoration:underline}
+
+.hero{position:relative;height:clamp(320px,46vh,460px);overflow:hidden;background:#1b2a4a}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,24,48,.78),rgba(15,24,48,.35) 55%,rgba(15,24,48,0))}
+.hero-text{z-index:1}
+.hero-text{position:relative;padding-top:22px;text-shadow:0 2px 0 rgba(15,24,48,.7)}
+.hero-text p{font-size:19px;max-width:30ch;margin:10px 0 0;color:var(--moon)}
+
+.intro{background:var(--dusk);padding:32px 0}
+.intro p{font-size:18px;max-width:64ch}
+#game{background:var(--night)}
+#round{background:var(--forest)}
+#highlights{background:var(--hearth)}
+#vale{background:var(--dusk)}
+#play{background:var(--roof);padding:64px 0}
+footer{background:var(--abyss);padding:28px 0;color:var(--mute);font-size:16px}
+footer p{margin:0 0 6px}
+
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));margin:0 0 28px}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stats dt{font:700 36px/1.1 Alegreya,Georgia,serif;color:var(--amber)}
+.stats dd{margin:2px 0 0;color:var(--mute)}
+
+.steps{display:grid;gap:14px}
+.step{display:grid;gap:4px 24px;grid-template-columns:1fr;padding:18px 0;border-top:1px solid var(--line)}
+.step h3{color:var(--moon)}
+.step p{margin:0;max-width:64ch}
+@media(min-width:700px){.step{grid-template-columns:200px 1fr}}
+.callout{margin-top:28px;background:var(--night);border-radius:10px;padding:22px 24px}
+.callout h3{font-size:26px}
+.callout p{margin:0;max-width:64ch}
+
+.sub{margin:44px 0 16px;font-size:30px}
+.sub:first-of-type{margin-top:0}
+.unit{display:flex;gap:16px;align-items:flex-start}
+.unit img{flex:none;width:64px;height:64px;border-radius:12px}
+.cost{color:var(--amber);font-weight:700;margin-bottom:4px}
+.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+
+.mapbox{display:grid;gap:28px;align-items:center}
+@media(min-width:800px){.mapbox{grid-template-columns:1fr 1fr}}
+.mapbox svg{width:100%;height:auto;display:block;border-radius:10px;background:var(--night)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;padding:0;list-style:none;font-size:15px;color:var(--mute)}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--line)}
+
+#play .wrap>*{max-width:62ch}
+#play h2{max-width:24ch}
+#play p{font-size:18px}
+#play .btn{margin-top:12px}
+.credit{font-size:15px}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<script src="../header.js"></script>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/logo.webp" alt="" width="32" height="32">Hearthvale</a>
+    <div class="links" id="links"></div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <img src="assets/banner.webp" alt="The valley at golden evening: thatched cottages, a stone bridge over the river, a shrine with its hearth flame and a watchtower on the hill" width="1536" height="512">
+  <div class="wrap hero-text">
+    <h1>Hearthvale</h1>
+    <p>A small valley realm of your own. Farm it, build it, trade, raid and make treaties.</p>
+  </div>
+</header>
+
+<section class="intro">
+  <div class="wrap">
+    <p>Hearthvale is a browser game for rulers of small realms. You get fifty acres, a hundred people and a thousand silver, then spend your turns however you like. Come back tomorrow and a fresh day of turns is waiting.</p>
+    <div class="actions">
+      <a class="btn" href="#play">Join the next round</a>
+      <a class="btn ghost" href="#round">See how a round works</a>
+    </div>
+  </div>
+</section>
+
+<main>
+<section class="band" id="game">
+  <div class="wrap">
+    <h2>Fifty acres, a hundred people and a day of turns</h2>
+    <p class="lede">Every realm begins small and a little hungry. What it becomes is up to you, and to the neighbours you meet along the way.</p>
+    <dl class="stats" id="stats"></dl>
+    <div class="grid" id="doing"></div>
+  </div>
+</section>
+
+<section class="band" id="round">
+  <div class="wrap">
+    <h2>How a round runs from day to day</h2>
+    <p class="lede">A round is a shared season in the vale. Everyone starts from the same place, and the days have a rhythm.</p>
+    <div class="steps" id="steps"></div>
+    <div class="callout">
+      <h3>Short on time? Play the skirmish.</h3>
+      <p>The Hearthvale skirmish is a tournament of three days, played fast, with an hour of sign-up before it begins. Everyone starts equal, nobody joins late, and the first realm to hold a hoard of 5,000 silver wins.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="highlights">
+  <div class="wrap">
+    <h2>Units, buildings and spells to build a realm around</h2>
+    <p class="lede">A few of the things you will train, raise and learn. Each one asks something of your treasury, and gives something back.</p>
+
+    <h3 class="sub">Your people at arms</h3>
+    <div class="grid" id="units"></div>
+
+    <h3 class="sub">What you can build</h3>
+    <div class="grid" id="buildings"></div>
+    <p class="lede" style="margin-top:16px">There are also cottages, which house ten people each for 100 silver, and granaries that make your grain spoil half as fast. A muster hall drills a spearman every turn and gives you one more attack a day. Only the Woodkin may raise an Elder grove. Up to four buildings can be going up at once, and you can pull one down for part of its cost back.</p>
+
+    <h3 class="sub">Three peoples to choose from</h3>
+    <div class="grid slim" id="peoples"></div>
+
+    <h3 class="sub">Two books of spells</h3>
+    <p class="lede">Your hedge-witches learn one book for good. The Woodkin may learn both.</p>
+    <div class="two" id="books"></div>
+
+    <h3 class="sub">Trouble, near and far</h3>
+    <div class="two" id="trouble"></div>
+  </div>
+</section>
+
+<section class="band" id="vale">
+  <div class="wrap mapbox">
+    <div>
+      <h2>A map you only half see</h2>
+      <p>The vale is a map of nine by seven hexagons: meadow, forest, hills, marsh and lake. Each round generates a new one, and your realm is placed as far from the others as there is room, never on a lake.</p>
+      <p>Attacks reach five steps and arrow storms three, while a scout can look anywhere. You only see what lies within four steps of your own borders, so a rival can be closer than you think.</p>
+      <p>Prefer a different mood? Players pick a theme of their own: Hearth, warm and dark, Moonlit, dark blue, or Parchment, light with a serif font.</p>
+    </div>
+    <figure style="margin:0">
+      <svg id="map" role="img" aria-label="A sample hex map of meadow, forest, hills, marsh and lake, with a few realms and the Thornhollow camp marked"></svg>
+      <ul class="legend" id="legend"></ul>
+      <p style="font-size:15px;color:var(--mute);margin:10px 0 0">A sample vale drawn for this page. Circles are realms and the square is the Thornhollow camp.</p>
+    </figure>
+  </div>
+</section>
+
+<section class="band" id="play">
+  <div class="wrap">
+    <h2>Rounds open on the RealmForge game server</h2>
+    <p>Hearthvale is free to play in any browser. When a round opens you found a realm, choose your people, and your first sixty turns are waiting.</p>
+    <p>It pays to arrive early. A realm founded after the first week starts a little poorer, with 2% less silver and grain for each day after the seventh, down to three quarters of the usual start.</p>
+    <p>Hearthvale is the small, quick realm that comes with the RealmForge engine, so its numbers are tuned for short, lively rounds rather than a long campaign.</p>
+    <a class="btn" href="#play">Join the next round</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Hearthvale runs on RealmForge · CC BY-NC-SA 4.0 · Dragonsys</p>
+    <p class="credit">Art generated by Dragonsys.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const put = (id, items, fn) => { $(id).innerHTML = items.map(fn).join(''); };
+
+  const nav = [['game', 'The game'], ['round', 'A round'], ['highlights', 'Highlights'], ['play', 'Play']];
+  put('links', nav, ([id, label]) => `<a href="#${id}">${label}</a>`);
+
+  const stats = [['100', 'people'], ['1,000', 'silver'], ['500', 'grain'], ['60', 'turns to spend']];
+  put('stats', stats, ([n, l]) => `<div><dt>${n}</dt><dd>${l}</dd></div>`);
+
+  const doing = [
+    ['Grow your land and your people', `Meadows grow grain and house two people an acre, hills hold iron, and marsh yields nothing until you drain it into meadow for 40 silver a go. Buy acres on the shared land market, or walk the borders and find five more.`],
+    ['Build what suits you', `Raise cottages, farmsteads, granaries and watchtowers. A shrine makes your people multiply faster and a muster hall drills soldiers, but you cannot have both, so a realm leans one way or the other.`],
+    ['Spend your turns well', `Each turn goes on one thing. Work the fields for half again as much grain, collect rents to double your income, walk the borders, or hold a feast. Keep people fed and cheerful, because content turns to grumbling, then anger, then revolt.`],
+    ['Raid, scheme and sign treaties', `Raid a neighbour for land, loose an arrow storm on their people, or send a sneak to scout and pilfer. Or go the other way with a peace treaty, a shield pact, an oath of fealty or a valley league. Fellowships of up to three realms elect a steward every week.`]
+  ];
+  put('doing', doing, ([t, p]) => `<article class="card"><h3>${t}</h3><p>${p}</p></article>`);
+
+  const steps = [
+    ['When you arrive', `You found a realm and pick your people: Valefolk, Woodkin or Hillkin. Sixty turns are waiting, and for your first 36 turns nobody can attack you, so you can find your feet. If you are impatient, you may give up that protection early.`],
+    ['Every day', `Twenty-four new turns arrive, and you can bank up to 120. A travelling merchant calls at every realm for twenty hours, selling 300 grain for 100 silver. Three titles go to the day's leaders: Warden of the Marches, Marshal of the Vale and Master of Coin. A daily prize of 100 silver also goes to the top two realms, paid from the temple fund.`],
+    ['At 03:00 UTC', `The nightly run. Any envoys you sent with gifts arrive at another realm, and the whole vale hears of it.`],
+    ['Once a week', `A year in the vale lasts a week, and each year a harvest festival falls on one of its days. Every realm gets 400 grain, and its people multiply a tenth faster for a day.`],
+    ['At the end', `The admin sets the goal: first to a number of acres, first to a net worth, best net worth, or the silver hoard, where the first realm to hold the silver wins on the spot. Rounds that start by themselves are named for the vale's years, such as The Long Winter or The Barley Moon. If your realm loses its last acre it falls, but you may start again once, with a quarter of the silver you had.`]
+  ];
+  put('steps', steps, ([w, p]) => `<div class="step"><h3>${w}</h3><p>${p}</p></div>`);
+
+  const units = [
+    ['unit-soldier.webp', 'Spearman', '50 silver', `Attack 2, defence 1. Every realm starts with ten, and muster halls drill more.`],
+    ['unit-archer.webp', 'Longbow', '60 silver', `Attack 1, defence 2, and a fifth stronger against spearmen. Only the Woodkin train them, and they are never lent to an ally.`],
+    ['unit-spy.webp', 'Sneak', '30 silver', `Scouts a rival even while you are under protection, pilfers silver, spreads rumours, reckons up its treaties and appraises its worth. Sneaks can even change hands in a deal.`],
+    ['unit-mage.webp', 'Hedge-witch', '100 silver', `A realm can keep up to twenty, and the whole vale may train only three a day, so the first to ask gets them.`]
+  ];
+  put('units', units, ([img, n, c, t]) => `<article class="card unit"><img src="assets/${img}" alt="" width="64" height="64"><div><h3>${n}</h3><p class="cost">${c}</p><p>${t}</p></div></article>`);
+
+  const buildings = [
+    ['building-farm.webp', 'Farmstead', '200 silver and two acres of meadow', `Makes 10 grain and asks 2 silver in upkeep. Pull one down and you get half the cost back.`],
+    ['building-temple.webp', 'Shrine', '500 silver and 50 iron', `Takes three turns to raise, and your people multiply half again as fast. It cannot stand beside a muster hall.`],
+    ['building-watchtower.webp', 'Watchtower', '250 silver', `Each one adds 5% to your defence against raids, and 5% to your archers' defence.`]
+  ];
+  put('buildings', buildings, ([img, n, c, t]) => `<article class="card unit"><img src="assets/${img}" alt="" width="64" height="64"><div><h3>${n}</h3><p class="cost">${c}</p><p>${t}</p></div></article>`);
+
+  const peoples = [
+    ['Valefolk', `The plain choice. No special gifts, and nothing standing in your way.`],
+    ['Woodkin', `They eat half as much, get a fifth more grain from their fields, train longbows, raise the Elder grove and may learn both books of spells.`],
+    ['Hillkin', `Twice the iron from the mines, and their miners ask half the wage. Their people multiply at half the pace.`]
+  ];
+  put('peoples', peoples, ([n, t]) => `<article class="card"><h3>${n}</h3><p>${t}</p></article>`);
+
+  const books = [
+    ['Book of the Hearth', `Harvest blessing, for 100 silver, makes your people multiply half again as fast for twelve hours. Cleansing, for 50 silver, ends whatever your enemies have cast on you.`],
+    ['Book of Thorns', `Blight destroys a fifth of a rival's grain. Gloom makes a rival uneasy an hour after you cast it.`]
+  ];
+  put('books', books, ([n, t]) => `<article class="card"><h3>${n}</h3><p>${t}</p></article>`);
+
+  const trouble = [
+    ['War, if you want it', `A raid takes a tenth of a rival's land and an arrow storm takes a twentieth of its people. Fire arrows burn 2% of its buildings without a battle, for 100 silver. A march takes land that arrives unsettled. Allies may pool their raids and marches, up to three at a time, each keeping 80% of its share of the spoils.`],
+    ['The Thornhollow camp', `A band of raiders holds 30 spearmen, 2,000 silver, 500 grain and 25 acres. Forays take a quarter of its loot, up to three a day, even while you are protected. Watch out, though: on some days it strikes back.`],
+    ['Coffers and markets', `A strongbox in the bank keeps silver safe from raids and pays a little each day. Merchant charters pay more for three days. A market sells grain and buys iron, and treaty partners can trade with each other, carried by soldiers.`],
+    ['Debts and moods', `Upkeep you cannot pay becomes debt, and debt grows. Spread rumours about a rival and its good cheer drops. Run short of grain and your people go hungry, which costs good cheer, and with none at all they lose a fifth of their number.`]
+  ];
+  put('trouble', trouble, ([n, t]) => `<article class="card"><h3>${n}</h3><p>${t}</p></article>`);
+
+  /* the sample map: nine by seven hexagons in the vale's own ground colours */
+  const ground = {meadow: ['#7aa65a', 'Meadow'], forest: ['#3f7a4a', 'Forest'], hills: ['#a8925a', 'Hills'], marsh: ['#6a8f80', 'Marsh'], lake: ['#4a78b0', 'Lake']};
+  const kind = (c, r) => {
+    const v = Math.sin(c * 1.3 + r * 0.4) + Math.cos(r * 1.7 - c * 0.5) + Math.sin((c + r) * 0.9);
+    return v < -1.5 ? 'lake' : v < -0.9 ? 'marsh' : v < 0.2 ? 'meadow' : v < 1.0 ? 'forest' : 'hills';
+  };
+  const s = 24, w = Math.sqrt(3) * s, W = 9, H = 7;
+  const pt = (c, r) => [w * (c + 0.5 + (r % 2 ? 0.5 : 0)) + 4, s * (1.5 * r + 1) + 4];
+  const hex = ([x, y]) => [0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 180 * (60 * i - 30); return (x + s * Math.cos(a)).toFixed(1) + ',' + (y + s * Math.sin(a)).toFixed(1); }).join(' ');
+  const cells = [];
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) cells.push([c, r, kind(c, r)]);
+  const realms = [[1, 1], [6, 1], [3, 3], [8, 4], [1, 5], [5, 6]].filter(([c, r]) => kind(c, r) !== "lake");
+  const camp = [5, 4];
+  const dots = realms.map(([c, r]) => `<circle cx="${pt(c, r)[0]}" cy="${pt(c, r)[1]}" r="8" fill="#f6ecc4" stroke="#141f38" stroke-width="2"/>`).join('');
+  const cp = pt(camp[0], camp[1]);
+  $('map').setAttribute('viewBox', `0 0 ${(w * (W + 0.5) + 8).toFixed(0)} ${(s * (1.5 * (H - 1) + 2) + 8).toFixed(0)}`);
+  $('map').innerHTML = cells.map(([c, r, k]) => `<polygon points="${hex(pt(c, r))}" fill="${ground[k][0]}" stroke="#141f38" stroke-width="2"/>`).join('') + dots +
+    `<rect x="${cp[0] - 8}" y="${cp[1] - 8}" width="16" height="16" fill="#8c3a30" stroke="#f6ecc4" stroke-width="2"/>`;
+  put('legend', Object.values(ground), ([col, name]) => `<li><i style="background:${col}"></i>${name}</li>`);
+}
+</script>
+</body>
+</html>
