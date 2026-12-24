@@ -130,12 +130,11 @@ details[open] summary,summary:hover,summary:focus-visible{border-color:#e0a84a;o
     }
   });
 
-  // The header's font, for a page that doesn't load it already.
-  if (!document.querySelector('link[href*="Alegreya+Sans"]')) {
-    document.head.append(el('link', {
-      rel: 'stylesheet',
-      href: 'https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&display=swap',
-    }));
+  // The header's font comes from the site's own font stylesheet, for a page that doesn't load it already. Nothing is
+  // fetched from another site.
+  const fonts = new URL('fonts/fonts.css', base).href;
+  if (![...document.querySelectorAll('link[rel="stylesheet"]')].some((link) => link.href === fonts)) {
+    document.head.append(el('link', { rel: 'stylesheet', href: fonts }));
   }
 
   script.after(host);

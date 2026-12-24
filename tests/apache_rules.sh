@@ -59,6 +59,7 @@ expect 200 8088 "$g" /games/
 expect 200 8088 "$g" /games/bnt/
 expect 200 8088 "$g" /games/bnt/assets/logo.webp
 expect 200 8088 "$g" /games/header.js
+expect 200 8088 "$g" /games/fonts/fonts.css
 expect 301 8088 "$g" /games
 expect 301 8088 "$g" /games/bnt
 expect 403 8088 example.com /games/
