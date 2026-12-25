@@ -2,6 +2,24 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [0.8.0] - 2026-12-24
+
+### Changed
+
+- The cards on the games index now show each game's logo instead of a slice of its header picture
+  ([#100](https://github.com/Dragonsys/games-list/issues/100)).
+- The Glass Falcon's page now opens like the other RealmForge pages, with its title and buttons over the full-width
+  picture of the falcon, and the picture keeps its shape instead of being stretched to fit
+  ([#101](https://github.com/Dragonsys/games-list/issues/101)).
+
+### Fixed
+
+- CI no longer fails when a registry refuses to send the MariaDB image. The Tests job now starts the database itself,
+  pulling the official image from Google's mirror of Docker Hub, then Amazon's, then Docker Hub, with a few tries at
+  each ([#97](https://github.com/Dragonsys/games-list/issues/97)).
+- On the game pages, the shared header's Games menu now opens in front of the page's own nav bar and pictures, instead
+  of behind them ([#99](https://github.com/Dragonsys/games-list/issues/99)).
+
 ## [0.7.1] - 2026-12-24
 
 ### Fixed
@@ -219,7 +237,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
   - The PHP extension `gd` is required. `scripts/install.php` adds the new columns to an existing `games` table, so run
     it after updating, and `scripts/seed_demo.php` gives four demo games placeholder icons.
 
-[Unreleased]: https://github.com/Dragonsys/games-list/compare/v0.7.1...HEAD
+[0.8.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.8.0
 [0.7.1]: https://github.com/Dragonsys/games-list/releases/tag/v0.7.1
 [0.7.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.6.0
