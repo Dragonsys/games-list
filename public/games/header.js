@@ -49,9 +49,9 @@
 
   const host = document.createElement('div');
   host.setAttribute('data-games-header', '');
-  if (onIndex) {
-    host.style.cssText = 'position:sticky;top:0;z-index:1000';
-  }
+  // The header gets its own stacking order on every page, or the menu inside it opens behind the game page's
+  // sticky nav and art. Only the index keeps it on screen; on a game page it scrolls away like the rest.
+  host.style.cssText = onIndex ? 'position:sticky;top:0;z-index:2147483000' : 'position:relative;z-index:2147483000';
   const root = host.attachShadow({ mode: 'open' });
 
   const style = document.createElement('style');
