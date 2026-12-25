@@ -2,7 +2,7 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0](https://semver.org/).
 
-## [Unreleased]
+## [0.8.0] - 2026-12-24
 
 ### Changed
 
@@ -237,7 +237,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
   - The PHP extension `gd` is required. `scripts/install.php` adds the new columns to an existing `games` table, so run
     it after updating, and `scripts/seed_demo.php` gives four demo games placeholder icons.
 
-[Unreleased]: https://github.com/Dragonsys/games-list/compare/v0.7.1...HEAD
+[0.8.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.8.0
 [0.7.1]: https://github.com/Dragonsys/games-list/releases/tag/v0.7.1
 [0.7.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.6.0

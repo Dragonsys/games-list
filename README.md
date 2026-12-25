@@ -30,12 +30,12 @@ live game off the list. Both calls answer JSON, set no cookie, need no token and
 details are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#registering-and-unregistering-by-a-game).
 
 Besides the list, the site serves a small set of ready-made pages for the games themselves, at `/games/`. There is an
-index of every game there, with the seven RealmForge worlds in one section and BlackNova Traders and Legend of the Green
-Dragon in another, and a page for each game below it (`/games/bnt/`, for example). They are plain files in
-`public/games/`, with no database behind them. One script, `games/header.js`, puts a header with a link back to the list
-and a Games menu on them: the index always shows it, and a game page shows it only when you came from the index or from
-another game page, so a page opened straight from a link looks just as it was made. A folder that holds an
-`index.html` is served as that page, and the address without its closing slash is sent on to the one with it.
+index of every game there, with a logo card for each one, the seven RealmForge worlds in one section and BlackNova
+Traders and Legend of the Green Dragon in another, and a page for each game below it (`/games/bnt/`, for example). They
+are plain files in `public/games/`, with no database behind them. One script, `games/header.js`, puts a header with a
+link back to the list and a Games menu on them: the index always shows it, and a game page shows it only when you came
+from the index or from another game page, so a page opened straight from a link looks just as it was made. A folder that
+holds an `index.html` is served as that page, and the address without its closing slash is sent on to the one with it.
 
 The privacy page at `/privacy`, linked from every page's footer, says what the list collects from visitors and from
 games, and how long it keeps it.
@@ -53,7 +53,7 @@ checked), gives up after 10 seconds and ignores anything over 16 KB.
 
 ## State
 
-Version 0.7.1 is the current release; 0.1.0 was the first. It builds the whole of format 1 of the protocol, with tests:
+Version 0.8.0 is the current release; 0.1.0 was the first. It builds the whole of format 1 of the protocol, with tests:
 reading and checking a game's listing, joining and leaving, games registering and unregistering themselves, the hourly
 check, the pages with their paging and the feed, the privacy policy page, the static game pages at `/games/`, and
 looks for RealmForge, bnt-enhanced and Legend of the Green Dragon. The site answers only to games.dragonsys.org, and any
