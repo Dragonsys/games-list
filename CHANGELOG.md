@@ -4,6 +4,11 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
 
 ## [Unreleased]
 
+### Changed
+
+- The cards on the games index now show each game's logo instead of a slice of its header picture
+  ([#100](https://github.com/Dragonsys/games-list/issues/100)).
+
 ### Fixed
 
 - CI no longer fails when a registry refuses to send the MariaDB image. The Tests job now starts the database itself,
