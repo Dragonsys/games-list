@@ -8,6 +8,9 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
 
 - The cards on the games index now show each game's logo instead of a slice of its header picture
   ([#100](https://github.com/Dragonsys/games-list/issues/100)).
+- The Glass Falcon's page now opens like the other RealmForge pages, with its title and buttons over the full-width
+  picture of the falcon, and the picture keeps its shape instead of being stretched to fit
+  ([#101](https://github.com/Dragonsys/games-list/issues/101)).
 
 ### Fixed
 
