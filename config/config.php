@@ -15,6 +15,10 @@ return [
         'name' => 'gameslist',
         'user' => 'gameslist',
         'pass' => '',
+        // Put in front of the name of each of the list's tables (gl_games, gl_rate_limits), so the list can share a database
+        // with other software, such as a wiki. Letters, digits and underscores only; empty means no prefix. Running
+        // scripts/install.php renames the tables an earlier version made with no prefix to the prefixed names.
+        'prefix' => 'gl_',
     ],
     // How many reads (the join, leave, register and unregister calls) one client address may cause in one window, so the list cannot be used to
     // make many outgoing requests. A window is a fixed number of seconds.

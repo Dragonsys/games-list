@@ -12,9 +12,13 @@ run the checks.
 3. It makes the folder match the release, so a file the release no longer has is removed. The files the server keeps for
    itself are never sent, changed or removed: `config/local.php` (the database settings), `storage/`, cPanel's
    `.well-known/` (certificate renewals) and `cgi-bin/` at any depth (so also in `public/` when that is the document
-   root), `error_log` files, `.user.ini` and `php.ini`.
+   root), `error_log` files, `.user.ini`, `php.ini`, and `public/wiki/`, where the wiki lives ([WIKI.md](WIKI.md)).
 4. It asks the site for its home page and reports the answer. This only warns, because a new install answers 503 until
    its database is set up ([INSTALL.md](INSTALL.md)).
+
+The deploy never touches the database. A release that changes it says so in the changelog, and then
+`scripts/install.php` has to be run on the server once the files are up ([INSTALL.md](INSTALL.md)). The release that adds the
+`gl_` table prefix is one of these: until the script has renamed the tables, the list answers with an error.
 
 Before the upload, the deploy keeps cPanel's own lines in the `.htaccess` files. cPanel writes some settings into the
 `.htaccess` of the document root as blocks that start with a `# ... BEGIN cPanel-generated ...` line and end with its

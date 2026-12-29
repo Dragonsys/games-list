@@ -30,17 +30,20 @@ let the web server see only `public/`. Keep the deploy folder outside `public_ht
 `/home/<user>/games.dragonsys.org`, which is then the `CPANEL_PATH`), and in cPanel's **Domains** set the subdomain's
 **Document Root** to that folder plus `/public`. The code and `config/local.php` then stay out of reach even if an
 `.htaccess` file is ever skipped. In that setup the top `.htaccess` is never read, so only `public/.htaccess` applies. It
-has the host check, serves a folder that has its own `index.html`, and sends every other request that is not a file
-to the app, so nothing else changes. The deploy keeps
-cPanel's own lines in `public/.htaccess`, where the PHP version is then written, and it leaves cPanel's `.well-known/`
-and `cgi-bin/` alone in `public/` too.
+has the host check, serves a folder that has its own `index.html`, gives the wiki's folder its addresses
+([WIKI.md](WIKI.md)), and sends every other request that is not a file to the app, so nothing else changes. The deploy
+keeps cPanel's own lines in `public/.htaccess`, where the PHP version is then written, and it leaves cPanel's
+`.well-known/` and `cgi-bin/` alone in `public/` too.
 
 ## 2. The database
 
 In **MySQL Databases**, create a database and a user, and add the user to the database with these privileges:
 `SELECT`, `INSERT`, `UPDATE` and `DELETE` for the list's daily work, and `CREATE` and `ALTER` for `scripts/install.php`,
-which makes the tables and adds new columns on an upgrade. It needs no others. cPanel prefixes both names with the
-account name, so write down the full names and the password.
+which makes the tables and adds new columns on an upgrade. The update that adds the table prefix (0.9.0) also renames
+the old tables, and MySQL wants `ALTER` and `DROP` on a table it renames and `CREATE` and `INSERT` on its new name, so
+grant `DROP` as well for that run (you can take it away afterwards). Nothing else is needed, unless the wiki is to share
+the database and the user: it asks for a few more privileges, which [WIKI.md](WIKI.md) lists. cPanel prefixes both names
+with the account name, so write down the full names and the password.
 
 ## 3. config/local.php
 
@@ -62,13 +65,18 @@ return [
 ```
 
 `db.host` is `localhost` on cPanel, and `db.port` is 3306 unless the server says otherwise. The other settings are all
-optional, and their defaults are in `config/config.php`. They are `db.port`, `rate_limit` (`window` in seconds, 600, and
-`max`, 20), `max_games` (2000), `per_page` (how many games a page of the list holds, 25), `home.title`, `home.intro`,
-`home.show_title` and `home.show_intro` (the heading, the introduction and whether to show each on the page that lists
-every game), `remove_after_days` (3), `icon_recheck_days` (how often a stored icon is asked about again, 7), `cron.budget`
-(25 seconds) and `client_ip_header`. Use `client_ip_header` only behind a proxy that you trust,
-and set it to the server variable that holds the client's address, such as `HTTP_X_FORWARDED_FOR`. Without `cron.key` the
-hourly check cannot be started over HTTP (step 5).
+optional, and their defaults are in `config/config.php`. They are `db.port`, `db.prefix` (`gl_`, see below),
+`rate_limit` (`window` in seconds, 600, and `max`, 20), `max_games` (2000), `per_page` (how many games a page of the
+list holds, 25), `home.title`, `home.intro`, `home.show_title` and `home.show_intro` (the heading, the introduction and
+whether to show each on the page that lists every game), `remove_after_days` (3), `icon_recheck_days` (how often a
+stored icon is asked about again, 7), `cron.budget` (25 seconds) and `client_ip_header`. Use `client_ip_header` only
+behind a proxy that you trust, and set it to the server variable that holds the client's address, such as
+`HTTP_X_FORWARDED_FOR`. Without `cron.key` the hourly check cannot be started over HTTP (step 5).
+
+`db.prefix` is put in front of the names of the list's two tables, so they are `gl_games` and `gl_rate_limits` unless
+you change it. That lets the list share a database with other software, such as a MediaWiki that keeps its own tables
+under `wiki_`. It may hold letters, digits and underscores (up to 32), and an empty prefix means no prefix. Set it
+before the first run of `scripts/install.php`, and keep it afterwards: changing it later does not move the tables.
 
 `per_page` must be a whole number from 1 to 500, and anything else counts as 25. Visitors can pick 10, 25, 50 or 100 games
 a page, and your number is added to that choice when it is not one of them.
@@ -108,11 +116,14 @@ In **Terminal** (or SSH), in the site's folder, run:
 ```
 
 It prints "The tables are in place." and adds any column an update brought to a table that already exists (the icon
-columns, for one). It is safe to run again, so run it after any update that the changelog says changes the database. The
-script only runs from the command line. If the host has no Terminal and no SSH, you can add a cron job that runs it once
-and delete the job after it has run (`/usr/local/bin/ea-php85 /home/<account>/public_html/domains/games/scripts/install.php`).
-You can also import `database/schema.sql` in phpMyAdmin (**Import**, with the database selected), which holds the same
-statements for a new database; an existing one needs the script.
+columns, for one). When the tables an earlier version made (`games` and `rate_limits`, with no prefix) are there and the
+prefixed ones are not, it renames them first, so no listing is lost. It is safe to run again, so run it after any update
+that the changelog says changes the database. The script only runs from the command line. If the host has no Terminal
+and no SSH, you can add a cron job that runs it once and delete the job after it has run
+(`/usr/local/bin/ea-php85 /home/<account>/public_html/domains/games/scripts/install.php`). You can also import
+`database/schema.sql` in phpMyAdmin (**Import**, with the database selected) for a new database, after replacing
+`{prefix}` in the file with your prefix (`gl_`); an existing database needs the script, which does the renaming and the
+new columns.
 
 Games' icons are kept in `storage/icons/`, which the list creates when the first icon arrives. The folder must be
 writable by the site's PHP, and the deploy leaves `storage/` alone, so the icons survive an update. If the folder can't
@@ -177,7 +188,15 @@ calls `POST https://games.dragonsys.org/register` with its address and appears o
 `POST /unregister` after the admin turns the listing off. Nothing needs installing or configuring on the list for that,
 and the calls share the join page's rate limit (`rate_limit`) and the `max_games` limit.
 
+## 8. A wiki (optional)
+
+The site has room for one MediaWiki at `/wiki/`, shared by all the games. It is not part of the list's files, so the
+deploy never touches it, and it is uploaded and set up by hand: see [WIKI.md](WIKI.md). Nothing in steps 1 to 7 depends
+on it.
+
 ## Updating
 
 Publishing a release uploads the files, and `config/local.php` and `storage/` stay as they are. Run `scripts/install.php`
-again when the changelog mentions a new table.
+again when the changelog mentions a new table or says it changes the database. Version 0.9.0 does: it puts the `gl_`
+prefix on the tables, and `scripts/install.php` renames the old ones, so the list fails until that has been run. The
+database user needs `DROP` for that run (step 2).

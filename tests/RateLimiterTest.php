@@ -8,7 +8,7 @@ final class RateLimiterTest extends TestCase
 {
     public function testAClientGetsTheLimitThenIsRefused(): void
     {
-        $limiter = new RateLimiter($this->listDatabase(), 600, 3);
+        $limiter = new RateLimiter($this->listDatabase(), $this->tables(), 600, 3);
         $now = 1_800_000_100;
         foreach ([1, 2, 3] as $n) {
             $this->assertSame(true, $limiter->allow('203.0.113.1', $now), "use {$n} is allowed");
@@ -20,7 +20,7 @@ final class RateLimiterTest extends TestCase
 
     public function testTheCountStartsAgainInTheNextWindow(): void
     {
-        $limiter = new RateLimiter($this->listDatabase(), 600, 1);
+        $limiter = new RateLimiter($this->listDatabase(), $this->tables(), 600, 1);
         $start = 1_800_000_000 - 1_800_000_000 % 600;
         $this->assertSame(true, $limiter->allow('203.0.113.1', $start + 5), 'first');
         $this->assertSame(false, $limiter->allow('203.0.113.1', $start + 599), 'refused at the end of the window');
@@ -29,7 +29,7 @@ final class RateLimiterTest extends TestCase
 
     public function testAnIpv6ClientCountsByItsSixtyFourBitPrefix(): void
     {
-        $limiter = new RateLimiter($this->listDatabase(), 600, 1);
+        $limiter = new RateLimiter($this->listDatabase(), $this->tables(), 600, 1);
         $this->assertSame(true, $limiter->allow('2001:db8:1:2::1', 1_800_000_000), 'first');
         $this->assertSame(false, $limiter->allow('2001:db8:1:2:ffff:ffff:ffff:ffff', 1_800_000_000), 'another address in the same /64');
         $this->assertSame(true, $limiter->allow('2001:db8:1:3::1', 1_800_000_000), 'another /64');
@@ -40,11 +40,11 @@ final class RateLimiterTest extends TestCase
     public function testOldWindowsArePurged(): void
     {
         $pdo = $this->listDatabase();
-        $limiter = new RateLimiter($pdo, 600, 5);
+        $limiter = new RateLimiter($pdo, $this->tables(), 600, 5);
         $limiter->allow('203.0.113.1', 1_800_000_000);
         $limiter->allow('203.0.113.1', 1_800_100_000);
         $limiter->purge(1_800_100_000);
-        $count = $pdo->query('SELECT COUNT(*) FROM rate_limits');
+        $count = $pdo->query('SELECT COUNT(*) FROM ' . $this->tables()->rateLimits());
         $this->assertSame('1', $count === false ? '' : (string) $count->fetchColumn(), 'only the current window is kept');
     }
 }

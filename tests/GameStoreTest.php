@@ -24,7 +24,7 @@ final class GameStoreTest extends TestCase
 
     private function setUpStore(): void
     {
-        $this->store = new GameStore($this->listDatabase());
+        $this->store = new GameStore($this->listDatabase(), $this->tables());
     }
 
     /** @return list<string> */
@@ -176,7 +176,7 @@ final class GameStoreTest extends TestCase
     public function testOnlyOneRunHoldsTheCheckLock(): void
     {
         $this->setUpStore();
-        $other = new GameStore($this->connection());
+        $other = new GameStore($this->connection(), $this->tables());
         $this->assertSame(true, $this->store->lockChecks(), 'the first run gets the lock');
         $this->assertSame(false, $other->lockChecks(), 'a second run does not');
         $this->store->unlockChecks();

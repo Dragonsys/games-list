@@ -11,6 +11,7 @@ use GamesList\Http\Request;
 use GamesList\Icon\Icons;
 use GamesList\Listing\ListingReader;
 use GamesList\Look\Looks;
+use GamesList\Tables;
 use GamesList\Web\App;
 
 $root = dirname(__DIR__);
@@ -28,14 +29,15 @@ try {
 }
 
 $clock = static fn(): int => time();
-$store = new GameStore($pdo);
+$tables = Tables::fromConfig($config);
+$store = new GameStore($pdo, $tables);
 $reader = ListingReader::standard();
 $icons = Icons::standard($root, $config->int('icon_recheck_days'));
 $app = new App(
     $store,
     $reader,
     new Looks($root . '/looks'),
-    new RateLimiter($pdo, $config->int('rate_limit.window'), $config->int('rate_limit.max')),
+    new RateLimiter($pdo, $tables, $config->int('rate_limit.window'), $config->int('rate_limit.max')),
     new Checker($store, $reader, $icons, $clock, $config->int('remove_after_days') * 86400),
     $icons,
     $clock,

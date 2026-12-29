@@ -1,5 +1,5 @@
-# public/ is the web root. A request for a file gets the file, a folder with an index.html gets that page, and any
-# other request goes to the app.
+# public/ is the web root. A request for a file gets the file, a folder with an index.html gets that page, the wiki
+# in wiki/ gets its own addresses, and any other request goes to the app.
 
 Options -Indexes
 DirectoryIndex index.php index.html
@@ -17,6 +17,17 @@ RewriteEngine On
 # name. To run the list under another name, change it here and in the top .htaccess.
 RewriteCond %{HTTP_HOST} !^games\.dragonsys\.org(:[0-9]+)?$ [NC]
 RewriteRule ^ - [F]
+
+# The shared wiki (MediaWiki) lives in wiki/, which only the server has: it is not part of this repository, and the
+# deploy leaves it alone. A folder of the wiki gets its closing slash, built from the matched path like the rule below
+# for the game pages. The wiki's own files and folders are served as they are, and any other address under /wiki/ is a
+# page name for the wiki's index.php, so pages have short addresses such as /wiki/Main_Page.
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^(wiki|wiki/.*[^/])$ /$1/ [R=301,L]
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^wiki/ - [L]
+RewriteRule ^wiki/ wiki/index.php [L]
 
 # A folder with its own index.html (the game pages in games/) is served as it is, with the slash added first so the
 # page's own links work. The new address is built from the path this rule matched, which is relative to public/: by
