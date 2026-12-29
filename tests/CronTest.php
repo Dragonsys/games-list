@@ -119,7 +119,7 @@ final class CronTest extends TestCase
     {
         $this->setUpSite();
         $this->site->addGame();
-        $other = new GameStore($this->connection());
+        $other = new GameStore($this->connection(), $this->tables());
         $this->assertTrue($other->lockChecks(), 'another run holds the lock');
         $response = $this->trigger();
         $this->assertSame(409, $response->status, 'status');
@@ -142,7 +142,7 @@ final class CronTest extends TestCase
 
     private function rateLimitRows(PDO $pdo): int
     {
-        $count = $pdo->query('SELECT COUNT(*) FROM rate_limits');
+        $count = $pdo->query('SELECT COUNT(*) FROM ' . $this->tables()->rateLimits());
         return $count === false ? -1 : (int) $count->fetchColumn();
     }
 

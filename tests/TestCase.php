@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use GamesList\Db;
 use GamesList\Schema;
+use GamesList\Tables;
 
 /** A test that cannot run here, such as a database test with no database. */
 final class SkippedTest extends RuntimeException
@@ -115,6 +116,12 @@ abstract class TestCase
             (string) getenv('GL_TEST_DB_PASS'), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     }
 
+    /** The names the list's tables have in the test database: the default prefix, as in a normal install. */
+    protected function tables(): Tables
+    {
+        return new Tables(Tables::DEFAULT_PREFIX);
+    }
+
     /**
      * A connection to the list's own test database (`GL_TEST_DB_NAME`, `gameslist_test` unless set): it is created
      * when needed, and has the real schema with every table empty.
@@ -125,9 +132,9 @@ abstract class TestCase
         $server = $this->database();
         $server->exec("CREATE DATABASE IF NOT EXISTS `{$name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
         $pdo = $this->connection($name);
-        Schema::install($pdo, dirname(__DIR__) . '/database/schema.sql');
-        $pdo->exec('TRUNCATE TABLE games');
-        $pdo->exec('TRUNCATE TABLE rate_limits');
+        Schema::install($pdo, dirname(__DIR__) . '/database/schema.sql', $this->tables());
+        $pdo->exec('TRUNCATE TABLE ' . $this->tables()->games());
+        $pdo->exec('TRUNCATE TABLE ' . $this->tables()->rateLimits());
         return $pdo;
     }
 
