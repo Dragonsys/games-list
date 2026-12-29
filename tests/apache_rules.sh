@@ -14,6 +14,10 @@ sudo rm -rf "$main"
 sudo mkdir -p "$site/.well-known/acme-challenge"
 sudo rsync -a --exclude=.git "$repo/" "$site/"
 echo token | sudo tee "$site/.well-known/acme-challenge/check" > /dev/null
+# A stand-in for the wiki, which only the server has: two index.php files that say which one answered.
+sudo mkdir -p "$site/public/wiki/mw-config"
+echo wiki-index | sudo tee "$site/public/wiki/index.php" > /dev/null
+echo wiki-installer | sudo tee "$site/public/wiki/mw-config/index.php" > /dev/null
 sudo chmod -R a+rX "$main"
 
 sudo tee /etc/apache2/sites-available/list-rules.conf > /dev/null <<EOF
@@ -61,6 +65,19 @@ redirects_to() {
     fi
 }
 
+# Checks which file answered, by the first line of what came back: the test copy has no PHP, so a .php file is sent as
+# it is.
+answers() {
+    local want=$1 port=$2 host=$3 path=$4 got
+    got=$(curl -s -H "Host: $host" "http://127.0.0.1:$port$path" | head -n 1)
+    if [ "$got" = "$want" ]; then
+        echo "ok    = $want  $host$path"
+    else
+        echo "FAIL  $host$path answered '$got', expected $want"
+        fail=1
+    fi
+}
+
 g=games.dragonsys.org
 # The list's own host name: pages go to public/index.php, files in public/ are served.
 expect 200 8088 "$g" /
@@ -80,6 +97,16 @@ redirects_to /games/ 8088 "$g" /games
 redirects_to /games/bnt/ 8088 "$g" /games/bnt
 redirects_to "/games/bnt/?from=list" 8088 "$g" "/games/bnt?from=list"
 expect 403 8088 example.com /games/
+# The wiki: a folder gets its slash, its files and folders are served, and any other address is a page for its index.php.
+expect 301 8088 "$g" /wiki
+redirects_to /wiki/ 8088 "$g" /wiki
+redirects_to /wiki/mw-config/ 8088 "$g" /wiki/mw-config
+answers wiki-index 8088 "$g" /wiki/
+answers wiki-index 8088 "$g" /wiki/index.php
+answers wiki-index 8088 "$g" /wiki/Main_Page
+answers wiki-index 8088 "$g" "/wiki/LoGD:Forest"
+answers wiki-installer 8088 "$g" /wiki/mw-config/
+expect 403 8088 example.com /wiki/
 # The app's own folders and files never are.
 expect 403 8088 "$g" /config/
 expect 403 8088 "$g" /src/autoload.php

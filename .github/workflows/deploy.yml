@@ -124,9 +124,9 @@ jobs:
           rsync --recursive --links --times --checksum --delete --delete-delay --itemize-changes \
             --chmod=D755,F644 \
             --filter='P /config/local.php' --filter='P /storage/' --filter='P .well-known/' \
-            --filter='P cgi-bin/' --filter='P error_log' --filter='P /.user.ini' --filter='P /php.ini' \
+            --filter='P cgi-bin/' --filter='P error_log' --filter='P /.user.ini' --filter='P /php.ini' --filter='P /public/wiki/' \
             --exclude='/.git*' --exclude='.git/' --exclude='/.github/' --exclude='/tests/' --exclude='/docs/' \
-            --exclude='/config/local.php' --exclude='/storage/' \
+            --exclude='/config/local.php' --exclude='/storage/' --exclude='/public/wiki/' \
             --exclude='/sonar-project.properties' --exclude='/phpstan.neon.dist' --exclude='/scripts/seed_demo.php' --exclude='/art/' \
             -e "ssh -p ${SSH_PORT:-22} -o BatchMode=yes -o StrictHostKeyChecking=yes" \
             ./ "$SSH_USER@$SSH_HOST:${TARGET%/}/" | tee "$RUNNER_TEMP/changes.txt"
