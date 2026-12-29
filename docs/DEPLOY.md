@@ -16,6 +16,10 @@ run the checks.
 4. It asks the site for its home page and reports the answer. This only warns, because a new install answers 503 until
    its database is set up ([INSTALL.md](INSTALL.md)).
 
+The deploy never touches the database. A release that changes it says so in the changelog, and then
+`scripts/install.php` has to be run on the server once the files are up ([INSTALL.md](INSTALL.md)). The release that adds the
+`gl_` table prefix is one of these: until the script has renamed the tables, the list answers with an error.
+
 Before the upload, the deploy keeps cPanel's own lines in the `.htaccess` files. cPanel writes some settings into the
 `.htaccess` of the document root as blocks that start with a `# ... BEGIN cPanel-generated ...` line and end with its
 `END cPanel-generated` line, and the site's PHP version from **MultiPHP Manager** is one of them. The deploy reads each

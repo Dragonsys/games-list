@@ -30,11 +30,13 @@ use GamesList\Icon\IconImage;
 use GamesList\Icon\IconState;
 use GamesList\Icon\IconStore;
 use GamesList\Listing\ListingValidator;
+use GamesList\Tables;
 
 $root = dirname(__DIR__);
 require $root . '/src/autoload.php';
 
-$store = new GameStore(Db::connect(Config::load($root)));
+$config = Config::load($root);
+$store = new GameStore(Db::connect($config), Tables::fromConfig($config));
 $iconStore = new IconStore($root . '/storage/icons');
 $validator = new ListingValidator();
 $now = time();

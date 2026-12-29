@@ -216,7 +216,7 @@ final class CheckerTest extends TestCase
     {
         $this->setUpSite();
         $this->site->addGame([], $this->url('a'));
-        $other = new \GamesList\Data\GameStore($this->connection());
+        $other = new \GamesList\Data\GameStore($this->connection(), $this->tables());
         $this->assertTrue($other->lockChecks(), 'another run holds the lock');
         $this->assertSame(null, $this->site->checker->run(), 'this run does not start');
         $this->assertTrue(count($this->site->transport->calls) === 0, 'and reads nothing');
@@ -234,7 +234,7 @@ final class CheckerTest extends TestCase
             throw new RuntimeException('the transport broke');
         });
         $this->assertThrows(fn() => $this->site->checker->run(), RuntimeException::class, 'the transport broke');
-        $other = new \GamesList\Data\GameStore($this->connection());
+        $other = new \GamesList\Data\GameStore($this->connection(), $this->tables());
         $this->assertTrue($other->lockChecks(), 'the lock was released');
         $other->unlockChecks();
     }

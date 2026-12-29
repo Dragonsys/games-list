@@ -63,6 +63,9 @@ check, the pages with their paging and the feed, the privacy policy page, the st
 looks for RealmForge, bnt-enhanced and Legend of the Green Dragon. The site answers only to games.dragonsys.org, and any
 other host name gets 403.
 
+The list keeps its tables under a prefix, `gl_` unless the `db.prefix` setting says otherwise, so it can share a database with
+other software such as a wiki. Updating from 0.8.0 or earlier renames the old tables when you run `scripts/install.php`.
+
 To install it on the cPanel server, see [docs/INSTALL.md](docs/INSTALL.md). To work on it, see
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), and to make a look, see [docs/LOOKS.md](docs/LOOKS.md). Releases deploy
 themselves ([docs/DEPLOY.md](docs/DEPLOY.md)), and [CHANGELOG.md](CHANGELOG.md) lists what changed.

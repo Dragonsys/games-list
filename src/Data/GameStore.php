@@ -7,6 +7,7 @@ namespace GamesList\Data;
 use Closure;
 use GamesList\Icon\IconState;
 use GamesList\Listing\ListingValidator;
+use GamesList\Tables;
 use GamesList\Time;
 use PDO;
 
@@ -25,8 +26,11 @@ final class GameStore
     /** Every array in a listing is a JSON object (an empty `extra` too), so objects are forced. */
     public const int JSON = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_FORCE_OBJECT | JSON_THROW_ON_ERROR;
 
-    public function __construct(private readonly PDO $pdo)
+    private readonly string $table;
+
+    public function __construct(private readonly PDO $pdo, Tables $tables)
     {
+        $this->table = $tables->games();
     }
 
     /**
@@ -59,7 +63,7 @@ final class GameStore
     {
         $game = $listing['game'] ?? null;
         $statement = $this->pdo->prepare(
-            'INSERT INTO games (url, engine_key, engine_name, game_key, game_name, lang, signup_open, round_starts_at, listing,
+            'INSERT INTO ' . $this->table . ' (url, engine_key, engine_name, game_key, game_name, lang, signup_open, round_starts_at, listing,
                 joined_at, checked_at, attempted_at, first_failed_at, last_error)
              VALUES (:url, :engine_key, :engine_name, :game_key, :game_name, :lang, :signup_open, :round_starts_at, :listing,
                 :now, :now2, :now3, NULL, NULL)
@@ -88,7 +92,7 @@ final class GameStore
     public function setIcon(string $url, ?IconState $icon): void
     {
         $statement = $this->pdo->prepare(
-            'UPDATE games SET icon_src = :src, icon_etag = :etag, icon_modified = :modified, icon_hash = :hash,
+            'UPDATE ' . $this->table . ' SET icon_src = :src, icon_etag = :etag, icon_modified = :modified, icon_hash = :hash,
                 icon_checked_at = :checked, icon_error = :error WHERE url = :url',
         );
         $statement->execute([
@@ -104,7 +108,7 @@ final class GameStore
 
     public function find(string $url, bool $forUpdate = false): ?StoredGame
     {
-        $statement = $this->pdo->prepare('SELECT * FROM games WHERE url = :url' . ($forUpdate ? ' FOR UPDATE' : ''));
+        $statement = $this->pdo->prepare('SELECT * FROM ' . $this->table . ' WHERE url = :url' . ($forUpdate ? ' FOR UPDATE' : ''));
         $statement->execute(['url' => $url]);
         $row = $statement->fetch();
         return is_array($row) ? StoredGame::fromRow($row) : null;
@@ -113,7 +117,7 @@ final class GameStore
     /** True when there was such a game. */
     public function delete(string $url): bool
     {
-        $statement = $this->pdo->prepare('DELETE FROM games WHERE url = :url');
+        $statement = $this->pdo->prepare('DELETE FROM ' . $this->table . ' WHERE url = :url');
         $statement->execute(['url' => $url]);
         return $statement->rowCount() > 0;
     }
@@ -122,7 +126,7 @@ final class GameStore
     public function markFailure(string $url, string $reason, int $now): void
     {
         $statement = $this->pdo->prepare(
-            'UPDATE games SET first_failed_at = COALESCE(first_failed_at, :now), attempted_at = :now2, last_error = :reason
+            'UPDATE ' . $this->table . ' SET first_failed_at = COALESCE(first_failed_at, :now), attempted_at = :now2, last_error = :reason
              WHERE url = :url',
         );
         $statement->execute(['now' => $now, 'now2' => $now, 'reason' => mb_substr($reason, 0, 255, 'UTF-8'), 'url' => $url]);
@@ -130,7 +134,7 @@ final class GameStore
 
     public function count(): int
     {
-        $count = $this->pdo->query('SELECT COUNT(*) FROM games');
+        $count = $this->pdo->query('SELECT COUNT(*) FROM ' . $this->table);
         return $count === false ? 0 : (int) $count->fetchColumn();
     }
 
@@ -141,7 +145,7 @@ final class GameStore
      */
     public function oldestFirst(): array
     {
-        return $this->games('SELECT * FROM games ORDER BY attempted_at ASC, id ASC', []);
+        return $this->games('SELECT * FROM ' . $this->table . ' ORDER BY attempted_at ASC, id ASC', []);
     }
 
     /**
@@ -152,14 +156,14 @@ final class GameStore
     public function search(Filter $filter): array
     {
         [$where, $params] = $this->where($filter);
-        return $this->games('SELECT * FROM games' . $where . self::NEWEST_FIRST, $params);
+        return $this->games('SELECT * FROM ' . $this->table . $where . self::NEWEST_FIRST, $params);
     }
 
     /** How many games a filter lets through. */
     public function countMatching(Filter $filter): int
     {
         [$where, $params] = $this->where($filter);
-        $statement = $this->pdo->prepare('SELECT COUNT(*) FROM games' . $where);
+        $statement = $this->pdo->prepare('SELECT COUNT(*) FROM ' . $this->table . $where);
         $statement->execute($params);
         return (int) $statement->fetchColumn();
     }
@@ -173,7 +177,7 @@ final class GameStore
     {
         [$where, $params] = $this->where($filter);
         return $this->games(
-            'SELECT * FROM games' . $where . self::NEWEST_FIRST . ' LIMIT :page_limit OFFSET :page_offset',
+            'SELECT * FROM ' . $this->table . $where . self::NEWEST_FIRST . ' LIMIT :page_limit OFFSET :page_offset',
             $params + ['page_limit' => max(0, $limit), 'page_offset' => max(0, $offset)],
         );
     }
@@ -188,7 +192,7 @@ final class GameStore
         $engines = [];
         $games = [];
         $languages = [];
-        $rows = $this->pdo->query('SELECT DISTINCT engine_key, engine_name, game_key, game_name, lang FROM games ORDER BY engine_name, game_name');
+        $rows = $this->pdo->query('SELECT DISTINCT engine_key, engine_name, game_key, game_name, lang FROM ' . $this->table . ' ORDER BY engine_name, game_name');
         foreach ($rows === false ? [] : $rows->fetchAll() as $row) {
             if (!is_array($row)) {
                 continue;

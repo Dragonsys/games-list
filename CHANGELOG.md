@@ -10,6 +10,12 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
   sends, changes or removes anything in that folder, `public/.htaccess` gives the wiki short page addresses such as
   `/wiki/Main_Page`, and the new [docs/WIKI.md](docs/WIKI.md) covers setting it up, with a namespace for each game
   ([#109](https://github.com/Dragonsys/games-list/issues/109)).
+- The list's tables now carry a prefix, set with the new `db.prefix` setting and `gl_` by default, so they are `gl_games`
+  and `gl_rate_limits`. That lets the list share a database with other software, such as a MediaWiki that keeps its own
+  tables under `wiki_`. The prefix may hold letters, digits and underscores, and an empty one keeps the old names. After
+  updating, run `scripts/install.php`: it renames the tables an earlier version made, keeping every listing, and the list
+  fails until it has run
+  ([#108](https://github.com/Dragonsys/games-list/issues/108)).
 
 ## [0.8.0] - 2026-12-24
 

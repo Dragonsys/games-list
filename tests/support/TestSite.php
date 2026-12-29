@@ -13,6 +13,7 @@ use GamesList\Icon\Icons;
 use GamesList\Listing\ListingReader;
 use GamesList\Listing\ListingValidator;
 use GamesList\Look\Looks;
+use GamesList\Tables;
 use GamesList\Web\App;
 
 /** The whole list on the test database, with games that answer from a fake transport and a clock the test moves. */
@@ -36,7 +37,8 @@ final class TestSite
         int $rateMax = 20,
     ) {
         $this->transport = new FakeTransport();
-        $this->store = new GameStore($pdo);
+        $tables = new Tables(Tables::DEFAULT_PREFIX);
+        $this->store = new GameStore($pdo, $tables);
         $clock = fn(): int => $this->now;
         $guard ??= Fixtures::guard();
         /** @var array<string, mixed> $merged */
@@ -50,7 +52,7 @@ final class TestSite
             $this->store,
             $this->reader,
             new Looks($looksRoot ?? dirname(__DIR__, 2) . '/looks'),
-            new RateLimiter($pdo, 600, $rateMax),
+            new RateLimiter($pdo, $tables, 600, $rateMax),
             $this->checker,
             $this->icons,
             $clock,
