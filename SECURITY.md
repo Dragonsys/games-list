@@ -9,6 +9,9 @@ game pages under `/games/` too), `/join`,
 `/leave`, `/register` and `/unregister`, the hourly check, how the list reads a game's listing file and icon, the rate
 limit, and the looks.
 
+The wiki at `/wiki/` is MediaWiki, which is not part of this repository. A flaw in MediaWiki itself belongs to its own
+project, but how the list sets it up (the rules in `public/.htaccess`, and what the deploy leaves alone) is in scope.
+
 A listed game is its own project on its own server. A problem in a game, or in an engine such as RealmForge or
 bnt-enhanced, belongs to that game's admin or to that engine's repository, not here. A problem in how the list
 *treats* a game (for example, a listing file that makes the list misbehave) is in scope.

@@ -17,13 +17,17 @@ other address under `/wiki/` goes to the wiki's `index.php`. That is what lets p
 `/wiki/Main_Page` and `/wiki/LoGD:Forest`. The host check covers the wiki too, so it answers only on
 games.dragonsys.org. The "Apache rules" check in CI tests all of this against a stand-in wiki.
 
+The wiki is its own software, with accounts and cookies of its own that the list's privacy page (`/privacy`) does not
+describe, so bring that page up to date before anyone can sign up.
+
 ## Setting it up
 
 1. Upload MediaWiki's files into `public/wiki/`, so that `public/wiki/index.php` is MediaWiki's own.
 2. Open `https://games.dragonsys.org/wiki/mw-config/` and follow the installer. Give it the list's database and user,
    and set the table prefix to `wiki_`, so its tables can never meet the list's (`gl_games` and `gl_rate_limits`, from
-   the `db.prefix` setting in [INSTALL.md](INSTALL.md)). The installer needs the right to create tables, as the list's
-   own install does.
+   the `db.prefix` setting in [INSTALL.md](INSTALL.md)). Day to day, MediaWiki needs only `SELECT`, `INSERT`,
+   `UPDATE` and `DELETE`, but its installer and `update.php` change tables, so grant `CREATE`, `ALTER`, `DROP`, `INDEX`,
+   `CREATE TEMPORARY TABLES` and `LOCK TABLES` as well, in cPanel's **MySQL Databases**. Never grant `FILE`.
 3. Put the `LocalSettings.php` the installer offers into `public/wiki/`, then add the short-address settings below.
 
 ```php
