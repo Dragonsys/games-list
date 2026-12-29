@@ -12,7 +12,7 @@ run the checks.
 3. It makes the folder match the release, so a file the release no longer has is removed. The files the server keeps for
    itself are never sent, changed or removed: `config/local.php` (the database settings), `storage/`, cPanel's
    `.well-known/` (certificate renewals) and `cgi-bin/` at any depth (so also in `public/` when that is the document
-   root), `error_log` files, `.user.ini` and `php.ini`.
+   root), `error_log` files, `.user.ini`, `php.ini`, and `public/wiki/`, where the wiki lives ([WIKI.md](WIKI.md)).
 4. It asks the site for its home page and reports the answer. This only warns, because a new install answers 503 until
    its database is set up ([INSTALL.md](INSTALL.md)).
 

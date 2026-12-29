@@ -37,6 +37,10 @@ link back to the list and a Games menu on them: the index always shows it, and a
 from the index or from another game page, so a page opened straight from a link looks just as it was made. A folder that
 holds an `index.html` is served as that page, and the address without its closing slash is sent on to the one with it.
 
+There is room for a wiki too, at `/wiki/`, one for all the games with a namespace for each. It runs on MediaWiki, which
+lives in `public/wiki/` on the server and is not part of this repository. The deploy leaves that folder alone, and
+[docs/WIKI.md](docs/WIKI.md) explains how to set the wiki up.
+
 The privacy page at `/privacy`, linked from every page's footer, says what the list collects from visitors and from
 games, and how long it keeps it.
 
