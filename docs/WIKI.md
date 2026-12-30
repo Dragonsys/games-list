@@ -3,8 +3,8 @@
 The site has room for one wiki that covers all the games, at `/wiki/`. It runs on [MediaWiki](https://www.mediawiki.org/)
 (the current long-term support release), which is not part of this repository: it is uploaded to `public/wiki/` on the
 server by hand and set up there. This page covers what the list's side does for it, how the live wiki was set up so it
-sits well next to the list, how its namespaces are handed out, and how the working sessions sign in as bots to keep
-its pages up.
+sits well next to the list, how its theme is put together, how its namespaces are handed out, and how the working
+sessions sign in as bots to keep its pages up.
 
 ## What the list does for it
 
@@ -80,6 +80,60 @@ $wgHooks['SkinAddFooterLinks'][] = static function ( $skin, $key, &$footerItems 
 
 Leave the parameter types off and don't use `Html`. Both classes now live in MediaWiki's namespaces, and an earlier
 version of this hook that named them without one stopped every page of the 1.47 wiki with a fatal error.
+
+## The theme
+
+The wiki wears the list's colours, and each game's namespace wears that game's own. The stylesheet is kept here as
+[wiki/Vector.css](wiki/Vector.css). It lives on the wiki as the page `MediaWiki:Vector.css`, which only an interface
+administrator can save (the bots can't), so a change is made in this file first and then pasted over the whole of that
+page. Nothing in `docs/` is deployed, so the file is a record and a starting point, not something the site reads.
+
+It is written for the classic Vector skin, the wiki's default. Every colour it uses comes from a short list of
+`--gw-` variables at the top: the page background, the panel colour for boxes, the lines, the alternate table row, body
+text, muted text, headings, links and their hover colour, a darker accent for bars and the border of form fields. Change
+a variable and everything that uses it follows.
+
+A game's namespace gets its own look from one block near the bottom of the file. MediaWiki puts the namespace number on
+every page's `<body>` as a class, `ns-3002` for BNT for example, so a block for `ns-3002` and its talk pages (`ns-3003`)
+redefines the variables there and nowhere else. The block can add a few rules of its own, such as a heading font, and it
+ends with the rule that puts the game's logo in the corner. The blocks for LoGD, BNT and RealmForge were tuned by each
+game's own sessions, which send back their block and have it merged into the file. A new namespace gets a block in the
+same way. Its colours come from the game's look in `looks/<game>/style.css`, which keeps the wiki and the list in step.
+
+A few things in the file are there for a reason that isn't obvious from the page:
+
+- The edit box stays light, as MediaWiki draws it, because wikitext is much easier to read and edit that way. The
+  syntax-highlighting editor draws its selection in a layer behind the text, so the text area itself has to stay
+  see-through, or a selection can't be seen.
+- Image frames and their captions are recoloured with rules as specific as MediaWiki's own, because its rule paints a
+  white background behind every image, and the art is drawn on a transparent one.
+- Infoboxes, navboxes and the notice on generated pages are recoloured with `!important`. Their templates set light
+  colours inline, as Wikipedia's do, and an inline style beats the stylesheet otherwise. Any template that uses the
+  `infobox` or `navbox` class picks up the namespace's colours this way.
+- The licence and "Powered by MediaWiki" badges are hidden from the footer. The licence is still named in words just
+  above them.
+
+The logos are uploaded files, in the "Wiki logos" category: `Wiki logo Games 160.png` and its 320-pixel copy
+`Wiki logo Games.png` for the shared pages, and a 270-pixel square with a transparent background for each game, shown at
+135 pixels. The main logo is the wiki's own setting, so these lines go in `LocalSettings.php`, and the theme only fixes
+its size at 160 pixels (the skin would otherwise draw the sharp copy at 135):
+
+```php
+$wgLogos = [
+	'1x' => '/wiki/images/5/50/Wiki_logo_Games_160.png',
+	'2x' => '/wiki/images/e/e9/Wiki_logo_Games.png',
+];
+```
+
+MediaWiki leaves the site's stylesheet off the pages that handle passwords, such as Log in and Preferences, so that
+nobody who managed to edit it could restyle the login form. Only interface administrators can edit it here, so the wiki
+turns that off to give those pages the theme too:
+
+```php
+$wgAllowSiteCSSOnRestrictedPages = true;
+```
+
+If anyone else is ever given the right to edit the site's CSS, think again about that line.
 
 ## Watching the file count
 

@@ -6,6 +6,9 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
 
 ### Added
 
+- [docs/wiki/Vector.css](docs/wiki/Vector.css) keeps the wiki's theme: the list's colours for the shared pages and a
+  look of its own for each game's namespace. [docs/WIKI.md](docs/WIKI.md) explains how it is put together and the
+  `LocalSettings.php` lines it relies on ([#120](https://github.com/Dragonsys/games-list/issues/120)).
 - `scripts/wiki_bot.php` lets the automated sessions on my PC keep their wiki pages up, each game family
   through one shared bot account: it reads and saves pages, uploads files and, where the account is allowed, deletes pages, signing in with a
   MediaWiki bot password that is read from a private file and never printed. [docs/WIKI.md](docs/WIKI.md) explains how to
