@@ -81,6 +81,14 @@ final class PagesTest extends TestCase
         $this->assertNotContains('onclick', $body, 'no handlers');
     }
 
+    public function testTheMenuLinksTheWiki(): void
+    {
+        $this->site = new TestSite($this->listDatabase());
+        foreach (['/', '/join', '/privacy'] as $path) {
+            $this->assertContains('<a href="/leave">Remove a game</a> <a href="/wiki/">Wiki</a> <a href="/games.json">JSON feed</a></nav>', $this->site->get($path)->body, 'the menu on ' . $path . ' links the wiki before the feed');
+        }
+    }
+
     public function testTheFooterHasOneLinePerPartAndThisYearsCopyright(): void
     {
         $this->site = new TestSite($this->listDatabase());
@@ -99,6 +107,10 @@ final class PagesTest extends TestCase
         $this->assertContains('<code>gl_csrf</code>', $response->body, 'the one cookie');
         $this->assertContains('windows of 10 minutes', $response->body, 'the rate-limit window, from the configuration');
         $this->assertContains('after 3 days of failed reads', $response->body, 'the removal, from the configuration');
+        $this->assertContains('<h2>The wiki</h2>', $response->body, 'a section on the wiki');
+        $this->assertContains('there is no public sign-up, and the wiki sends no email', $response->body, 'who has accounts');
+        $this->assertContains('keep me logged in', $response->body, 'the wiki\'s sign-in cookies');
+        $this->assertContains('for about 90 days', $response->body, 'how long the wiki keeps edit addresses');
         $this->assertSame([], $response->cookies, 'no cookie');
         $this->assertSame(404, $this->site->get('/privacy/more')->status, 'nothing below it');
     }

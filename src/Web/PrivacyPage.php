@@ -12,7 +12,7 @@ use GamesList\Config;
  */
 final class PrivacyPage
 {
-    public const string UPDATED = '2026-12-18';
+    public const string UPDATED = '2026-12-29';
 
     public static function body(Config $config): string
     {
@@ -52,6 +52,16 @@ final class PrivacyPage
             . 'sign-up status, any facts the listing adds and, if the game shares them, player counts. It also stores a copy of the game\'s icon and the result of each '
             . 'hourly read. A listing never names players or admins. A game leaves the list when its admin removes it, '
             . 'or after ' . $days . ' ' . $dayWord . ' of failed reads; its entry and icon are then deleted.</p>' . "\n"
+
+            . "<h2>The wiki</h2>\n"
+            . '<p>The wiki at <a href="/wiki/">games.dragonsys.org/wiki/</a> is separate software (MediaWiki) that runs on this '
+            . 'site and in the same database. Reading it needs no account and, as with the list, loads nothing from other '
+            . 'sites. Only approved editors have accounts: there is no public sign-up, and the wiki sends no email.</p>' . "\n"
+            . '<p>Signing in sets cookies that keep an editor signed in: a session cookie, and a longer-lived one if the '
+            . 'editor ticks "keep me logged in". Edits are public. Each shows the editor\'s user name and the time, and stays '
+            . 'in the page\'s history. MediaWiki also keeps the IP address of each edit in its recent-changes data for about '
+            . '90 days. The wiki never shows it, and only someone with access to the database could look it up. Uploaded '
+            . 'images are public.</p>' . "\n"
 
             . "<h2>Server logs</h2>\n"
             . '<p>Like most websites, the server that hosts the list keeps standard access logs (IP address, time, page '

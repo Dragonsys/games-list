@@ -2,6 +2,38 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [0.10.0] - 2026-12-30
+
+### Added
+
+- The menu at the top of every page has a Wiki link, so visitors can find the games' wiki at `/wiki/`
+  ([#122](https://github.com/Dragonsys/games-list/issues/122)).
+- [docs/wiki/Vector.css](docs/wiki/Vector.css) keeps the wiki's theme: the list's colours for the shared pages and a
+  look of its own for each game's namespace. [docs/WIKI.md](docs/WIKI.md) explains how it is put together and the
+  `LocalSettings.php` lines it relies on ([#120](https://github.com/Dragonsys/games-list/issues/120)).
+- `scripts/wiki_bot.php` lets the automated sessions on my PC keep their wiki pages up, each game family through one
+  shared bot account. It reads and saves pages, uploads files and, where the account is allowed, deletes pages,
+  signing in with a MediaWiki bot password that is read from a private file and never printed.
+  [docs/WIKI.md](docs/WIKI.md) explains how to create the four bot accounts and limit each one to its own namespace.
+  The deploy leaves the script out
+  ([#118](https://github.com/Dragonsys/games-list/issues/118)).
+- The privacy policy has a new section on the wiki at `/wiki/`. It says that the wiki is separate software, that reading
+  it needs no account and loads nothing from other sites, that only approved editors have accounts and the wiki sends no
+  email, which cookies signing in sets, and that edits are public, with the editor's name and time kept in each page's
+  history and the IP address of each edit kept for about 90 days, which the wiki never shows
+  ([#115](https://github.com/Dragonsys/games-list/issues/115)).
+
+### Changed
+
+- `wiki` is now a reserved engine key, so an engine cannot be listed under a name that the wiki's folder would shadow.
+  The reserved keys in the docs say so too
+  ([#115](https://github.com/Dragonsys/games-list/issues/115)).
+- [docs/WIKI.md](docs/WIKI.md) now follows the wiki as it was installed on the site: the `mw_` table prefix, uploading
+  MediaWiki's `vendor/` folder, keeping an eye on the host's 200,000-file limit, where `LocalSettings.php` goes and how
+  its server and path settings must read, the settings the live wiki uses, and the namespaces in use
+  ([#115](https://github.com/Dragonsys/games-list/issues/115)).
+
+
 ## [0.9.0] - 2026-12-29
 
 ### Added
@@ -252,6 +284,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
   - The PHP extension `gd` is required. `scripts/install.php` adds the new columns to an existing `games` table, so run
     it after updating, and `scripts/seed_demo.php` gives four demo games placeholder icons.
 
+[0.10.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.10.0
 [0.9.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.9.0
 [0.8.0]: https://github.com/Dragonsys/games-list/releases/tag/v0.8.0
 [0.7.1]: https://github.com/Dragonsys/games-list/releases/tag/v0.7.1

@@ -127,7 +127,7 @@ jobs:
             --filter='P cgi-bin/' --filter='P error_log' --filter='P /.user.ini' --filter='P /php.ini' --filter='P /public/wiki/' \
             --exclude='/.git*' --exclude='.git/' --exclude='/.github/' --exclude='/tests/' --exclude='/docs/' \
             --exclude='/config/local.php' --exclude='/storage/' --exclude='/public/wiki/' \
-            --exclude='/sonar-project.properties' --exclude='/phpstan.neon.dist' --exclude='/scripts/seed_demo.php' --exclude='/art/' \
+            --exclude='/sonar-project.properties' --exclude='/phpstan.neon.dist' --exclude='/scripts/seed_demo.php' --exclude='/scripts/wiki_bot.php' --exclude='/art/' \
             -e "ssh -p ${SSH_PORT:-22} -o BatchMode=yes -o StrictHostKeyChecking=yes" \
             ./ "$SSH_USER@$SSH_HOST:${TARGET%/}/" | tee "$RUNNER_TEMP/changes.txt"
       - name: Check the site

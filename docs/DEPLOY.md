@@ -8,7 +8,8 @@ run the checks.
 
 1. It checks out the release's tag, and stops if the tag is not `v` plus the version in `src/Version.php`.
 2. It copies the release's files over SSH with `rsync` into the site's folder, leaving out the `.git*` files, `.github/`,
-   `tests/`, `docs/`, `art/`, `sonar-project.properties`, `phpstan.neon.dist` and `scripts/seed_demo.php`.
+   `tests/`, `docs/`, `art/`, `sonar-project.properties`, `phpstan.neon.dist`, `scripts/seed_demo.php` and
+   `scripts/wiki_bot.php`.
 3. It makes the folder match the release, so a file the release no longer has is removed. The files the server keeps for
    itself are never sent, changed or removed: `config/local.php` (the database settings), `storage/`, cPanel's
    `.well-known/` (certificate renewals) and `cgi-bin/` at any depth (so also in `public/` when that is the document

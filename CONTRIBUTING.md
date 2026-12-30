@@ -20,7 +20,7 @@ covers your problem, add what you know there instead of opening another. Then ch
 - Anything about the list's pages, the game pages under `/games/`, the feed, joining, leaving, registering, the hourly
   check or the looks belongs here.
 - A problem in the wiki at `/wiki/` itself belongs to [MediaWiki](https://www.mediawiki.org/). How the list
-  serves it (the addresses, the deploy leaving it alone) belongs here.
+  serves it (the addresses, the deploy leaving it alone), its theme and the bot tool for its pages belongs here.
 
 Please keep to one problem or one idea per issue. Two separate things are easier to track as two issues.
 
@@ -51,7 +51,9 @@ A good feature request starts from the problem rather than the solution. It help
 3. Your idea, if you have one, and how it might look or work. A rough sketch or an example from another site helps.
 4. Other ways you thought of, and why you prefer yours.
 5. Anything it must not break. The list keeps visitors' privacy (no tracking, and no cookies except the one that
-   protects the form for adding a game) and never loads anything from a game's server in a visitor's browser.
+   protects the form for adding a game) and never loads anything from a game's server in a visitor's browser. The wiki
+   at `/wiki/` is separate software with sign-in cookies of its own for its editors, and the privacy policy covers
+   them, but the list itself sets no other cookie.
 
 Changing what a game's listing file can say means changing the listing protocol, which every engine follows (it is described in
 [docs/GAME_LIST.md](docs/GAME_LIST.md)). If that is what you have in mind, say so in the issue, because it is decided here

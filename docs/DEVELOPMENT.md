@@ -20,13 +20,14 @@ releases go to `main`. Versions follow Semantic Versioning 2.0.0 (`src/Version.p
 | `src/Icon/` | A game's icon: `Icons` (when to fetch, the conditional weekly recheck, failures kept in the row), `IconImage` (GD: any PNG, JPEG, GIF, WebP, BMP or ICO becomes a fresh 64x64 PNG), `IconStore` (`storage/icons/<32 hex>.png`, written atomically), `IconState` (the row's icon columns), `IconProblem` (why an icon was refused). |
 | `src/Listing/` | `ListingReader` (fetch, status, type, size, JSON) and `ListingValidator` (every field and limit of format 1); `ReadResult`, `Outcome` and `ListingProblem` carry the result. |
 | `src/Data/` | `GameStore` (the games table, `gl_games`), `StoredGame` (a stored game) and `Row` (typed values out of a database row), `Filter`, `Paging` (the page and page size a visitor asks for, and the numbers worked out from them), `RateLimiter` (the rate limit table, `gl_rate_limits`). |
+| `src/Wiki/` | The tool behind `scripts/wiki_bot.php`: `BotArguments` (the command line), `BotConfig` (a bot's sign-in file and the API address), `WikiClient` (the MediaWiki API: sign in, read, save, upload, delete), `CurlHttp` (its requests), `BotReport` (what it prints) and `BotProblem` (an error that is safe to show, with the exit status). |
 | `src/Checker.php` | The hourly check: oldest read first, a time budget, one transaction per game, one run at a time. |
 | `src/Look/` | `Looks` finds a view's look and its files (including its logo), with fallback and safe paths; `Look` is the result. |
 | `src/Web/` | `App` (routes, security headers, the cron trigger, and `/icon/<32 hex>.png`), `ListController`, `JoinController` and `RegisterController` (both put what they share in `Intake`: the rate limit, reading a game, saving it with its icon, taking it off), `Layout`, `HomeText` (the All Games page's heading and introduction, from the `home` settings), `PrivacyPage` (the privacy policy at `/privacy`; its numbers come from the configuration), `GameTable`, `FilterBar`, `Pager` (the page links and page-size form under the table), `Csrf`, `Html`, `Saved`, `RateLimited`. |
 | `looks/` | The looks, see [LOOKS.md](LOOKS.md). Served only through `/look/...`. |
 | `config/` | `config.php` (defaults, committed) and `local.php` (this site's settings, never committed). |
 | `database/schema.sql` | The tables, with `{prefix}` in front of each name. `scripts/install.php` runs it with the `db.prefix` setting (`gl_` by default) put in, after renaming the unprefixed tables of an earlier version. |
-| `scripts/` | CLI only: `install.php`, `check_games.php` (the check job), `seed_demo.php` (demo games), `make_site_art.php` (the site's picture sizes). |
+| `scripts/` | CLI only: `install.php`, `check_games.php` (the check job), `seed_demo.php` (demo games), `make_site_art.php` (the site's picture sizes), `wiki_bot.php` (the sessions' bot accounts on the wiki, [WIKI.md](WIKI.md); not deployed). |
 | `tests/` | `run.php` runs every `*Test.php`; `support/` holds the fakes and fixtures; `apache_rules.sh` checks the `.htaccess` rules on a real Apache (CI only). |
 
 ## Running it locally
@@ -132,7 +133,9 @@ Releases deploy themselves to the cPanel server: see [DEPLOY.md](DEPLOY.md).
 - **No cookie** except the join form's token (`gl_csrf`, set only on the page that shows the form, `HttpOnly`,
   `SameSite=Strict`, path `/join`). No session is started. `/register` and `/unregister` never set a cookie and need no
   token, because a server calls them and everything they store comes from the listing the list reads itself. The privacy
-  policy at `/privacy`, linked from the footer, tells visitors this, so change it whenever what the list stores changes.
+  policy at `/privacy`, linked from the footer, tells visitors this, so change it whenever what the list stores changes. The
+  wiki at `/wiki/` is separate software with sign-in cookies of its own for its editors, and the privacy policy has a
+  section for it, so the list itself still sets no other cookie.
 - **Rate limit.** Each client address (an IPv6 address counts by its /64) may start 20 reads in 10 minutes from the join,
   leave, register and unregister calls, which use up one read each whatever the answer, and a wrong cron key counts too.
   A client past its limit gets 429 and no outgoing request is made. The settings are `rate_limit.window` and
@@ -140,7 +143,7 @@ Releases deploy themselves to the cPanel server: see [DEPLOY.md](DEPLOY.md).
   twice the window.
 - **Engine keys** that match a top-level path of the list or a folder of the app are refused, since such an engine could
   not have a page. These are `join`, `leave`, `register`, `unregister`, `privacy`, `look`, `looks`, `assets`, `cron`,
-  `icon`, `public`, `src`, `config`, `scripts`, `database`, `storage`, `tests` and `docs`.
+  `icon`, `public`, `src`, `config`, `scripts`, `database`, `storage`, `tests`, `docs` and `wiki`.
 - **Limits in the code.** An address may have at most 255 characters, counts go up to 1,000,000,000, and a
   language tag may have at most 35 characters. Control characters and text-direction overrides are refused in every text
   field (the description may keep its line breaks and tabs), and at most `max_games` (2000) games can be listed.
