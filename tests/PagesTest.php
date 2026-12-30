@@ -81,6 +81,14 @@ final class PagesTest extends TestCase
         $this->assertNotContains('onclick', $body, 'no handlers');
     }
 
+    public function testTheMenuLinksTheWiki(): void
+    {
+        $this->site = new TestSite($this->listDatabase());
+        foreach (['/', '/join', '/privacy'] as $path) {
+            $this->assertContains('<a href="/leave">Remove a game</a> <a href="/wiki/">Wiki</a> <a href="/games.json">JSON feed</a></nav>', $this->site->get($path)->body, 'the menu on ' . $path . ' links the wiki before the feed');
+        }
+    }
+
     public function testTheFooterHasOneLinePerPartAndThisYearsCopyright(): void
     {
         $this->site = new TestSite($this->listDatabase());

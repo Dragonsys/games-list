@@ -6,6 +6,8 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
 
 ### Added
 
+- The menu at the top of every page has a Wiki link, so visitors can find the games' wiki at `/wiki/`
+  ([#122](https://github.com/Dragonsys/games-list/issues/122)).
 - [docs/wiki/Vector.css](docs/wiki/Vector.css) keeps the wiki's theme: the list's colours for the shared pages and a
   look of its own for each game's namespace. [docs/WIKI.md](docs/WIKI.md) explains how it is put together and the
   `LocalSettings.php` lines it relies on ([#120](https://github.com/Dragonsys/games-list/issues/120)).

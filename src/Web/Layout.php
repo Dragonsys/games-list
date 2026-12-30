@@ -46,7 +46,7 @@ final class Layout
         return "<!doctype html>\n<html lang=\"en\">\n<head>\n" . $head . "</head>\n<body>\n"
             . '<header class="site">' . $banner . "\n"
             . '<p class="site-name">' . $logo . '</p>' . "\n"
-            . '<nav aria-label="Main"><a href="/">All games</a> <a href="/join">Add a game</a> <a href="/leave">Remove a game</a> <a href="/games.json">JSON feed</a></nav>' . "\n"
+            . '<nav aria-label="Main"><a href="/">All games</a> <a href="/join">Add a game</a> <a href="/leave">Remove a game</a> <a href="/wiki/">Wiki</a> <a href="/games.json">JSON feed</a></nav>' . "\n"
             . '<h1' . ($showHeading ? '' : ' class="heading-hidden"') . '>' . $icon . Html::e($heading) . "</h1>\n</header>\n"
             . "<main>\n" . $body . "\n</main>\n"
             . '<footer class="site">'
