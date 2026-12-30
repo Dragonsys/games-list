@@ -26,7 +26,7 @@ releases go to `main`. Versions follow Semantic Versioning 2.0.0 (`src/Version.p
 | `looks/` | The looks, see [LOOKS.md](LOOKS.md). Served only through `/look/...`. |
 | `config/` | `config.php` (defaults, committed) and `local.php` (this site's settings, never committed). |
 | `database/schema.sql` | The tables, with `{prefix}` in front of each name. `scripts/install.php` runs it with the `db.prefix` setting (`gl_` by default) put in, after renaming the unprefixed tables of an earlier version. |
-| `scripts/` | CLI only: `install.php`, `check_games.php` (the check job), `seed_demo.php` (demo games), `make_site_art.php` (the site's picture sizes). |
+| `scripts/` | CLI only: `install.php`, `check_games.php` (the check job), `seed_demo.php` (demo games), `make_site_art.php` (the site's picture sizes), `wiki_bot.php` (the sessions' bot accounts on the wiki, [WIKI.md](WIKI.md); not deployed). |
 | `tests/` | `run.php` runs every `*Test.php`; `support/` holds the fakes and fixtures; `apache_rules.sh` checks the `.htaccess` rules on a real Apache (CI only). |
 
 ## Running it locally
