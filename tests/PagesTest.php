@@ -99,6 +99,10 @@ final class PagesTest extends TestCase
         $this->assertContains('<code>gl_csrf</code>', $response->body, 'the one cookie');
         $this->assertContains('windows of 10 minutes', $response->body, 'the rate-limit window, from the configuration');
         $this->assertContains('after 3 days of failed reads', $response->body, 'the removal, from the configuration');
+        $this->assertContains('<h2>The wiki</h2>', $response->body, 'a section on the wiki');
+        $this->assertContains('there is no public sign-up, and the wiki sends no email', $response->body, 'who has accounts');
+        $this->assertContains('keep me logged in', $response->body, 'the wiki\'s sign-in cookies');
+        $this->assertContains('for about 90 days', $response->body, 'how long the wiki keeps edit addresses');
         $this->assertSame([], $response->cookies, 'no cookie');
         $this->assertSame(404, $this->site->get('/privacy/more')->status, 'nothing below it');
     }

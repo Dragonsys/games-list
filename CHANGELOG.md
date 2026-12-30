@@ -2,6 +2,27 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The privacy policy has a new section on the wiki at `/wiki/`. It says that the wiki is separate software, that reading
+  it needs no account and loads nothing from other sites, that only approved editors have accounts and the wiki sends no
+  email, which cookies signing in sets, and that edits are public, with the editor's name and time kept in each page's
+  history and the IP address of each edit kept for about 90 days, which the wiki never shows
+  ([#115](https://github.com/Dragonsys/games-list/issues/115)).
+
+### Changed
+
+- `wiki` is now a reserved engine key, so an engine cannot be listed under a name that the wiki's folder would shadow.
+  The reserved keys in the docs say so too
+  ([#115](https://github.com/Dragonsys/games-list/issues/115)).
+- [docs/WIKI.md](docs/WIKI.md) now follows the wiki as it was installed on the site: the `mw_` table prefix, uploading
+  MediaWiki's `vendor/` folder, keeping an eye on the host's 200,000-file limit, where `LocalSettings.php` goes and how
+  its server and path settings must read, the settings the live wiki uses, and the namespaces in use
+  ([#115](https://github.com/Dragonsys/games-list/issues/115)).
+
+
 ## [0.9.0] - 2026-12-29
 
 ### Added
