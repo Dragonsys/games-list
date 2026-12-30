@@ -1,0 +1,384 @@
+/* The Games Wiki in the colours of games.dragonsys.org: the logo's navy, its beige and its green.
+   Kept in step with the list's own look in public/assets/default.css. */
+:root {
+	--gw-bg: #000a1e;
+	--gw-panel: #071a48;
+	--gw-line: #1a3268;
+	--gw-row-alt: #02102c;
+	--gw-text: #fce0b4;
+	--gw-muted: #a9c1ee;
+	--gw-star: #f6f4ec;
+	--gw-accent: #08e81c;
+	--gw-accent-hover: #7dfa88;
+	--gw-accent-dark: #0c8933;
+	--gw-control-line: #6f8fd0;
+	--gw-new: #ff9c8a;
+	color-scheme: dark;
+}
+
+/* Page, header strip and the content box */
+html, body, #mw-page-base, #mw-head-base {
+	background: var(--gw-bg);
+	color: var(--gw-text);
+}
+body, .mw-body, .mw-body-content, .vector-body {
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	color: var(--gw-text);
+}
+.mw-body {
+	background: var(--gw-bg);
+	border: 1px solid var(--gw-line);
+	border-top: 3px solid var(--gw-accent-dark);
+	border-radius: 0 0 0 6px;
+}
+.mw-body h1, .mw-body-content h1, .mw-body-content h2 {
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	font-weight: 600;
+	color: var(--gw-star);
+	border-bottom-color: var(--gw-line);
+}
+.mw-body-content h3, .mw-body-content h4, .mw-body-content h5, .mw-body-content h6 {
+	color: var(--gw-star);
+}
+#siteSub, #contentSub, #contentSub2, .mw-indicators, .printfooter, .mw-editsection, .mw-editsection-bracket {
+	color: var(--gw-muted);
+}
+
+/* Links: green like the list, a warm red for pages that don't exist yet */
+a, a:visited, .mw-body-content a, .mw-body-content a:visited, .mw-parser-output a.external, .mw-parser-output a.external:visited {
+	color: var(--gw-accent);
+}
+a:hover, a:focus, .mw-body-content a:hover {
+	color: var(--gw-accent-hover);
+}
+a.new, a.new:visited, .mw-body-content a.new, .mw-body-content a.new:visited {
+	color: var(--gw-new);
+}
+.mw-parser-output a.external {
+	background-image: none;
+	padding-right: 0;
+}
+
+/* Side menu and footer */
+#mw-panel .vector-menu-heading, #mw-panel .vector-menu-heading-label, #p-personal .vector-menu-heading {
+	color: var(--gw-muted);
+}
+#mw-panel .vector-menu-portal .vector-menu-content li a, #p-personal li a {
+	color: var(--gw-accent);
+}
+#mw-panel .vector-menu-portal {
+	background-image: none;
+}
+#p-personal li, #pt-anonuserpage, #pt-tmpuserpage {
+	color: var(--gw-muted);
+}
+.mw-footer, #footer-info li, #footer-places li {
+	color: var(--gw-muted);
+}
+#footer-icons img {
+	filter: brightness(0.9);
+}
+
+/* The tabs along the top */
+.vector-menu-tabs, .vector-menu-tabs a, .vector-menu-tabs .mw-list-item, .vector-menu-tabs .selected,
+#mw-head .vector-menu-dropdown .vector-menu-heading {
+	background-image: none !important;
+	background-color: transparent;
+}
+.vector-menu-tabs .mw-list-item, #mw-head .vector-menu-dropdown {
+	border-bottom: 1px solid var(--gw-line);
+}
+.vector-menu-tabs .mw-list-item a, #mw-head .vector-menu-dropdown .vector-menu-heading {
+	color: var(--gw-accent);
+}
+.vector-menu-tabs .mw-list-item.selected {
+	background-color: var(--gw-panel);
+	border: 1px solid var(--gw-line);
+	border-bottom-color: var(--gw-panel);
+	border-radius: 6px 6px 0 0;
+}
+.vector-menu-tabs .mw-list-item.selected a, .vector-menu-tabs .mw-list-item.new a {
+	color: var(--gw-star);
+}
+.vector-menu-tabs .mw-list-item.new a {
+	color: var(--gw-new);
+}
+#mw-head .vector-menu-dropdown .vector-menu-content {
+	background: var(--gw-panel);
+	border: 1px solid var(--gw-line);
+}
+
+/* Search and form controls */
+#searchInput, .vector-search-box-input, input[type="text"], input[type="search"], input[type="password"], input[type="email"],
+input[type="number"], textarea, select, .oo-ui-inputWidget-input, .cdx-text-input__input {
+	background: var(--gw-row-alt);
+	color: var(--gw-text);
+	border: 1px solid var(--gw-control-line);
+	border-radius: 4px;
+}
+#searchButton, #mw-searchButton, .searchButton {
+	filter: invert(1) brightness(1.2);
+}
+
+/* Tables, contents box, quotes, code */
+.wikitable, .mw-parser-output .wikitable {
+	background: var(--gw-bg);
+	color: var(--gw-text);
+	border: 1px solid var(--gw-line);
+}
+.wikitable > tr > th, .wikitable > * > tr > th {
+	background: var(--gw-panel);
+	color: var(--gw-star);
+	border-color: var(--gw-line);
+}
+.wikitable > tr > td, .wikitable > * > tr > td {
+	border-color: var(--gw-line);
+}
+.wikitable > tbody > tr:nth-child(even) > td {
+	background: var(--gw-row-alt);
+}
+#toc, .toc, .mw-warning, .thumbinner, .catlinks, .mw-message-box, .mw-parser-output .infobox {
+	background: var(--gw-panel);
+	color: var(--gw-text);
+	border-color: var(--gw-line);
+	border-radius: 6px;
+}
+.toc .toctitle h2, #toc .toctitle h2 {
+	color: var(--gw-star);
+}
+.thumbimage, .thumbcaption {
+	border-color: var(--gw-line);
+	color: var(--gw-muted);
+}
+pre, code, .mw-code, kbd, samp, tt {
+	background: var(--gw-row-alt);
+	color: var(--gw-star);
+	border: 1px solid var(--gw-line);
+}
+blockquote {
+	border-left: 3px solid var(--gw-accent-dark);
+	color: var(--gw-muted);
+}
+hr {
+	background-color: var(--gw-line);
+	border-color: var(--gw-line);
+}
+
+/* Diffs, notices and the edit page */
+.diff, .diff-context, td.diff-marker, .diff-lineno, .diff-title {
+	background: var(--gw-bg);
+	color: var(--gw-text);
+	border-color: var(--gw-line);
+}
+.diff-addedline, .diff-addedline .diff-context, .diff-deletedline {
+	background: var(--gw-row-alt);
+	color: var(--gw-text);
+}
+.diff-addedline ins, .diffchange-inline ins { background: #0c4a1f; color: var(--gw-star); }
+.diff-deletedline del, .diffchange-inline del { background: #5a1f1f; color: var(--gw-star); }
+.mw-notification, .cdx-message, .mw-message-box-notice, .mw-message-box-warning, .mw-message-box-error, .mw-message-box-success,
+#editpage-copywarn, .editOptions, .mw-editTools {
+	background: var(--gw-panel);
+	color: var(--gw-text);
+	border-color: var(--gw-line);
+}
+.mw-changeslist-legend, .mw-rcfilters-ui-filterWrapperWidget, .mw-specialpage-summary {
+	background: var(--gw-panel);
+	color: var(--gw-text);
+}
+
+/* The alerts and notices icons in the top bar are drawn dark; flip them to light */
+#pt-notifications-alert a, #pt-notifications-notice a, #p-personal .mw-ui-icon, #p-personal .vector-icon,
+#ca-watch .vector-icon, #ca-unwatch .vector-icon {
+	filter: invert(1) hue-rotate(180deg);
+}
+
+/* Framed images (thumbnails) as Parsoid renders them: no white behind transparent art.
+   The :not(.mw-broken-media) selectors match MediaWiki's own rule, which would otherwise win. */
+figure[typeof~="mw:File/Thumb"], figure[typeof~="mw:File/Frame"] {
+	background: var(--gw-panel);
+	border-color: var(--gw-line);
+	border-radius: 6px;
+}
+figure[typeof~="mw:File/Thumb"] > :not(figcaption) .mw-file-element,
+figure[typeof~="mw:File/Frame"] > :not(figcaption) .mw-file-element,
+figure[typeof~="mw:File/Thumb"] > :not(figcaption) .mw-file-element:not(.mw-broken-media),
+figure[typeof~="mw:File/Frame"] > :not(figcaption) .mw-file-element:not(.mw-broken-media) {
+	background: transparent;
+	border-color: var(--gw-line);
+}
+figure[typeof~="mw:File/Thumb"] > figcaption, figure[typeof~="mw:File/Frame"] > figcaption {
+	color: var(--gw-muted);
+	border-color: var(--gw-line);
+}
+figure[typeof~="mw:File/Thumb"] .mw-file-description::after, .mw-gallery-traditional li.gallerybox div.thumb {
+	background-color: var(--gw-panel);
+	border-color: var(--gw-line);
+}
+
+/* The edit box stays light, as MediaWiki draws it, so wikitext is easy to read and edit */
+#wpTextbox1, .wikiEditor-ui, .wikiEditor-ui-view, .wikiEditor-ui .wikiEditor-ui-text,
+.cm-editor, .cm-editor .cm-gutters, .CodeMirror, .CodeMirror-gutters {
+	color-scheme: light;
+	background: #fff;
+	color: #202122;
+}
+.cm-editor .cm-gutters, .CodeMirror-gutters {
+	background: #f8f9fa;
+	color: #54595d;
+	border-color: #c8ccd1;
+}
+.cm-editor .cm-activeLine, .cm-editor .cm-activeLineGutter {
+	background: #eaf3ff;
+}
+.cm-editor .cm-cursor {
+	border-left-color: #202122;
+}
+/* Selected text: CodeMirror draws the selection in a layer behind the text, so the text itself keeps no background */
+.cm-editor .cm-scroller, .cm-editor .cm-content, .cm-editor .cm-line {
+	background: transparent;
+}
+.cm-editor .cm-line.cm-activeLine {
+	background: rgba(51, 102, 204, 0.08);
+}
+.cm-editor .cm-selectionBackground, .cm-editor.cm-focused .cm-selectionBackground {
+	background: #b3d4fc !important;
+}
+#wpTextbox1::selection, .cm-editor ::selection, .CodeMirror ::selection {
+	background: #b3d4fc;
+	color: #202122;
+}
+.cm-editor .cm-selectionMatch {
+	background: #fff3b0;
+}
+
+/* The main logo comes from $wgLogos (160 pixels, with a 320-pixel copy for sharp screens). The skin draws the sharp copy at
+   135 pixels, so this keeps both at the full 160 that the corner box holds. Each game namespace swaps in its own logo below. */
+.mw-wiki-logo {
+	background-size: 160px 160px;
+	background-position: center;
+}
+
+/* Infoboxes, navboxes and notices from templates. Templates often set light colours inline (a white box with a pale
+   green heading, as Wikipedia does), and an inline style beats the stylesheet, so these rules need !important to put
+   the boxes on the theme. They read the same variables, so every namespace gets its own colours. */
+.mw-body-content .infobox, .mw-body-content .navbox, .mw-body-content .logd-generated {
+	background: var(--gw-panel) !important;
+	border-color: var(--gw-line) !important;
+	color: var(--gw-text) !important;
+}
+.mw-body-content .infobox th, .mw-body-content .navbox th {
+	background: var(--gw-row-alt) !important;
+	color: var(--gw-star) !important;
+	border-color: var(--gw-line) !important;
+}
+.mw-body-content .infobox td, .mw-body-content .navbox td {
+	background: transparent !important;
+	color: var(--gw-text) !important;
+	border-color: var(--gw-line) !important;
+}
+.mw-body-content .infobox th a, .mw-body-content .navbox th a {
+	color: var(--gw-accent);
+}
+.mw-body-content .logd-generated {
+	color: var(--gw-muted) !important;
+}
+
+/* ===== A look for each game's namespace =====
+   Every colour above comes from a --gw- variable, so a namespace only redefines the variables, and a body class
+   (ns-<number>) picks the namespace and its talk pages. The colours follow each game's look on the list
+   (looks/<game>/style.css in the games-list repo); each game's sessions are free to tune their own block. */
+
+/* LoGD (3000, talk 3001): the game's own look, a near-black night blue with soft blue-white text and gold links; headings in a serif with a little letter spacing */
+:root:has(body.ns-3000), :root:has(body.ns-3001) {
+	--gw-bg: #0d1117;
+	--gw-panel: #151c28;
+	--gw-line: #2e3a50;
+	--gw-row-alt: #111722;
+	--gw-text: #e4eaf4;
+	--gw-muted: #9aa8bf;
+	--gw-star: #e4eaf4;
+	--gw-accent: #d9a84e;
+	--gw-accent-hover: #f0c46e;
+	--gw-accent-dark: #d9a84e;
+	--gw-control-line: #56688a;
+}
+body.ns-3000 .mw-body h1, body.ns-3001 .mw-body h1,
+body.ns-3000 .mw-body-content h2, body.ns-3001 .mw-body-content h2 {
+	font-family: Georgia, "Times New Roman", serif;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+}
+body.ns-3000 .mw-wiki-logo, body.ns-3001 .mw-wiki-logo {
+	background-image: url(/wiki/images/0/00/Wiki_logo_LoGD.png);
+	background-size: 135px 135px;
+	background-position: center;
+}
+
+/* BNT (3002, talk 3003): the game's Deep Space style, a near-black navy panel with a cool blue accent */
+:root:has(body.ns-3002), :root:has(body.ns-3003) {
+	--gw-bg: #030714;
+	--gw-panel: #0c152b;
+	--gw-line: #1b2740;
+	--gw-row-alt: #060c1b;
+	--gw-text: #e4eaf4;
+	--gw-muted: #8a96ab;
+	--gw-star: #f2f6fc;
+	--gw-accent: #5b9dff;
+	--gw-accent-hover: #ffffff;
+	--gw-accent-dark: #5b9dff;
+	--gw-control-line: #2a3a5c;
+}
+body.ns-3002 .mw-body-content th, body.ns-3003 .mw-body-content th {
+	color: var(--gw-muted);
+	font-size: 0.85em;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+/* The game's sans-serif type, headings included (no web fonts: system-ui and the usual fallbacks). */
+body.ns-3002 .mw-body, body.ns-3003 .mw-body {
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+body.ns-3002 .mw-body h1, body.ns-3002 .mw-body h2, body.ns-3002 .mw-body h3, body.ns-3002 .mw-body h4,
+body.ns-3003 .mw-body h1, body.ns-3003 .mw-body h2, body.ns-3003 .mw-body h3, body.ns-3003 .mw-body h4 {
+	font-family: inherit;
+	font-weight: 600;
+	letter-spacing: -0.005em;
+}
+body.ns-3002 .mw-wiki-logo, body.ns-3003 .mw-wiki-logo {
+	background-image: url(/wiki/images/5/5e/Wiki_logo_BNT.png);
+	background-size: 135px 135px;
+	background-position: center;
+}
+
+/* RealmForge (3004, talk 3005): the engine's own default theme, warm charcoal with an old-gold accent. The first five
+   colours and the gold are the engine's --bg, --panel, --line, --text, --muted and --accent; headings take the gold, as
+   the engine's front-page title and form legends do. */
+:root:has(body.ns-3004), :root:has(body.ns-3005) {
+	--gw-bg: #14161a;
+	--gw-panel: #1e2127;
+	--gw-line: #333842;
+	--gw-row-alt: #191b20;
+	--gw-text: #e6e3dc;
+	--gw-muted: #9a9890;
+	--gw-star: #d9a441;
+	--gw-accent: #d9a441;
+	--gw-accent-hover: #ecc176;
+	--gw-accent-dark: #a87c2a;
+	--gw-control-line: #6a707c;
+}
+/* The engine's own type: the system's sans-serif face, which every computer already has */
+body.ns-3004, body.ns-3005 {
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+body.ns-3004 .mw-wiki-logo, body.ns-3005 .mw-wiki-logo {
+	background-image: url(/wiki/images/b/bd/Wiki_logo_RealmForge.png);
+	background-size: 135px 135px;
+	background-position: center;
+}
+
+/* No licence or "Powered by MediaWiki" badges in the footer; the licence line above them already says it in words */
+#footer-icons {
+	display: none;
+}
