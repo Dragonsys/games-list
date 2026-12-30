@@ -6,6 +6,11 @@ All notable changes are listed here. Versions follow [Semantic Versioning 2.0.0]
 
 ### Added
 
+- `scripts/wiki_bot.php` lets the automated sessions on my PC keep their wiki pages up, each game family
+  through one shared bot account: it reads and saves pages, uploads files and, where the account is allowed, deletes pages, signing in with a
+  MediaWiki bot password that is read from a private file and never printed. [docs/WIKI.md](docs/WIKI.md) explains how to
+  create the four bot accounts and limit each one to its own namespace. The deploy leaves the script out
+  ([#118](https://github.com/Dragonsys/games-list/issues/118)).
 - The privacy policy has a new section on the wiki at `/wiki/`. It says that the wiki is separate software, that reading
   it needs no account and loads nothing from other sites, that only approved editors have accounts and the wiki sends no
   email, which cookies signing in sets, and that edits are public, with the editor's name and time kept in each page's

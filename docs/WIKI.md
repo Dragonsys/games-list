@@ -3,7 +3,8 @@
 The site has room for one wiki that covers all the games, at `/wiki/`. It runs on [MediaWiki](https://www.mediawiki.org/)
 (the current long-term support release), which is not part of this repository: it is uploaded to `public/wiki/` on the
 server by hand and set up there. This page covers what the list's side does for it, how the live wiki was set up so it
-sits well next to the list, and how its namespaces are handed out.
+sits well next to the list, how its namespaces are handed out, and how the working sessions sign in as bots to keep
+its pages up.
 
 ## What the list does for it
 
@@ -66,6 +67,20 @@ edit, outbound email is off, and uploads are on. Instant Commons is off, because
 Wikimedia's servers, which the list never does. There is no object cache, since Memcached isn't available on the host;
 if APCu is enabled there later, `$wgMainCacheType = CACHE_ACCEL;` turns it on.
 
+The wiki has no privacy page of its own, because the list's policy at `/privacy` covers it. This sends the footer's
+"Privacy policy" link there instead of to a wiki page:
+
+```php
+$wgHooks['SkinAddFooterLinks'][] = static function ( $skin, $key, &$footerItems ) {
+    if ( $key === 'places' ) {
+        $footerItems['privacy'] = '<a href="/privacy">' . htmlspecialchars( $skin->msg( 'privacy' )->text() ) . '</a>';
+    }
+};
+```
+
+Leave the parameter types off and don't use `Html`. Both classes now live in MediaWiki's namespaces, and an earlier
+version of this hook that named them without one stopped every page of the 1.47 wiki with a fatal error.
+
 ## Watching the file count
 
 The host limits the account to 200,000 files. cPanel shows the count as File Usage under Statistics. MediaWiki alone is
@@ -110,3 +125,100 @@ $wgNamespacesWithSubpages[NS_LOGD] = true;
 A namespace's name is part of every address in it, so pick it once and keep it. Short names read best in an address,
 like `LoGD` for Legend of the Green Dragon or `BNT` for BlackNova Traders. Never take a number back for another game,
 because MediaWiki stores pages by that number.
+
+## Bot accounts for the sessions
+
+The wiki's pages are kept up by automated sessions on my PC, and each game family has one bot account that all of
+its sessions share. There are four: `Games-List` for the main namespace, which holds the pages about the site and the
+list; `Logd` for Legend of the Green Dragon, shared by the game's session and its module sessions; `Bnt` for BlackNova
+Traders; and `Rf` for RealmForge, shared by the engine's session and the add-on session, because the add-on games live
+in the `RealmForge` namespace as subpages. A bot can edit only its own namespace, so a session that writes about Legend
+of the Green Dragon cannot touch the RealmForge pages by mistake, and the history shows which family changed what.
+Template, File and Category pages stay open to every bot.
+
+The limits come from custom rights, one for each namespace, and `$wgNamespaceProtection`, which asks for that right
+before a page in the namespace can be edited. Add this to `LocalSettings.php` next to the namespace blocks above:
+
+```php
+// Each bot may edit only its own namespace; Template, File and Category stay shared
+$wgAvailableRights = array_merge( $wgAvailableRights, [ 'edit-main', 'edit-logd', 'edit-bnt', 'edit-realmforge' ] );
+$wgNamespaceProtection[NS_MAIN] = $wgNamespaceProtection[NS_TALK] = [ 'edit-main' ];
+$wgNamespaceProtection[3000] = $wgNamespaceProtection[3001] = [ 'edit-logd' ];
+$wgNamespaceProtection[3002] = $wgNamespaceProtection[3003] = [ 'edit-bnt' ];
+$wgNamespaceProtection[3004] = $wgNamespaceProtection[3005] = [ 'edit-realmforge' ];
+foreach ( [ 'sysop', 'editor' ] as $group ) {
+    foreach ( [ 'edit-main', 'edit-logd', 'edit-bnt', 'edit-realmforge' ] as $right ) {
+        $wgGroupPermissions[$group][$right] = true;
+    }
+}
+$wgGroupPermissions['games-list-bot']['edit-main'] = true;
+$wgGroupPermissions['logd-bot']['edit-logd'] = true;
+$wgGroupPermissions['bnt-bot']['edit-bnt'] = true;
+$wgGroupPermissions['realmforge-bot']['edit-realmforge'] = true;
+// A bot password only carries the rights of the grants ticked for it, so the namespace rights join "Edit existing pages"
+foreach ( [ 'edit-main', 'edit-logd', 'edit-bnt', 'edit-realmforge' ] as $right ) {
+    $wgGrantPermissions['editpage'][$right] = true;
+}
+```
+
+Once a namespace is protected this way, only a group that holds its right can edit there. That is why the loop gives all
+four rights to `sysop` and to `editor`. The `editor` group is for the approved human editors, who would otherwise be
+shut out of every protected namespace. The group exists as soon as the settings above mention it, and a user is
+put in it at Special:UserRights. Each bot goes into its own group there as well: `Games-List` into
+`games-list-bot`, `Logd` into `logd-bot`, `Bnt` into `bnt-bot` and `Rf` into `realmforge-bot`.
+
+The last loop matters more than it looks. A bot signs in with a bot password, and a bot password only carries the rights
+that belong to the grants ticked for it. MediaWiki doesn't know which grant a custom right belongs to, so without that
+loop every bot would sign in fine and then be refused in its own namespace. When another game gets a namespace, add its
+right, its protection line, its bot group and its grant line in the same way.
+
+### Creating a bot
+
+I do this once for each bot, and nobody else can, because it needs the bot's own sign-in.
+
+1. Create the account at Special:CreateAccount while signed in as an administrator, with the bot's name, for example
+   `Logd`. Give it a long random password that is never used again, since only the bot password will be needed.
+2. Open Special:UserRights, find the account and add its group (`logd-bot` and so on).
+3. Sign in as the bot in a private window and open Special:BotPasswords. Enter `sessions` as the bot's name and tick
+   these grants: basic rights, high-volume editing, edit existing pages, create, edit and move pages, upload new files,
+   and upload, replace and move files. To be safer still, limit the use of the password to my own IP address.
+4. MediaWiki shows the login name, which is `Logd@sessions`, and a generated password, once. Copy both into the
+   bot's file straight away.
+
+The file is plain text with two lines, one file for each bot, named after it:
+
+```ini
+user = Logd@sessions
+password = the-generated-password
+```
+
+It goes in `C:\Users\<you>\.wiki\<name>.ini`: `games-list.ini`, `logd.ini`, `bnt.ini` and `realmforge.ini`. Every
+session of a family uses that family's file. From WSL, point the tool at the same folder with
+`export WIKI_BOTS_DIR=/mnt/c/Users/<you>/.wiki`. The password stays in that file. It never goes into a repository,
+an issue, a pull request or a chat, and a session that is asked to show it should refuse. If it ever leaks, delete the
+bot password at Special:BotPasswords and make a new one.
+
+### Using the tool
+
+`scripts/wiki_bot.php` does the work. It uses no libraries beyond PHP's curl extension, it is not deployed to the site,
+and it never prints the password, even when the wiki sends something back that contains it. The folder with the files
+is `--config-dir`, else the `WIKI_BOTS_DIR` environment variable, else `~/.wiki`; the API address is `--api`, else
+`WIKI_API`, else `https://games.dragonsys.org/wiki/api.php`, and it has to be an https address. Where the file system
+reports meaningful modes, the tool refuses a file that others can read (`chmod 600` fixes that); under `/mnt/` in WSL
+and on Windows the check is skipped.
+
+```sh
+php scripts/wiki_bot.php --bot logd whoami
+php scripts/wiki_bot.php --bot logd get "LoGD:Forest"
+php scripts/wiki_bot.php --bot logd put "LoGD:Forest" forest.wiki --summary "Add the monster table"
+php scripts/wiki_bot.php --bot logd upload dragon.webp "Green dragon.webp" --description-file dragon.txt
+php scripts/wiki_bot.php --bot logd delete "LoGD:Old page" --reason "Moved to LoGD:Forest"
+```
+
+Run `whoami` first after setting a bot up: it shows the name the wiki sees, the groups and the editing rights, so a
+missing group shows up before the first edit fails. `get` prints the page's wikitext and ends with status 3 when there
+is no such page. `put` creates or replaces a page and says whether it was new, changed or unchanged, so running it
+again on the same file is harmless. `upload` stops quietly when the same file is already there, and refuses to
+overwrite a different one unless `--replace` is given. `delete` works only if the account's group may delete pages,
+which the bot groups above do not, so it ends with the wiki's own refusal; an administrator can delete instead. Any
+error from the wiki is shown with its code, and the tool ends with a status other than 0.
