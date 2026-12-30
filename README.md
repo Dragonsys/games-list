@@ -38,12 +38,15 @@ link back to the list and a Games menu on them: the index always shows it, and a
 from the index or from another game page, so a page opened straight from a link looks just as it was made. A folder that
 holds an `index.html` is served as that page, and the address without its closing slash is sent on to the one with it.
 
-There is room for a wiki too, at `/wiki/`, one for all the games with a namespace for each engine. It runs on
-MediaWiki, which lives in `public/wiki/` on the server and is not part of this repository. The deploy leaves that
-folder alone, and [docs/WIKI.md](docs/WIKI.md) explains how to set the wiki up.
+The site also has a wiki at `/wiki/`, one for all the games with a namespace for each engine, and the menu at the top of
+every page links to it. It runs on MediaWiki, which lives in `public/wiki/` on the server and is not part of this
+repository. The deploy leaves that folder alone. [docs/WIKI.md](docs/WIKI.md) explains how the wiki is set up, how its
+theme (kept in `docs/wiki/Vector.css`) follows the list's looks, and how the sessions on my PC keep its pages up through
+bot accounts and `scripts/wiki_bot.php`.
 
 The privacy page at `/privacy`, linked from every page's footer, says what the list collects from visitors and from
-games, and how long it keeps it.
+games, and how long it keeps it. It has a section on the wiki as well, since the wiki is separate software with sign-in
+cookies of its own for its editors.
 
 An hourly job reads every game. A game that answers 404 is removed, and any other failure marks it as not answering.
 After 3 days of failures the game is removed too.
@@ -58,12 +61,13 @@ checked), gives up after 10 seconds and ignores anything over 16 KB.
 
 ## State
 
-Version 0.9.0 is the current release; 0.1.0 was the first. It builds the whole of format 1 of the protocol, with tests:
+Version 0.10.0 is the current release; 0.1.0 was the first. It builds the whole of format 1 of the protocol, with tests:
 reading and checking a game's listing, joining and leaving, games registering and unregistering themselves, the hourly
 check, the pages with their paging and the feed, the privacy policy page, the static game pages at `/games/`, and
-looks for RealmForge, bnt-enhanced and Legend of the Green Dragon. It also makes room for a shared MediaWiki at
-`/wiki/`, which is set up on the server and is not part of this repository. The site answers only to
-games.dragonsys.org, and any other host name gets 403.
+looks for RealmForge, bnt-enhanced and Legend of the Green Dragon. Around it sits the shared MediaWiki at `/wiki/`,
+which runs on the server and is not part of this repository. This release adds the wiki's theme, the bot tool for its
+pages, the privacy policy's section on it and a Wiki link in the menu. The site answers only to games.dragonsys.org,
+and any other host name gets 403.
 
 The list keeps its tables under a prefix, `gl_` unless the `db.prefix` setting says otherwise, so it can share a
 database with other software such as the wiki. Updating from 0.8.0 or earlier renames the old tables when you run
