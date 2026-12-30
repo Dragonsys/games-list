@@ -152,6 +152,9 @@ final class ListingValidatorTest extends TestCase
         foreach (ListingValidator::RESERVED_KEYS as $key) {
             $this->refused(Fixtures::listing(['engine' => ['key' => $key, 'name' => 'x', 'version' => '1.0.0']]), 'reserved', "engine key {$key}");
         }
+        $this->refused(Fixtures::listing(['engine' => ['key' => 'wiki', 'name' => 'x', 'version' => '1.0.0']]), 'reserved', 'engine key wiki');
+        $this->check(Fixtures::listing(['engine' => ['key' => 'wikis', 'name' => 'x', 'version' => '1.0.0']]));
+        $this->check(Fixtures::listing(['engine' => ['key' => 'x', 'name' => 'x', 'version' => '1.0.0'], 'game' => ['key' => 'wiki', 'name' => 'x']]));
         foreach (['1.0', '1', '1.0.0-dev', 'v1.0.0', '1.0.0.0', 'one', '1.a.0', ''] as $version) {
             $this->refused(Fixtures::listing(['engine' => ['key' => 'realmforge', 'name' => 'x', 'version' => $version]]), 'engine.version', "version {$version}");
         }

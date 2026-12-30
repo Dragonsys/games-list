@@ -440,8 +440,8 @@ and the list makes no outgoing request. The list holds at most 2000 games. These
 (`rate_limit` and `max_games` in `config/config.php`).
 
 The engine keys `join`, `leave`, `register`, `unregister`, `privacy`, `look`, `looks`, `assets`, `cron`, `icon`,
-`public`, `src`, `config`, `scripts`, `database`, `storage`, `tests` and `docs` are reserved. An engine cannot use one,
-since it could not then have a page of its own, and the list refuses a listing that does.
+`public`, `src`, `config`, `scripts`, `database`, `storage`, `tests`, `docs` and `wiki` are reserved. An engine cannot
+use one, since it could not then have a page of its own, and the list refuses a listing that does.
 
 ## Adding the list to an engine
 

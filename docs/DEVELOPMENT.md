@@ -140,7 +140,7 @@ Releases deploy themselves to the cPanel server: see [DEPLOY.md](DEPLOY.md).
   twice the window.
 - **Engine keys** that match a top-level path of the list or a folder of the app are refused, since such an engine could
   not have a page. These are `join`, `leave`, `register`, `unregister`, `privacy`, `look`, `looks`, `assets`, `cron`,
-  `icon`, `public`, `src`, `config`, `scripts`, `database`, `storage`, `tests` and `docs`.
+  `icon`, `public`, `src`, `config`, `scripts`, `database`, `storage`, `tests`, `docs` and `wiki`.
 - **Limits in the code.** An address may have at most 255 characters, counts go up to 1,000,000,000, and a
   language tag may have at most 35 characters. Control characters and text-direction overrides are refused in every text
   field (the description may keep its line breaks and tabs), and at most `max_games` (2000) games can be listed.

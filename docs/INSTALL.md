@@ -75,7 +75,7 @@ behind a proxy that you trust, and set it to the server variable that holds the 
 
 `db.prefix` is put in front of the names of the list's two tables, so they are `gl_games` and `gl_rate_limits` unless
 you change it. That lets the list share a database with other software, such as a MediaWiki that keeps its own tables
-under `wiki_`. It may hold letters, digits and underscores (up to 32), and an empty prefix means no prefix. Set it
+under `mw_`. It may hold letters, digits and underscores (up to 32), and an empty prefix means no prefix. Set it
 before the first run of `scripts/install.php`, and keep it afterwards: changing it later does not move the tables.
 
 `per_page` must be a whole number from 1 to 500, and anything else counts as 25. Visitors can pick 10, 25, 50 or 100 games
