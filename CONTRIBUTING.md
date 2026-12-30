@@ -20,7 +20,7 @@ covers your problem, add what you know there instead of opening another. Then ch
 - Anything about the list's pages, the game pages under `/games/`, the feed, joining, leaving, registering, the hourly
   check or the looks belongs here.
 - A problem in the wiki at `/wiki/` itself belongs to [MediaWiki](https://www.mediawiki.org/). How the list
-  serves it (the addresses, the deploy leaving it alone) belongs here.
+  serves it (the addresses, the deploy leaving it alone), its theme and the bot tool for its pages belongs here.
 
 Please keep to one problem or one idea per issue. Two separate things are easier to track as two issues.
 

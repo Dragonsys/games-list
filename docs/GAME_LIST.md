@@ -302,8 +302,9 @@ The list follows no redirects, and reads give up after 10 seconds.
   example `/games/bnt/`). These are ready-made pages that describe the games, not entries of the list, and nothing in a
   listing changes them. A header with a link back to the list and a menu of the games shows on the index, and on a game
   page only when the reader came from the index or from another game page.
-- **https://games.dragonsys.org/wiki/** is set aside for a wiki for all the games, with a namespace for each. It is separate from the
-  list and from the protocol: no listing changes it, and it is not described here (see [WIKI.md](WIKI.md)).
+- **https://games.dragonsys.org/wiki/** is the wiki for all the games, with a namespace for each, and the menu at the
+  top of every page links to it. It is separate from the list and from the protocol: no listing changes it, and it is
+  not described here (see [WIKI.md](WIKI.md)).
 
 Each listed game can link to the list, either to the whole list or to its own engine's view.
 

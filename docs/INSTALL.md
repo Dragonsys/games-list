@@ -192,7 +192,8 @@ and the calls share the join page's rate limit (`rate_limit`) and the `max_games
 
 The site has room for one MediaWiki at `/wiki/`, shared by all the games. It is not part of the list's files, so the
 deploy never touches it, and it is uploaded and set up by hand: see [WIKI.md](WIKI.md). Nothing in steps 1 to 7 depends
-on it.
+on it. The menu at the top of every page links to `/wiki/` whether or not the wiki is installed, so until it is, that
+link leads to a "not found" page.
 
 ## Updating
 
